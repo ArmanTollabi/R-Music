@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Carbon\Carbon;
 use DateTimeInterface;
+use Morilog\Jalali\CalendarUtils;
 use Morilog\Jalali\Jalalian;
 
 /**
@@ -33,5 +34,43 @@ final class Persian
         $carbon = Carbon::instance($date)->setTimezone(self::TIMEZONE);
 
         return self::digits(Jalalian::fromCarbon($carbon)->format($format));
+    }
+
+    /**
+     * سال، ماه و روز جلالی یک تاریخ (به وقت تهران): [سال, ماه, روز].
+     *
+     * @return array{0: int, 1: int, 2: int}
+     */
+    public static function jalaliParts(DateTimeInterface $date): array
+    {
+        $carbon = Carbon::instance($date)->setTimezone(self::TIMEZONE);
+
+        [$year, $month, $day] = CalendarUtils::toJalali(
+            (int) $carbon->format('Y'),
+            (int) $carbon->format('n'),
+            (int) $carbon->format('j'),
+        );
+
+        return [(int) $year, (int) $month, (int) $day];
+    }
+
+    /**
+     * تاریخ جلالی را به تاریخ میلادی Y-m-d تبدیل می‌کند؛ اگر تاریخ وجود نداشته باشد null.
+     * (مثلاً ۳۰ اسفند در سال کبیسه‌نشده یا ماه ۱۳.)
+     */
+    public static function jalaliToDate(int $year, int $month, int $day): ?string
+    {
+        if ($year < 1 || $month < 1 || $month > 12 || $day < 1 || $day > 31) {
+            return null;
+        }
+
+        [$gy, $gm, $gd] = CalendarUtils::toGregorian($year, $month, $day);
+
+        // رفت‌وبرگشت: اگر تاریخ نامعتبر باشد (مثل ۳۱ شهریور) نتیجه‌ی برگشتی فرق می‌کند.
+        if (CalendarUtils::toJalali($gy, $gm, $gd) !== [$year, $month, $day]) {
+            return null;
+        }
+
+        return sprintf('%04d-%02d-%02d', $gy, $gm, $gd);
     }
 }

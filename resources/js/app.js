@@ -1,2 +1,4 @@
 // نقطه‌ی ورود جاوااسکریپت سایت.
-// ماژول‌های هر بخش (جستجو، کاروسل، رادیو، ...) بعداً از اینجا import می‌شوند.
+// ماژول‌ها با import اینجا اضافه می‌شوند و نیازی به ثبت جدا در vite.config.js ندارند.
+import './modules/password-toggle';
+import './modules/confirm-modal';

@@ -7,6 +7,9 @@ return [
 
     'logout' => 'خروج',
     'remember' => 'مرا به خاطر بسپار',
+    'back_to_site' => 'بازگشت به سایت',
+    'show_password' => 'نمایش رمز عبور',
+    'hide_password' => 'پنهان کردن رمز عبور',
 
     'fields' => [
         'name' => 'نام',

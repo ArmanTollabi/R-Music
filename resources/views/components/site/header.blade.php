@@ -15,8 +15,19 @@
 
         <div class="site-header__actions">
             @auth
+                @can('accessAdmin', \App\Models\User::class)
+                    <a href="{{ route('admin.home') }}" class="btn btn-secondary btn-compact">{{ __('admin.panel') }}</a>
+                @endcan
                 <span class="site-header__user">{{ auth()->user()->name }}</span>
-                <form method="POST" action="{{ route('logout') }}" class="inline-form">
+                <form
+                    method="POST"
+                    action="{{ route('logout') }}"
+                    class="inline-form"
+                    data-confirm
+                    data-confirm-title="{{ __('ui.logout.title') }}"
+                    data-confirm-message="{{ __('ui.logout.message') }}"
+                    data-confirm-button="{{ __('auth.logout') }}"
+                >
                     @csrf
                     <button type="submit" class="btn btn-secondary btn-compact">{{ __('auth.logout') }}</button>
                 </form>

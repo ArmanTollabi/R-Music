@@ -13,6 +13,9 @@ class App extends Component
 
     public string $canonicalUrl;
 
+    /**
+     * @param  bool  $chrome  false یعنی بدون هدر و فوتر (مثل صفحه‌های ورود و ثبت‌نام)
+     */
     public function __construct(
         public ?string $title = null,
         public ?string $description = null,
@@ -20,6 +23,7 @@ class App extends Component
         public string $robots = 'index,follow',
         public ?string $ogImage = null,
         public string $ogType = 'website',
+        public bool $chrome = true,
     ) {
         $siteName = __('site.name');
 

@@ -1,0 +1,53 @@
+@props(['title' => null])
+
+<x-layouts.app :title="$title" robots="noindex,nofollow" :chrome="false">
+    <div class="admin">
+        <aside class="admin__sidebar">
+            <a href="{{ route('admin.home') }}" class="brand admin__brand" aria-label="{{ __('admin.panel') }}">
+                <span class="brand__mark" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </span>
+                <span>{{ __('admin.panel') }}</span>
+            </a>
+
+            <nav class="admin__nav" aria-label="{{ __('admin.nav.label') }}">
+                @can('viewStats', \App\Models\User::class)
+                    <a href="{{ route('admin.stats') }}" class="admin__link" @if (request()->routeIs('admin.stats')) aria-current="page" @endif>
+                        {{ __('admin.nav.stats') }}
+                    </a>
+                @endcan
+                <a href="{{ route('admin.categories.index') }}" class="admin__link" @if (request()->routeIs('admin.categories.*')) aria-current="page" @endif>
+                    {{ __('admin.nav.categories') }}
+                </a>
+                <a href="{{ route('admin.artists.index') }}" class="admin__link" @if (request()->routeIs('admin.artists.*')) aria-current="page" @endif>
+                    {{ __('admin.nav.artists') }}
+                </a>
+            </nav>
+
+            <div class="admin__account">
+                <span class="admin__user">{{ auth()->user()->name }}</span>
+                <a href="{{ route('home') }}" class="btn btn-secondary btn-compact">{{ __('admin.nav.back_to_site') }}</a>
+                <form
+                    method="POST"
+                    action="{{ route('logout') }}"
+                    class="inline-form"
+                    data-confirm
+                    data-confirm-title="{{ __('ui.logout.title') }}"
+                    data-confirm-message="{{ __('ui.logout.message') }}"
+                    data-confirm-button="{{ __('auth.logout') }}"
+                >
+                    @csrf
+                    <button type="submit" class="btn btn-secondary btn-compact">{{ __('auth.logout') }}</button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="admin__main">
+            @if (session('status'))
+                <div class="alert" role="status">{{ session('status') }}</div>
+            @endif
+
+            {{ $slot }}
+        </div>
+    </div>
+</x-layouts.app>

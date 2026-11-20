@@ -26,12 +26,18 @@
 <body class="flex min-h-screen flex-col">
     <a href="#main" class="skip-link">{{ __('site.skip_to_content') }}</a>
 
-    <x-site.header />
+    @if ($chrome)
+        <x-site.header />
+    @endif
 
     <main id="main" class="flex-1">
         {{ $slot }}
     </main>
 
-    <x-site.footer />
+    @if ($chrome)
+        <x-site.footer />
+    @endif
+
+    <x-confirm-modal />
 </body>
 </html>

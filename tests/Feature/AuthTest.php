@@ -34,6 +34,37 @@ class AuthTest extends TestCase
         $this->get('/register')->assertOk();
     }
 
+    public function test_auth_pages_have_no_site_chrome_but_link_back_home(): void
+    {
+        foreach (['/login', '/register'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertDontSee('site-header', false)
+                ->assertDontSee('site-footer', false)
+                ->assertSee('back-link', false)
+                ->assertSee(route('home'), false);
+        }
+    }
+
+    public function test_password_fields_have_a_visibility_toggle(): void
+    {
+        $this->get('/login')->assertSee('data-password-toggle', false);
+
+        $html = $this->get('/register')->getContent();
+
+        $this->assertSame(2, substr_count($html, 'data-password-toggle'));
+    }
+
+    public function test_logout_form_asks_for_confirmation(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="confirm-modal"', false)
+            ->assertSee('data-confirm', false);
+    }
+
     public function test_authenticated_user_is_redirected_away_from_auth_pages(): void
     {
         $this->actingAs(User::factory()->create());
