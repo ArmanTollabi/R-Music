@@ -12,5 +12,18 @@
                 {{ __('site.nav.home') }}
             </a>
         </nav>
+
+        <div class="site-header__actions">
+            @auth
+                <span class="site-header__user">{{ auth()->user()->name }}</span>
+                <form method="POST" action="{{ route('logout') }}" class="inline-form">
+                    @csrf
+                    <button type="submit" class="btn btn-secondary btn-compact">{{ __('auth.logout') }}</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}" class="btn btn-secondary btn-compact">{{ __('auth.login.title') }}</a>
+                <a href="{{ route('register') }}" class="btn btn-primary btn-compact">{{ __('auth.register.title') }}</a>
+            @endauth
+        </div>
     </div>
 </header>
