@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\AudioQuality;
+use App\Models\Concerns\HasSlug;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
+
+class Song extends Model
+{
+    use HasFactory, HasSlug;
+
+    protected $fillable = [
+        'title',
+        'slug',
+        'lyrics',
+        'cover_path',
+        'meta_description',
+        'published_at',
+        'created_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'published_at' => 'datetime',
+        ];
+    }
+
+    public function artists(): BelongsToMany
+    {
+        return $this->belongsToMany(Artist::class, 'artist_song')
+            ->withPivot('position')
+            ->orderByPivot('position');
+    }
+
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'category_song');
+    }
+
+    public function files(): HasMany
+    {
+        return $this->hasMany(SongFile::class)->orderByDesc('quality');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    public function likedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'song_likes')->withTimestamps();
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->whereNotNull('published_at')->where('published_at', '<=', now());
+    }
+
+    public function scopeLatestPublished(Builder $query): Builder
+    {
+        return $query->orderByDesc('published_at')->orderByDesc('id');
+    }
+
+    /** انتخاب تصادفی برای «پیشنهادات امروز» و رادیو. */
+    public function scopeRandomPick(Builder $query, int $count): Builder
+    {
+        return $query->published()->inRandomOrder()->limit($count);
+    }
+
+    /** آهنگ‌های هم‌دسته با آهنگ داده‌شده (برای کاروسل زیر آهنگ). */
+    public function scopeRelatedTo(Builder $query, Song $song): Builder
+    {
+        $categoryIds = $song->categories()->pluck('categories.id');
+
+        return $query
+            ->published()
+            ->whereKeyNot($song->getKey())
+            ->whereHas('categories', fn (Builder $q) => $q->whereIn('categories.id', $categoryIds))
+            ->latestPublished();
+    }
+
+    /** جستجو در نام آهنگ، متن آهنگ و نام خواننده. */
+    public function scopeSearch(Builder $query, string $term): Builder
+    {
+        $like = '%'.addcslashes($term, '\\%_').'%';
+
+        return $query->where(function (Builder $q) use ($like) {
+            $q->where('title', 'like', $like)
+                ->orWhere('lyrics', 'like', $like)
+                ->orWhereHas('artists', fn (Builder $a) => $a->where('name', 'like', $like));
+        });
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->published_at !== null && $this->published_at->lte(now());
+    }
+
+    /** بی‌کلام یعنی هیچ خواننده‌ای ندارد. */
+    public function isInstrumental(): bool
+    {
+        return $this->artists->isEmpty();
+    }
+
+    public function fileFor(AudioQuality $quality): ?SongFile
+    {
+        return $this->files->firstWhere('quality', $quality);
+    }
+
+    public function coverUrl(): ?string
+    {
+        return $this->cover_path ? Storage::disk('public')->url($this->cover_path) : null;
+    }
+}

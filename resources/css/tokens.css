@@ -1,0 +1,27 @@
+/* تنها جایی که رنگ ثابت نوشته می‌شود. بقیه‌ی پروژه فقط از این متغیرها استفاده می‌کند. */
+:root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --border: #262626;
+
+    --text: #f5f5f5;
+    --muted: #a3a3a3;
+
+    --primary: #dc2626;
+    --primary-hover: #b91c1c;
+    --on-primary: #ffffff;
+
+    --accent-text: #f87171;
+
+    --secondary: #262626;
+    --secondary-border: #404040;
+
+    --field-border: #737373;
+    --focus: #f87171;
+
+    --radius: 0.75rem;
+    --radius-sm: 0.5rem;
+    --control-h: 2.75rem;
+
+    color-scheme: dark;
+}

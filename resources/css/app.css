@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+@import './fonts.css';
+@import './tokens.css';
+@import './components.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* پالت پیش‌فرض Tailwind حذف می‌شود تا فقط رنگ‌های توکن‌ها قابل استفاده باشند. */
+@theme {
+    --color-*: initial;
+    --font-sans: 'Yekan Bakh', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* نگاشت توکن‌ها به کلاس‌های Tailwind: bg-page، bg-surface، border-line، text-content، ... */
+@theme inline {
+    --color-page: var(--bg);
+    --color-surface: var(--surface);
+    --color-line: var(--border);
+    --color-content: var(--text);
+    --color-muted: var(--muted);
+    --color-brand: var(--primary);
+    --color-brand-hover: var(--primary-hover);
+    --color-on-brand: var(--on-primary);
+    --color-link: var(--accent-text);
+    --color-secondary: var(--secondary);
+    --color-secondary-line: var(--secondary-border);
+    --color-field-line: var(--field-border);
+    --color-focus: var(--focus);
+}

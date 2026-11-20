@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <meta name="robots" content="{{ $robots }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <meta property="og:site_name" content="{{ __('site.name') }}">
+    <meta property="og:locale" content="fa_IR">
+    <meta property="og:type" content="{{ $ogType }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    @if ($ogImage)
+        <meta property="og:image" content="{{ $ogImage }}">
+    @endif
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    {{ $head ?? '' }}
+</head>
+<body class="flex min-h-screen flex-col">
+    <a href="#main" class="skip-link">{{ __('site.skip_to_content') }}</a>
+
+    <x-site.header />
+
+    <main id="main" class="flex-1">
+        {{ $slot }}
+    </main>
+
+    <x-site.footer />
+</body>
+</html>
