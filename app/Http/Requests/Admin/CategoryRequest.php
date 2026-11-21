@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Category;
 use Closure;
+use App\Rules\TemporaryUpload;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -52,7 +53,7 @@ class CategoryRequest extends FormRequest
                     }
                 },
             ],
-            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'cover_token' => ['nullable', 'string', new TemporaryUpload($this->user())],
             'remove_cover' => ['nullable', 'boolean'],
             'meta_description' => ['nullable', 'string', 'max:300'],
         ];

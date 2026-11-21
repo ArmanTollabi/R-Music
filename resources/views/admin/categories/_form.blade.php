@@ -1,4 +1,4 @@
-<form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="admin-form card" novalidate>
+<form method="POST" action="{{ $action }}" class="admin-form card" novalidate>
     @csrf
     @if ($method !== 'POST')
         @method($method)
@@ -18,7 +18,7 @@
         :hint="$hasChildren ? __('admin.hints.parent_locked') : null"
     />
 
-    <x-form.file name="cover" :label="__('admin.fields.cover')" :current-url="$category->coverUrl()" remove-name="remove_cover" />
+    <x-form.image-upload name="cover" :label="__('admin.fields.cover')" :current-url="$category->coverUrl()" :aspect="1" :size="800" />
 
     <x-form.textarea name="meta_description" :label="__('admin.fields.meta_description')" :value="$category->meta_description" :rows="3" :hint="__('admin.hints.meta_description')" />
 

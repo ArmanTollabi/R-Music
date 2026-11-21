@@ -1,4 +1,4 @@
-<form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="admin-form card" novalidate>
+<form method="POST" action="{{ $action }}" class="admin-form card" novalidate>
     @csrf
     @if ($method !== 'POST')
         @method($method)
@@ -12,7 +12,7 @@
 
     <x-form.jalali-date name="death_date" :label="__('admin.fields.death_date')" :value="$artist->death_date" :hint="__('admin.hints.death_date')" />
 
-    <x-form.file name="photo" :label="__('admin.fields.photo')" :current-url="$artist->photoUrl()" remove-name="remove_photo" />
+    <x-form.image-upload name="photo" :label="__('admin.fields.photo')" :current-url="$artist->photoUrl()" :aspect="1" :size="800" />
 
     <x-form.textarea name="bio" :label="__('admin.fields.bio')" :value="$artist->bio" :rows="8" />
 

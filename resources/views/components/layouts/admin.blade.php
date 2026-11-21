@@ -50,4 +50,6 @@
             {{ $slot }}
         </div>
     </div>
+
+    <x-image-crop-modal />
 </x-layouts.app>

@@ -38,8 +38,13 @@ class CategoryController extends Controller
 
     public function store(CategoryRequest $request): RedirectResponse
     {
-        $data = $request->safe()->except(['cover', 'remove_cover']);
-        $data['cover_path'] = $this->files->replace($request->file('cover'), null, self::COVER_DIRECTORY);
+        $data = $request->safe()->except(['cover_token', 'remove_cover']);
+        $data['cover_path'] = $this->files->replace(
+            $request->validated('cover_token'),
+            null,
+            self::COVER_DIRECTORY,
+            $request->user(),
+        );
 
         Category::create($data);
 
@@ -55,11 +60,12 @@ class CategoryController extends Controller
 
     public function update(CategoryRequest $request, Category $category): RedirectResponse
     {
-        $data = $request->safe()->except(['cover', 'remove_cover']);
+        $data = $request->safe()->except(['cover_token', 'remove_cover']);
         $data['cover_path'] = $this->files->replace(
-            $request->file('cover'),
+            $request->validated('cover_token'),
             $category->cover_path,
             self::COVER_DIRECTORY,
+            $request->user(),
             $request->boolean('remove_cover'),
         );
 

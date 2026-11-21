@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Artist;
 use App\Support\Persian;
+use App\Rules\TemporaryUpload;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -45,7 +46,7 @@ class ArtistRequest extends FormRequest
                 Rule::when($this->filled('birth_date'), ['after_or_equal:birth_date']),
             ],
             'bio' => ['nullable', 'string', 'max:20000'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'photo_token' => ['nullable', 'string', new TemporaryUpload($this->user())],
             'remove_photo' => ['nullable', 'boolean'],
             'meta_description' => ['nullable', 'string', 'max:300'],
         ];

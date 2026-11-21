@@ -37,8 +37,13 @@ class ArtistController extends Controller
 
     public function store(ArtistRequest $request): RedirectResponse
     {
-        $data = $request->safe()->except(['photo', 'remove_photo']);
-        $data['photo_path'] = $this->files->replace($request->file('photo'), null, self::PHOTO_DIRECTORY);
+        $data = $request->safe()->except(['photo_token', 'remove_photo']);
+        $data['photo_path'] = $this->files->replace(
+            $request->validated('photo_token'),
+            null,
+            self::PHOTO_DIRECTORY,
+            $request->user(),
+        );
 
         Artist::create($data);
 
@@ -54,11 +59,12 @@ class ArtistController extends Controller
 
     public function update(ArtistRequest $request, Artist $artist): RedirectResponse
     {
-        $data = $request->safe()->except(['photo', 'remove_photo']);
+        $data = $request->safe()->except(['photo_token', 'remove_photo']);
         $data['photo_path'] = $this->files->replace(
-            $request->file('photo'),
+            $request->validated('photo_token'),
             $artist->photo_path,
             self::PHOTO_DIRECTORY,
+            $request->user(),
             $request->boolean('remove_photo'),
         );
 
