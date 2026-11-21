@@ -16,6 +16,9 @@
                         {{ __('admin.nav.stats') }}
                     </a>
                 @endcan
+                <a href="{{ route('admin.songs.index') }}" class="admin__link" @if (request()->routeIs('admin.songs.*')) aria-current="page" @endif>
+                    {{ __('admin.nav.songs') }}
+                </a>
                 <a href="{{ route('admin.categories.index') }}" class="admin__link" @if (request()->routeIs('admin.categories.*')) aria-current="page" @endif>
                     {{ __('admin.nav.categories') }}
                 </a>
@@ -43,10 +46,6 @@
         </aside>
 
         <div class="admin__main">
-            @if (session('status'))
-                <div class="alert" role="status">{{ session('status') }}</div>
-            @endif
-
             {{ $slot }}
         </div>
     </div>

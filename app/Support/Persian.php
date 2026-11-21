@@ -73,4 +73,14 @@ final class Persian
 
         return sprintf('%04d-%02d-%02d', $gy, $gm, $gd);
     }
+
+    /** حجم فایل بر حسب مگابایت با یک رقم اعشار و ارقام فارسی (مثل ۸٫۲). */
+    public static function megabytes(?int $bytes): string
+    {
+        if ($bytes === null) {
+            return '';
+        }
+
+        return str_replace('.', '٫', self::digits(number_format($bytes / 1048576, 1, '.', '')));
+    }
 }

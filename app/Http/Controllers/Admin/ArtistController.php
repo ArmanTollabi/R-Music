@@ -47,7 +47,7 @@ class ArtistController extends Controller
 
         Artist::create($data);
 
-        return redirect()->route('admin.artists.index')->with('status', __('admin.artists.created'));
+        return redirect()->route('admin.artists.index')->with('success', __('admin.artists.created'));
     }
 
     public function edit(Artist $artist): View
@@ -70,7 +70,7 @@ class ArtistController extends Controller
 
         $artist->update($data);
 
-        return redirect()->route('admin.artists.index')->with('status', __('admin.artists.updated'));
+        return redirect()->route('admin.artists.index')->with('success', __('admin.artists.updated'));
     }
 
     public function destroy(Artist $artist): RedirectResponse
@@ -80,6 +80,6 @@ class ArtistController extends Controller
         $this->files->delete($artist->photo_path);
         $artist->delete();
 
-        return redirect()->route('admin.artists.index')->with('status', __('admin.artists.deleted'));
+        return redirect()->route('admin.artists.index')->with('success', __('admin.artists.deleted'));
     }
 }

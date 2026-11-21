@@ -2,6 +2,7 @@
 
 return [
     'cancel' => 'انصراف',
+    'close' => 'بستن',
 
     'confirm' => [
         'title' => 'تأیید عملیات',

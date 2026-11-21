@@ -64,7 +64,7 @@ class ImageUploadTest extends TestCase
 
     public function test_non_image_is_rejected(): void
     {
-        $file = UploadedFile::fake()->createWithContent('x.png', 'not an image');
+        $file = UploadedFile::fake()->createWithContent('x.txt', 'not an image');
 
         $this->upload($this->userWith(Role::Author), $file)->assertUnprocessable()->assertJsonValidationErrors('image');
     }

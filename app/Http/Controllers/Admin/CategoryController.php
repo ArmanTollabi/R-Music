@@ -48,7 +48,7 @@ class CategoryController extends Controller
 
         Category::create($data);
 
-        return redirect()->route('admin.categories.index')->with('status', __('admin.categories.created'));
+        return redirect()->route('admin.categories.index')->with('success', __('admin.categories.created'));
     }
 
     public function edit(Category $category): View
@@ -71,7 +71,7 @@ class CategoryController extends Controller
 
         $category->update($data);
 
-        return redirect()->route('admin.categories.index')->with('status', __('admin.categories.updated'));
+        return redirect()->route('admin.categories.index')->with('success', __('admin.categories.updated'));
     }
 
     public function destroy(Category $category): RedirectResponse
@@ -81,7 +81,7 @@ class CategoryController extends Controller
         $this->files->delete($category->cover_path);
         $category->delete();
 
-        return redirect()->route('admin.categories.index')->with('status', __('admin.categories.deleted'));
+        return redirect()->route('admin.categories.index')->with('success', __('admin.categories.deleted'));
     }
 
     private function formData(Category $category): array

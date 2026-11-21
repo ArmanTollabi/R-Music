@@ -26,6 +26,8 @@
 <body class="flex min-h-screen flex-col">
     <a href="#main" class="skip-link">{{ __('site.skip_to_content') }}</a>
 
+    <x-alert />
+
     @if ($chrome)
         <x-site.header />
     @endif

@@ -11,4 +11,10 @@ return [
         'pending' => 'در انتظار تأیید',
         'approved' => 'تأیید شده',
     ],
+
+    'publication_state' => [
+        'draft' => 'پیش‌نویس',
+        'scheduled' => 'زمان‌بندی‌شده',
+        'published' => 'منتشرشده',
+    ],
 ];

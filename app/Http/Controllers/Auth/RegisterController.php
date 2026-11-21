@@ -27,6 +27,6 @@ class RegisterController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('home'));
+        return redirect()->intended(route('home'))->with('success','ثبت نام شما با موفقیت انجام شد، به سایت ما خوش آمدید');
     }
 }

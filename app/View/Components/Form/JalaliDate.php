@@ -3,6 +3,7 @@
 namespace App\View\Components\Form;
 
 use App\Support\Persian;
+use Carbon\Carbon;
 use DateTimeInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
@@ -22,7 +23,7 @@ class JalaliDate extends Component
     /** @var list<int> */
     public array $days;
 
-    /** @var array{year: ?string, month: ?string, day: ?string} */
+    /** @var array{year: ?string, month: ?string, day: ?string, hour: ?string, minute: ?string} */
     public array $selected;
 
     public function __construct(
@@ -32,10 +33,12 @@ class JalaliDate extends Component
         public bool $required = false,
         public ?string $hint = null,
         int $yearsBack = 120,
+        public bool $withTime = false,
+        int $yearsForward = 0,
     ) {
         [$currentYear] = Persian::jalaliParts(now());
 
-        $this->years = range($currentYear, $currentYear - $yearsBack);
+        $this->years = range($currentYear + $yearsForward, $currentYear - $yearsBack);
         $this->months = array_values((array) __('calendar.months'));
         $this->days = range(1, 31);
         $this->selected = $this->resolveSelected();
@@ -52,18 +55,28 @@ class JalaliDate extends Component
             'year' => old($this->name.'_year'),
             'month' => old($this->name.'_month'),
             'day' => old($this->name.'_day'),
+            'hour' => old($this->name.'_hour'),
+            'minute' => old($this->name.'_minute'),
         ];
 
-        if ($old['year'] !== null || $old['month'] !== null || $old['day'] !== null) {
+        if (array_filter($old, fn ($part) => $part !== null) !== []) {
             return array_map(fn ($part) => $part === null ? null : (string) $part, $old);
         }
 
         if ($this->value !== null) {
             [$year, $month, $day] = Persian::jalaliParts($this->value);
 
-            return ['year' => (string) $year, 'month' => (string) $month, 'day' => (string) $day];
+            $time = Carbon::instance($this->value)->setTimezone(Persian::TIMEZONE);
+
+            return [
+                'year' => (string) $year,
+                'month' => (string) $month,
+                'day' => (string) $day,
+                'hour' => (string) (int) $time->format('G'),
+                'minute' => (string) (int) $time->format('i'),
+            ];
         }
 
-        return ['year' => null, 'month' => null, 'day' => null];
+        return ['year' => null, 'month' => null, 'day' => null, 'hour' => null, 'minute' => null];
     }
 }

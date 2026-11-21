@@ -36,9 +36,9 @@ class PublicFileStorage
     }
 
     /** فایل موقت را به پوشه‌ی نهایی منتقل می‌کند و مسیر نهایی را برمی‌گرداند. */
-    public function promote(string $temporaryPath, string $directory): string
+    public function promote(string $temporaryPath, string $directory, ?string $name = null): string
     {
-        $target = trim($directory, '/').'/'.basename($temporaryPath);
+        $target = trim($directory, '/').'/'.($name ?? basename($temporaryPath));
 
         Storage::disk(self::DISK)->move($temporaryPath, $target);
 

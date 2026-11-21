@@ -21,7 +21,7 @@ class LoginController extends Controller
         $request->authenticate();
         $request->session()->regenerate();
 
-        return redirect()->intended(route('home'));
+        return redirect()->intended(route('home'))->with('success','ورود شما با موفقیت انجام شد');
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -31,6 +31,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home');
+        return redirect()->route('home')->with('success','با موفقیت خارج شدید');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AudioQuality;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class SongFile extends Model
 {
@@ -25,5 +26,10 @@ class SongFile extends Model
     public function song(): BelongsTo
     {
         return $this->belongsTo(Song::class);
+    }
+
+    public function url(): string
+    {
+        return Storage::disk('public')->url($this->path);
     }
 }

@@ -2,14 +2,16 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Concerns\ReadsJalaliInput;
 use App\Models\Artist;
-use App\Support\Persian;
 use App\Rules\TemporaryUpload;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class ArtistRequest extends FormRequest
 {
+    use ReadsJalaliInput;
+
     public function authorize(): bool
     {
         $artist = $this->route('artist');
@@ -55,32 +57,5 @@ class ArtistRequest extends FormRequest
     public function attributes(): array
     {
         return __('admin.fields');
-    }
-
-    /**
-     * سه فیلد سال/ماه/روز جلالی را به تاریخ میلادی تبدیل می‌کند.
-     * همه خالی: null. ناقص یا نامعتبر: مقدار 'invalid' تا اعتبارسنجی «date» خطا بدهد.
-     */
-    private function gregorianFromJalaliInput(string $name): ?string
-    {
-        $parts = [
-            $this->input($name.'_year'),
-            $this->input($name.'_month'),
-            $this->input($name.'_day'),
-        ];
-
-        $filled = array_filter($parts, fn ($part) => $part !== null && $part !== '');
-
-        if ($filled === []) {
-            return null;
-        }
-
-        foreach ($parts as $part) {
-            if ($part === null || $part === '' || ! ctype_digit((string) $part)) {
-                return 'invalid';
-            }
-        }
-
-        return Persian::jalaliToDate((int) $parts[0], (int) $parts[1], (int) $parts[2]) ?? 'invalid';
     }
 }

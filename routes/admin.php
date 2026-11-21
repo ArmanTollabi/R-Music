@@ -3,7 +3,9 @@
 use App\Http\Controllers\Admin\AdminHomeController;
 use App\Http\Controllers\Admin\ArtistController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\AudioUploadController;
 use App\Http\Controllers\Admin\ImageUploadController;
+use App\Http\Controllers\Admin\SongController;
 use App\Http\Controllers\Admin\StatsController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +26,11 @@ Route::middleware(['auth', 'can:accessAdmin,'.User::class])
             ->middleware('throttle:30,1')
             ->name('uploads.images');
 
+        Route::post('uploads/audio', [AudioUploadController::class, 'store'])
+            ->middleware('throttle:30,1')
+            ->name('uploads.audio');
+
+        Route::resource('songs', SongController::class)->except('show');
         Route::resource('categories', CategoryController::class)->except('show');
         Route::resource('artists', ArtistController::class)->except('show');
     });

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AudioQuality;
+use App\Enums\PublicationState;
 use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -70,6 +71,12 @@ class Song extends Model
         return $query->whereNotNull('published_at')->where('published_at', '<=', now());
     }
 
+    /** فیلتر پنل مدیریت بر اساس بخشی از عنوان. */
+    public function scopeTitleContains(Builder $query, string $term): Builder
+    {
+        return $query->where('title', 'like', '%'.addcslashes($term, '\\%_').'%');
+    }
+
     public function scopeLatestPublished(Builder $query): Builder
     {
         return $query->orderByDesc('published_at')->orderByDesc('id');
@@ -108,6 +115,15 @@ class Song extends Model
     public function isPublished(): bool
     {
         return $this->published_at !== null && $this->published_at->lte(now());
+    }
+
+    public function publicationState(): PublicationState
+    {
+        return match (true) {
+            $this->published_at === null => PublicationState::Draft,
+            $this->published_at->gt(now()) => PublicationState::Scheduled,
+            default => PublicationState::Published,
+        };
     }
 
     /** بی‌کلام یعنی هیچ خواننده‌ای ندارد. */
