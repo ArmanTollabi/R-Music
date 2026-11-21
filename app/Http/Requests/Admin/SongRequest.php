@@ -3,9 +3,12 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\AudioQuality;
+use App\Enums\PublicationState;
 use App\Http\Requests\Concerns\ReadsJalaliInput;
 use App\Models\Song;
 use App\Rules\TemporaryUpload;
+use Carbon\Carbon;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -29,8 +32,10 @@ class SongRequest extends FormRequest
 
         $this->merge([
             'slug' => filled($slug) ? (Song::normalizeSlug((string) $slug) ?: null) : null,
-            'published_at' => $this->utcFromJalaliInput('published_at'),
-            'is_published' => $this->boolean('is_published'),
+            // تاریخ فقط برای وضعیت «زمان‌بندی‌شده» خوانده می‌شود.
+            'published_at' => $this->input('status') === PublicationState::Scheduled->value
+                ? $this->utcFromJalaliInput('published_at', requireTime: true)
+                : null,
             'artists' => $this->cleanIds('artists'),
             'categories' => $this->cleanIds('categories'),
         ]);
@@ -48,8 +53,20 @@ class SongRequest extends FormRequest
             'categories.*' => ['integer', 'distinct', 'exists:categories,id'],
             'cover_token' => ['nullable', 'string', new TemporaryUpload($this->user())],
             'remove_cover' => ['nullable', 'boolean'],
-            'is_published' => ['boolean'],
-            'published_at' => ['nullable', 'date'],
+            'status' => ['required', Rule::enum(PublicationState::class)],
+            // زمان‌بندی فقط برای آینده؛ زمان گذشته (یا همین لحظه) خطا می‌دهد.
+            'published_at' => [
+                'bail',
+                'required_if:status,'.PublicationState::Scheduled->value,
+                'nullable',
+                'date',
+                function (string $attribute, mixed $value, Closure $fail) {
+                    // مقدار به‌صورت UTC ساخته شده؛ مقایسه هم صریحاً با UTC انجام می‌شود تا به timezone برنامه وابسته نباشد.
+                    if (Carbon::parse($value, 'UTC')->lte(now())) {
+                        $fail(__('admin.errors.schedule_past'));
+                    }
+                },
+            ],
             'meta_description' => ['nullable', 'string', 'max:300'],
         ];
 
@@ -61,11 +78,18 @@ class SongRequest extends FormRequest
         return $rules;
     }
 
-    /** حداقل یک فایل صوتی (جدید یا موجودِ حذف‌نشده) لازم است. */
+    /**
+     * برای وضعیت «منتشرشده» و «زمان‌بندی‌شده»، حداقل یک فایل صوتی (جدید یا موجودِ حذف‌نشده) لازم است.
+     * پیش‌نویس می‌تواند بدون فایل ذخیره شود.
+     */
     public function after(): array
     {
         return [
             function (Validator $validator) {
+                if ($this->input('status') === PublicationState::Draft->value) {
+                    return;
+                }
+
                 $song = $this->song();
                 $available = 0;
 
@@ -82,6 +106,14 @@ class SongRequest extends FormRequest
                     $validator->errors()->add('audio', __('admin.errors.song_needs_file'));
                 }
             },
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'published_at.required_if' => __('admin.errors.schedule_required'),
+            'published_at.date' => __('admin.errors.schedule_invalid'),
         ];
     }
 

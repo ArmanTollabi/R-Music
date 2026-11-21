@@ -83,4 +83,16 @@ final class Persian
 
         return str_replace('.', '٫', self::digits(number_format($bytes / 1048576, 1, '.', '')));
     }
+
+    /** تعداد روزهای یک ماه جلالی (۳۱، ۳۰ یا ۲۹؛ اسفند کبیسه ۳۰). */
+    public static function jalaliMonthLength(int $year, int $month): int
+    {
+        foreach ([31, 30, 29] as $days) {
+            if (self::jalaliToDate($year, $month, $days) !== null) {
+                return $days;
+            }
+        }
+
+        return 29;
+    }
 }

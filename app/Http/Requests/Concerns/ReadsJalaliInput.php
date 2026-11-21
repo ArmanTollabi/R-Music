@@ -36,9 +36,9 @@ trait ReadsJalaliInput
 
     /**
      * تاریخ و ساعت جلالی (به وقت تهران) را به رشته‌ی UTC با قالب Y-m-d H:i:s تبدیل می‌کند.
-     * ساعت یا دقیقه‌ی خالی صفر حساب می‌شود.
+     * ساعت یا دقیقه‌ی خالی صفر حساب می‌شود، مگر اینکه $requireTime روشن باشد.
      */
-    protected function utcFromJalaliInput(string $name): ?string
+    protected function utcFromJalaliInput(string $name, bool $requireTime = false): ?string
     {
         $date = $this->gregorianFromJalaliInput($name);
 
@@ -48,6 +48,10 @@ trait ReadsJalaliInput
 
         $hour = $this->input($name.'_hour');
         $minute = $this->input($name.'_minute');
+
+        if ($requireTime && ($hour === null || $hour === '' || $minute === null || $minute === '')) {
+            return 'invalid';
+        }
 
         foreach ([$hour, $minute] as $part) {
             if ($part !== null && $part !== '' && ! ctype_digit((string) $part)) {

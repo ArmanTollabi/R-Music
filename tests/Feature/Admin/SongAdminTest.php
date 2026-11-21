@@ -54,7 +54,7 @@ class SongAdminTest extends TestCase
         return array_merge([
             'title' => 'آهنگ تست',
             'categories' => [Category::factory()->create()->id],
-            'is_published' => '1',
+            'status' => 'published',
             'file_320_token' => $this->audioToken(),
         ], $overrides);
     }
@@ -97,13 +97,50 @@ class SongAdminTest extends TestCase
         $this->assertTrue(Song::query()->firstOrFail()->isInstrumental());
     }
 
-    public function test_at_least_one_audio_file_is_required(): void
+    public function test_a_published_song_needs_at_least_one_audio_file(): void
     {
         $this->actingAs($this->author)
-            ->post('/admin/songs', $this->payload(['file_320_token' => null]))
+            ->post('/admin/songs', $this->payload(['file_320_token' => null, 'status' => 'published']))
             ->assertSessionHasErrors('audio');
 
         $this->assertDatabaseCount('songs', 0);
+    }
+
+    public function test_a_draft_can_be_saved_without_any_audio_file(): void
+    {
+        $this->actingAs($this->author)
+            ->post('/admin/songs', $this->payload(['file_320_token' => null, 'status' => 'draft']))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.songs.index'));
+
+        $song = Song::query()->firstOrFail();
+
+        $this->assertSame(PublicationState::Draft, $song->publicationState());
+        $this->assertSame(0, $song->files()->count());
+    }
+
+    public function test_a_draft_without_files_cannot_be_published_until_a_file_is_added(): void
+    {
+        $this->actingAs($this->author)->post('/admin/songs', $this->payload(['file_320_token' => null, 'status' => 'draft']));
+
+        $song = Song::query()->firstOrFail();
+        $categories = $song->categories()->pluck('categories.id')->all();
+
+        $this->put(route('admin.songs.update', $song), ['title' => $song->title, 'categories' => $categories, 'status' => 'published'])
+            ->assertSessionHasErrors('audio');
+
+        $this->assertNull($song->refresh()->published_at);
+
+        $token = $this->audioToken();
+
+        $this->put(route('admin.songs.update', $song), [
+            'title' => $song->title,
+            'categories' => $categories,
+            'status' => 'published',
+            'file_128_token' => $token,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertTrue($song->refresh()->isPublished());
     }
 
     public function test_at_least_one_category_is_required(): void
@@ -135,7 +172,7 @@ class SongAdminTest extends TestCase
 
     public function test_unpublished_song_is_a_draft(): void
     {
-        $this->actingAs($this->author)->post('/admin/songs', $this->payload(['is_published' => '0']));
+        $this->actingAs($this->author)->post('/admin/songs', $this->payload(['status' => 'draft']));
 
         $song = Song::query()->firstOrFail();
 
@@ -143,10 +180,28 @@ class SongAdminTest extends TestCase
         $this->assertSame(PublicationState::Draft, $song->publicationState());
     }
 
-    public function test_jalali_publish_date_and_time_are_converted_from_tehran_to_utc(): void
+    /** @return array<string, string> فیلدهای جلالی (وقت تهران) برای «اکنون + چند دقیقه» */
+    private function jalaliFields(int $minutesFromNow): array
     {
+        $time = Carbon::now(Persian::TIMEZONE)->addMinutes($minutesFromNow);
+        [$year, $month, $day] = Persian::jalaliParts($time);
+
+        return [
+            'published_at_year' => (string) $year,
+            'published_at_month' => (string) $month,
+            'published_at_day' => (string) $day,
+            'published_at_hour' => (string) (int) $time->format('G'),
+            'published_at_minute' => (string) (int) $time->format('i'),
+        ];
+    }
+
+    public function test_scheduled_time_is_converted_from_tehran_to_utc(): void
+    {
+        [$year] = Persian::jalaliParts(now());
+
         $this->actingAs($this->author)->post('/admin/songs', $this->payload([
-            'published_at_year' => '1405',
+            'status' => 'scheduled',
+            'published_at_year' => (string) ($year + 1),
             'published_at_month' => '1',
             'published_at_day' => '1',
             'published_at_hour' => '12',
@@ -154,34 +209,160 @@ class SongAdminTest extends TestCase
         ]))->assertSessionHasNoErrors();
 
         $song = Song::query()->firstOrFail();
-        $expected = Carbon::createFromFormat('Y-m-d H:i', Persian::jalaliToDate(1405, 1, 1).' 12:30', 'Asia/Tehran')->utc();
+        $expected = Carbon::createFromFormat('Y-m-d H:i', Persian::jalaliToDate($year + 1, 1, 1).' 12:30', 'Asia/Tehran')->utc();
 
         $this->assertTrue($song->published_at->equalTo($expected));
         $this->assertSame('09:00', $song->published_at->utc()->format('H:i'));
-        $this->assertSame('12:30', $song->published_at->setTimezone('Asia/Tehran')->format('H:i'));
+        $this->assertSame(PublicationState::Scheduled, $song->publicationState());
+        $this->assertSame(0, Song::query()->published()->count());
     }
 
-    public function test_future_date_makes_the_song_scheduled(): void
+    public function test_scheduling_in_the_near_future_is_accepted(): void
     {
-        [$year] = Persian::jalaliParts(now());
-
-        $this->actingAs($this->author)->post('/admin/songs', $this->payload([
-            'published_at_year' => (string) ($year + 1),
-            'published_at_month' => '6',
-            'published_at_day' => '10',
-        ]))->assertSessionHasNoErrors();
+        $this->actingAs($this->author)
+            ->post('/admin/songs', $this->payload(['status' => 'scheduled'] + $this->jalaliFields(10)))
+            ->assertSessionHasNoErrors();
 
         $this->assertSame(PublicationState::Scheduled, Song::query()->firstOrFail()->publicationState());
-        $this->assertSame(0, Song::query()->published()->count());
+    }
+
+    public function test_a_past_day_is_rejected(): void
+    {
+        $time = Carbon::now(Persian::TIMEZONE)->subDay();
+        [$year, $month, $day] = Persian::jalaliParts($time);
+
+        $this->actingAs($this->author)->post('/admin/songs', $this->payload([
+            'status' => 'scheduled',
+            'published_at_year' => (string) $year,
+            'published_at_month' => (string) $month,
+            'published_at_day' => (string) $day,
+            'published_at_hour' => '23',
+            'published_at_minute' => '59',
+        ]))->assertSessionHasErrors(['published_at' => __('admin.errors.schedule_past')]);
+
+        $this->assertDatabaseCount('songs', 0);
+    }
+
+    public function test_a_past_time_today_is_rejected(): void
+    {
+        $this->actingAs($this->author)
+            ->post('/admin/songs', $this->payload(['status' => 'scheduled'] + $this->jalaliFields(-5)))
+            ->assertSessionHasErrors('published_at');
+
+        $this->assertDatabaseCount('songs', 0);
+    }
+
+    public function test_scheduling_requires_every_date_and_time_part(): void
+    {
+        $fields = $this->jalaliFields(60);
+        unset($fields['published_at_minute']);
+
+        $this->actingAs($this->author)
+            ->post('/admin/songs', $this->payload(['status' => 'scheduled'] + $fields))
+            ->assertSessionHasErrors('published_at');
+
+        $this->actingAs($this->author)
+            ->post('/admin/songs', $this->payload(['status' => 'scheduled']))
+            ->assertSessionHasErrors(['published_at' => __('admin.errors.schedule_required')]);
     }
 
     public function test_invalid_jalali_date_is_rejected(): void
     {
+        [$year] = Persian::jalaliParts(now());
+
         $this->actingAs($this->author)->post('/admin/songs', $this->payload([
-            'published_at_year' => '1404',
+            'status' => 'scheduled',
+            'published_at_year' => (string) ($year + 1),
             'published_at_month' => '7',
             'published_at_day' => '31',
+            'published_at_hour' => '10',
+            'published_at_minute' => '0',
         ]))->assertSessionHasErrors('published_at');
+    }
+
+    public function test_a_scheduled_song_needs_at_least_one_audio_file(): void
+    {
+        $this->actingAs($this->author)
+            ->post('/admin/songs', $this->payload(['file_320_token' => null, 'status' => 'scheduled'] + $this->jalaliFields(60)))
+            ->assertSessionHasErrors('audio');
+    }
+
+    public function test_date_fields_are_ignored_unless_the_status_is_scheduled(): void
+    {
+        $this->actingAs($this->author)
+            ->post('/admin/songs', $this->payload(['status' => 'published'] + $this->jalaliFields(600)))
+            ->assertSessionHasNoErrors();
+
+        $song = Song::query()->firstOrFail();
+
+        $this->assertSame(PublicationState::Published, $song->publicationState());
+        $this->assertTrue($song->published_at->between(now()->subMinute(), now()->addMinute()));
+
+        $this->post('/admin/songs', $this->payload(['title' => 'دوم', 'file_320_token' => null, 'status' => 'draft'] + $this->jalaliFields(600)))
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull(Song::query()->where('title', 'دوم')->firstOrFail()->published_at);
+    }
+
+    public function test_status_is_required_and_must_be_known(): void
+    {
+        $this->actingAs($this->author)
+            ->post('/admin/songs', $this->payload(['status' => 'nonsense']))
+            ->assertSessionHasErrors('status');
+
+        $this->post('/admin/songs', $this->payload(['status' => null]))->assertSessionHasErrors('status');
+    }
+
+    public function test_updating_a_published_song_keeps_its_original_publish_date(): void
+    {
+        $this->actingAs($this->author)->post('/admin/songs', $this->payload());
+
+        $song = Song::query()->firstOrFail();
+        $song->forceFill(['published_at' => now()->subDays(5)->startOfSecond()])->save();
+        $original = $song->fresh()->published_at;
+
+        $this->put(route('admin.songs.update', $song), [
+            'title' => 'ویرایش‌شده',
+            'categories' => $song->categories()->pluck('categories.id')->all(),
+            'status' => 'published',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertTrue($song->fresh()->published_at->equalTo($original));
+    }
+
+    public function test_switching_a_scheduled_song_to_published_publishes_it_now(): void
+    {
+        $this->actingAs($this->author)->post('/admin/songs', $this->payload(['status' => 'scheduled'] + $this->jalaliFields(600)));
+
+        $song = Song::query()->firstOrFail();
+
+        $this->put(route('admin.songs.update', $song), [
+            'title' => $song->title,
+            'categories' => $song->categories()->pluck('categories.id')->all(),
+            'status' => 'published',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertTrue($song->fresh()->isPublished());
+    }
+
+    public function test_drafts_never_appear_in_the_published_scope(): void
+    {
+        $this->actingAs($this->author)->post('/admin/songs', $this->payload(['file_320_token' => null, 'status' => 'draft']));
+        $this->post('/admin/songs', $this->payload(['title' => 'دوم', 'status' => 'scheduled'] + $this->jalaliFields(600)));
+
+        $this->assertSame(0, Song::query()->published()->count());
+    }
+
+    public function test_edit_form_shows_status_select_and_schedule_picker(): void
+    {
+        $this->actingAs($this->author)->post('/admin/songs', $this->payload(['status' => 'scheduled'] + $this->jalaliFields(600)));
+
+        $this->get(route('admin.songs.edit', Song::query()->firstOrFail()))
+            ->assertOk()
+            ->assertSee('name="status"', false)
+            ->assertSee('data-schedule', false)
+            ->assertSee('data-month-lengths', false)
+            ->assertSee('value="scheduled" selected', false);
     }
 
     public function test_cover_token_is_promoted(): void
@@ -213,7 +394,7 @@ class SongAdminTest extends TestCase
         $this->actingAs($author)->put(route('admin.songs.update', $song), [
             'title' => 'عنوان جدید',
             'categories' => $song->categories()->pluck('categories.id')->all() ?: [Category::factory()->create()->id],
-            'is_published' => '1',
+            'status' => 'published',
             'file_320_token' => $this->audioToken('new.mp3'),
             'remove_file_128' => '1',
         ])->assertSessionHasNoErrors();
@@ -238,11 +419,30 @@ class SongAdminTest extends TestCase
         $this->actingAs($author)->put(route('admin.songs.update', $song), [
             'title' => $song->title,
             'categories' => $song->categories()->pluck('categories.id')->all(),
-            'is_published' => '1',
+            'status' => 'published',
             'remove_file_320' => '1',
         ])->assertSessionHasErrors('audio');
 
         $this->assertSame(1, $song->files()->count());
+    }
+
+    public function test_the_last_file_can_be_removed_when_the_song_becomes_a_draft(): void
+    {
+        $this->actingAs($this->author)->post('/admin/songs', $this->payload());
+
+        $song = Song::query()->firstOrFail();
+
+        $this->put(route('admin.songs.update', $song), [
+            'title' => $song->title,
+            'categories' => $song->categories()->pluck('categories.id')->all(),
+            'status' => 'draft',
+            'remove_file_320' => '1',
+        ])->assertSessionHasNoErrors();
+
+        $song->refresh();
+
+        $this->assertSame(0, $song->files()->count());
+        $this->assertSame(PublicationState::Draft, $song->publicationState());
     }
 
     public function test_edit_page_renders_with_players_and_pickers(): void

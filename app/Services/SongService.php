@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\AudioQuality;
+use App\Enums\PublicationState;
 use App\Models\Song;
 use App\Models\User;
 use Carbon\Carbon;
@@ -70,18 +71,16 @@ class SongService
         });
     }
 
-    /** منتشرنشده: null. تاریخ داده‌شده (UTC): همان. بدون تاریخ: تاریخ قبلی یا همین الان. */
+    /**
+     * پیش‌نویس: null. زمان‌بندی: تاریخ داده‌شده (UTC). منتشرشده: اگر قبلاً منتشر شده همان تاریخ می‌ماند، وگرنه همین الان.
+     */
     private function publishedAt(Song $song, array $data): ?Carbon
     {
-        if (empty($data['is_published'])) {
-            return null;
-        }
-
-        if (! empty($data['published_at'])) {
-            return Carbon::parse($data['published_at'], 'UTC');
-        }
-
-        return $song->published_at ?? now();
+        return match (PublicationState::from($data['status'])) {
+            PublicationState::Draft => null,
+            PublicationState::Scheduled => Carbon::parse($data['published_at'], 'UTC'),
+            PublicationState::Published => $song->isPublished() ? $song->published_at : now(),
+        };
     }
 
     /** فایل‌های صوتی با توکن آپلود ایجکسی از پوشه‌ی موقت به پوشه‌ی آهنگ می‌روند. */

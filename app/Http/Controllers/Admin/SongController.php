@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\AudioQuality;
+use App\Enums\PublicationState;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SongRequest;
 use App\Models\Artist;
@@ -75,7 +76,8 @@ class SongController extends Controller
     {
         return [
             'song' => $song,
-            'isPublished' => $song->exists ? $song->published_at !== null : true,
+            'status' => $song->exists ? $song->publicationState()->value : PublicationState::Published->value,
+            'statusOptions' => collect(PublicationState::cases())->mapWithKeys(fn (PublicationState $state) => [$state->value => $state->label()])->all(),
             'artistOptions' => Artist::query()->orderBy('name')->pluck('name', 'id')->all(),
             'categoryOptions' => Category::query()
                 ->with('parent')

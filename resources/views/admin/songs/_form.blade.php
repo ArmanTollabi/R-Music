@@ -46,24 +46,21 @@
 
     <x-form.textarea name="lyrics" :label="__('admin.fields.lyrics')" :value="$song->lyrics" :rows="12" :required="false" />
 
-    <fieldset class="form-group">
-        <legend class="field-label">{{ __('admin.fields.publish') }}</legend>
+    <x-form.select
+        name="status"
+        :label="__('admin.fields.status')"
+        :options="$statusOptions"
+        :value="$status"
+        :hint="__('admin.hints.status')"
+    />
 
-        <input type="hidden" name="is_published" value="0">
-        <label class="check">
-            <input type="checkbox" name="is_published" value="1" @checked((bool) old('is_published', $isPublished))>
-            <span>{{ __('admin.fields.is_published') }}</span>
-        </label>
-    </fieldset>
-
-    <x-form.jalali-date
+    <x-form.schedule-date
         name="published_at"
+        status-field="status"
+        :status="$status"
         :label="__('admin.fields.published_at')"
         :value="$song->published_at"
         :hint="__('admin.hints.published_at')"
-        :with-time="true"
-        :years-back="5"
-        :years-forward="1"
     />
 
     <x-form.textarea name="meta_description" :label="__('admin.fields.meta_description')" :value="$song->meta_description" :rows="3" :hint="__('admin.hints.meta_description')" />
