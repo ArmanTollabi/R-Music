@@ -1109,7 +1109,8 @@
         white-space: nowrap;
     }
 
-    .badge--published {
+    .badge--published,
+    .badge--approved {
         border-color: var(--accent-text);
         color: var(--accent-text);
     }
@@ -1118,7 +1119,8 @@
         color: var(--muted);
     }
 
-    .badge--scheduled {
+    .badge--scheduled,
+    .badge--pending {
         border-style: dashed;
         border-color: var(--field-border);
         color: var(--text);
@@ -1126,5 +1128,150 @@
 
     .jalali__row--time {
         grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+    }
+}
+
+@layer components {
+    /* صفحه‌های خطا */
+    .error-page {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        padding: 2rem 1rem;
+    }
+
+    .error-page__card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        max-width: 30rem;
+        padding: 2rem 1.5rem;
+        text-align: center;
+    }
+
+    .error-page__code {
+        margin: 0;
+        color: var(--accent-text);
+        font-size: 5rem;
+        font-weight: 900;
+        line-height: 1;
+    }
+
+    .error-page__title {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 800;
+    }
+
+    .error-page__message {
+        margin: 0;
+        color: var(--muted);
+    }
+
+    .error-page__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+}
+
+@layer components {
+    /* تب‌های فیلتر */
+    .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .tabs__link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: var(--control-h);
+        padding-inline: 1rem;
+        background: var(--secondary);
+        border: 1px solid var(--secondary-border);
+        border-radius: 999px;
+        color: var(--text);
+        text-decoration: none;
+    }
+
+    .tabs__link:hover {
+        text-decoration: none;
+        border-color: var(--field-border);
+    }
+
+    .tabs__link[aria-current='page'] {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: var(--on-primary);
+    }
+
+    .tabs__count {
+        font-weight: 800;
+    }
+
+    .cell-note {
+        display: block;
+        margin-top: 0.25rem;
+        color: var(--muted);
+        font-size: 0.875rem;
+    }
+
+    .cell-body {
+        min-width: 16rem;
+        max-width: 28rem;
+        overflow-wrap: anywhere;
+    }
+
+    .context-note {
+        margin: 0 0 1rem;
+        color: var(--muted);
+    }
+
+    .quote {
+        margin: 0 0 1rem;
+        padding: 0.75rem 1rem;
+        border-inline-start: 3px solid var(--field-border);
+        color: var(--muted);
+    }
+}
+
+@layer components {
+    /* دکمه‌ای که شبیه لینک است (مثل «ادامه…») */
+    .link-button {
+        display: inline;
+        min-height: 2.5rem;
+        padding: 0 0.25rem;
+        background: none;
+        border: 0;
+        color: var(--accent-text);
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .link-button:hover {
+        color: var(--text);
+    }
+
+    .comment-full {
+        max-height: 60vh;
+        padding: 0.75rem 1rem;
+        overflow-y: auto;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        line-height: 2;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
     }
 }

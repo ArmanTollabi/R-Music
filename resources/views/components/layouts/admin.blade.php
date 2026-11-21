@@ -19,6 +19,9 @@
                 <a href="{{ route('admin.songs.index') }}" class="admin__link" @if (request()->routeIs('admin.songs.*')) aria-current="page" @endif>
                     {{ __('admin.nav.songs') }}
                 </a>
+                <a href="{{ route('admin.comments.index') }}" class="admin__link" @if (request()->routeIs('admin.comments.*')) aria-current="page" @endif>
+                    {{ __('admin.nav.comments') }}
+                </a>
                 <a href="{{ route('admin.categories.index') }}" class="admin__link" @if (request()->routeIs('admin.categories.*')) aria-current="page" @endif>
                     {{ __('admin.nav.categories') }}
                 </a>

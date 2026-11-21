@@ -8,6 +8,7 @@ import './modules/count-up';
 import './modules/image-upload';
 import './modules/audio-upload';
 import './modules/schedule';
+import './modules/comment-modal';
 
 // نمودارها فقط در صفحه‌ی آمار لازم‌اند؛ کتابخانه‌ی Chart.js فقط همان‌جا بارگذاری می‌شود.
 if (document.querySelector('canvas[data-activity], canvas[data-comments]')) {
