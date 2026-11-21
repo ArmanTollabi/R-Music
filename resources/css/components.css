@@ -1110,17 +1110,20 @@
     }
 
     .badge--published,
-    .badge--approved {
+    .badge--approved,
+    .badge--creator {
         border-color: var(--accent-text);
         color: var(--accent-text);
     }
 
-    .badge--draft {
+    .badge--draft,
+    .badge--user {
         color: var(--muted);
     }
 
     .badge--scheduled,
-    .badge--pending {
+    .badge--pending,
+    .badge--author {
         border-style: dashed;
         border-color: var(--field-border);
         color: var(--text);
@@ -1273,5 +1276,12 @@
         line-height: 2;
         overflow-wrap: anywhere;
         white-space: pre-wrap;
+    }
+}
+
+@layer components {
+    .cell-ltr {
+        text-align: right;
+        overflow-wrap: anywhere;
     }
 }

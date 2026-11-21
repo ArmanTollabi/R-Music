@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\AudioUploadController;
 use App\Http\Controllers\Admin\ImageUploadController;
 use App\Http\Controllers\Admin\SongController;
 use App\Http\Controllers\Admin\StatsController;
+use App\Http\Controllers\Admin\UserController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,12 @@ Route::middleware(['auth', 'can:accessAdmin,'.User::class])
         Route::resource('songs', SongController::class)->except('show');
         Route::resource('comments', CommentController::class)->only(['index', 'edit', 'update', 'destroy']);
         Route::patch('comments/{comment}/status', [CommentController::class, 'status'])->name('comments.status');
+
+        // کاربران: نویسنده و سازنده فهرست را می‌بینند؛ ساخت، ویرایش و حذف فقط سازنده (UserPolicy@manage).
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::middleware('can:manage,'.User::class)->group(function () {
+            Route::resource('users', UserController::class)->except(['index', 'show']);
+        });
 
         Route::resource('categories', CategoryController::class)->except('show');
         Route::resource('artists', ArtistController::class)->except('show');

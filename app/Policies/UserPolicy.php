@@ -23,6 +23,12 @@ class UserPolicy
         return $user->isStaff();
     }
 
+    /** ساخت، ویرایش و حذف کاربران از پنل (مسیرها: can:manage,App\Models\User). نویسنده فقط فهرست را می‌بیند. */
+    public function manage(User $user): bool
+    {
+        return $user->isCreator();
+    }
+
     public function view(User $user, User $model): bool
     {
         return $user->isStaff() || $user->is($model);

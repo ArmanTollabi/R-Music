@@ -7,6 +7,7 @@ use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -54,6 +55,14 @@ class User extends Authenticatable
     public function likedSongs(): BelongsToMany
     {
         return $this->belongsToMany(Song::class, 'song_likes')->withTimestamps();
+    }
+
+    /** جستجو در نام و ایمیل (پنل مدیریت). */
+    public function scopeMatching(Builder $query, string $term): Builder
+    {
+        $like = '%'.addcslashes($term, '\\%_').'%';
+
+        return $query->where(fn (Builder $q) => $q->where('name', 'like', $like)->orWhere('email', 'like', $like));
     }
 
     public function isCreator(): bool
