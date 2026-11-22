@@ -55,18 +55,21 @@ class Category extends Model
 
     /**
      * فقط دسته‌هایی که آهنگ منتشرشده دارند، به ترتیب تازه‌ترین آهنگ منتشرشده.
-     * برای بخش «۵ دسته‌ی اخیر» صفحه‌ی اصلی.
+     * برای بخش «۵ دسته‌ی اخیر» صفحه‌ی اصلی. بدون GROUP BY تا با ONLY_FULL_GROUP_BY در MySQL هم کار کند.
      */
     public function scopeWithPublishedSongsByRecent(Builder $query): Builder
     {
+        $latest = Song::query()
+            ->published()
+            ->join('category_song', 'category_song.song_id', '=', 'songs.id')
+            ->whereColumn('category_song.category_id', 'categories.id')
+            ->selectRaw('MAX(songs.published_at)');
+
         return $query
             ->select('categories.*')
-            ->join('category_song', 'category_song.category_id', '=', 'categories.id')
-            ->join('songs', 'songs.id', '=', 'category_song.song_id')
-            ->whereNotNull('songs.published_at')
-            ->where('songs.published_at', '<=', now())
-            ->groupBy('categories.id')
-            ->orderByRaw('MAX(songs.published_at) DESC');
+            ->selectSub($latest, 'latest_published_at')
+            ->whereHas('songs', fn (Builder $q) => $q->published())
+            ->orderByDesc('latest_published_at');
     }
 
     public function isRoot(): bool

@@ -15,6 +15,7 @@ return [
         'songs' => 'آهنگ‌ها',
         'comments' => 'کامنت‌ها',
         'users' => 'کاربران',
+        'settings' => 'تنظیمات',
         'categories' => 'دسته‌بندی‌ها',
         'artists' => 'خواننده‌ها',
         'back_to_site' => 'بازگشت به سایت',
@@ -41,6 +42,7 @@ return [
         'password_confirmation' => 'تکرار رمز عبور',
         'avatar' => 'آواتار',
         'avatar_token' => 'آواتار',
+        'daily_suggestions_count' => 'تعداد پیشنهادهای امروز',
         'lyrics' => 'متن آهنگ',
         'artists' => 'خواننده‌ها',
         'artists.*' => 'خواننده',
@@ -121,6 +123,13 @@ return [
         'error_type' => 'فقط فایل mp3 مجاز است.',
         'error_size' => 'حجم فایل نباید بیشتر از :max مگابایت باشد.',
         'error_failed' => 'آپلود انجام نشد. دوباره تلاش کنید.',
+    ],
+
+    'settings' => [
+        'title' => 'تنظیمات سایت',
+        'suggestions_count' => 'تعداد پیشنهادهای امروز',
+        'suggestions_hint' => 'تعداد آهنگ‌های تصادفی در بخش «پیشنهادات امروز» صفحه‌ی اصلی. بین ۱ تا :max.',
+        'updated' => 'تنظیمات ذخیره شد.',
     ],
 
     'users' => [

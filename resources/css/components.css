@@ -142,110 +142,6 @@
         margin-bottom: 0.375rem;
         font-weight: 500;
     }
-
-    /* هدر */
-    .site-header {
-        background: var(--surface);
-        border-bottom: 1px solid var(--border);
-    }
-
-    .site-header__inner {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem 1.5rem;
-        min-height: 4rem;
-        padding-block: 0.5rem;
-    }
-
-    .brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.625rem;
-        color: var(--text);
-        font-size: 1.25rem;
-        font-weight: 800;
-        text-decoration: none;
-    }
-
-    .brand:hover {
-        text-decoration: none;
-    }
-
-    .brand__mark {
-        display: grid;
-        place-items: center;
-        width: 2.5rem;
-        height: 2.5rem;
-        border-radius: var(--radius-sm);
-        background: var(--primary);
-        color: var(--on-primary);
-    }
-
-    .site-nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.25rem;
-    }
-
-    .site-nav__link {
-        display: inline-flex;
-        align-items: center;
-        min-height: 2.5rem;
-        padding: 0 0.875rem;
-        border-radius: var(--radius-sm);
-        color: var(--text);
-    }
-
-    .site-nav__link:hover,
-    .site-nav__link[aria-current='page'] {
-        background: var(--secondary);
-        text-decoration: none;
-    }
-
-    /* فوتر */
-    .site-footer {
-        background: var(--surface);
-        border-top: 1px solid var(--border);
-    }
-
-    .site-footer__inner {
-        padding-block: 2.5rem 1.5rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-    }
-
-    .site-footer__about {
-        max-width: 28rem;
-        margin: 0;
-        color: var(--muted);
-        font-size: 0.9375rem;
-    }
-
-    .site-footer__copy {
-        padding-block: 1rem;
-        border-top: 1px solid var(--border);
-        color: var(--muted);
-        font-size: 0.875rem;
-        text-align: center;
-    }
-
-    /* صفحه‌ی بررسی ظاهر (موقت) */
-    .style-check {
-        display: flex;
-        flex-direction: column;
-        gap: 1.25rem;
-        max-width: 40rem;
-        margin: 2rem auto;
-        padding: 1.5rem;
-    }
-
-    .style-check__row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-    }
 }
 
 @layer components {
@@ -256,22 +152,6 @@
 
     .inline-form {
         margin: 0;
-    }
-
-    .site-header__actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem;
-        margin-inline-start: auto;
-    }
-
-    .site-header__user {
-        max-width: 10rem;
-        overflow: hidden;
-        color: var(--muted);
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     /* صفحه‌های ورود و ثبت‌نام */

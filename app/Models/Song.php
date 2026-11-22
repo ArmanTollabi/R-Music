@@ -71,6 +71,20 @@ class Song extends Model
         return $query->whereNotNull('published_at')->where('published_at', '<=', now());
     }
 
+    /** آهنگ‌هایی که حداقل در یکی از این دسته‌ها هستند (برای صفحه‌ی دسته با زیردسته‌هایش). */
+    public function scopeInCategories(Builder $query, iterable $categoryIds): Builder
+    {
+        $ids = collect($categoryIds)->all();
+
+        return $query->whereHas('categories', fn (Builder $q) => $q->whereIn('categories.id', $ids));
+    }
+
+    /** فقط آهنگ‌هایی که حداقل یک فایل صوتی دارند (برای رادیو). */
+    public function scopePlayable(Builder $query): Builder
+    {
+        return $query->published()->whereHas('files');
+    }
+
     /** فیلتر پنل مدیریت بر اساس بخشی از عنوان. */
     public function scopeTitleContains(Builder $query, string $term): Builder
     {
@@ -112,6 +126,12 @@ class Song extends Model
         });
     }
 
+    /** نام خواننده‌ها با «،» (برای نمایش زیر عنوان؛ بی‌کلام: رشته‌ی خالی). */
+    public function artistNames(): string
+    {
+        return $this->artists->pluck('name')->join('، ');
+    }
+
     public function isPublished(): bool
     {
         return $this->published_at !== null && $this->published_at->lte(now());
@@ -135,6 +155,18 @@ class Song extends Model
     public function fileFor(AudioQuality $quality): ?SongFile
     {
         return $this->files->firstWhere('quality', $quality);
+    }
+
+    /** آدرس پخش آنلاین یک فایل این آهنگ (با پشتیبانی از Range برای جلو/عقب کردن). */
+    public function streamUrl(SongFile $file): string
+    {
+        return route('songs.stream', [$this, $file->quality->value]);
+    }
+
+    /** فایلی که برای پخش آنلاین انتخاب می‌شود: ۳۲۰، وگرنه ۱۲۸، وگرنه هر فایل موجود. */
+    public function bestFile(): ?SongFile
+    {
+        return $this->fileFor(AudioQuality::Kbps320) ?? $this->fileFor(AudioQuality::Kbps128) ?? $this->files->first();
     }
 
     public function coverUrl(): ?string

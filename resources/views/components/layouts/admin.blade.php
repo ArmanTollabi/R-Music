@@ -31,6 +31,11 @@
                 <a href="{{ route('admin.artists.index') }}" class="admin__link" @if (request()->routeIs('admin.artists.*')) aria-current="page" @endif>
                     {{ __('admin.nav.artists') }}
                 </a>
+                @can('manageSettings', \App\Models\User::class)
+                    <a href="{{ route('admin.settings.edit') }}" class="admin__link" @if (request()->routeIs('admin.settings.*')) aria-current="page" @endif>
+                        {{ __('admin.nav.settings') }}
+                    </a>
+                @endcan
             </nav>
 
             <div class="admin__account">

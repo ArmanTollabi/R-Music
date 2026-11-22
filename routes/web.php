@@ -1,11 +1,46 @@
 <?php
 
+use App\Http\Controllers\Dashboard\AvatarController;
+use App\Http\Controllers\Dashboard\LikeController;
+use App\Http\Controllers\Dashboard\ProfileController;
+use App\Http\Controllers\SongLikeController;
+use App\Http\Controllers\ArtistController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\RadioController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SearchResultsController;
+use App\Http\Controllers\SongController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// آهنگ‌ها: دانلود برای مهمان هم آزاد است، با محدودیت تعداد.
+Route::get('/songs/{song}', [SongController::class, 'show'])->name('songs.show');
+Route::get('/songs/{song}/download/{quality}', [SongController::class, 'download'])
+    ->whereIn('quality', ['128', '320'])
+    ->middleware('throttle:30,1')
+    ->name('songs.download');
+
+// پخش با پشتیبانی از Range (جلو/عقب کردن آهنگ). سرور داخلی PHP برای فایل‌های ثابت Range ندارد، پس پخش از اینجا می‌گذرد.
+Route::get('/songs/{song}/stream/{quality}', [SongController::class, 'stream'])
+    ->whereIn('quality', ['128', '320'])
+    ->middleware('throttle:240,1')
+    ->name('songs.stream');
+
+Route::get('/artists', [ArtistController::class, 'index'])->name('artists.index');
+Route::get('/artists/{artist}', [ArtistController::class, 'show'])->name('artists.show');
+
+Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+Route::get('/categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
+
+Route::get('/radio', [RadioController::class, 'show'])->name('radio');
+Route::get('/radio/next', [RadioController::class, 'next'])->middleware('throttle:60,1')->name('radio.next');
+
+Route::get('/search', SearchController::class)->middleware('throttle:60,1')->name('search');
+Route::get('/search/results', SearchResultsController::class)->name('search.results');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
@@ -15,8 +50,25 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'store']);
 });
 
+// پسند کردن آهنگ (فقط کاربر واردشده).
+Route::middleware(['auth', 'throttle:60,1'])->group(function () {
+    Route::post('/songs/{song}/like', [SongLikeController::class, 'store'])->name('songs.like');
+    Route::delete('/songs/{song}/like', [SongLikeController::class, 'destroy'])->name('songs.unlike');
+});
+
+// داشبورد کاربر (هر سه نقش): اطلاعات کاربری و پسندها.
+Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(function () {
+    Route::get('/', [ProfileController::class, 'show'])->name('profile');
+    Route::put('/', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('likes', [LikeController::class, 'index'])->name('likes');
+
+    Route::post('avatar/upload', [AvatarController::class, 'store'])->middleware('throttle:20,1')->name('avatar.upload');
+    Route::put('avatar', [AvatarController::class, 'update'])->middleware('throttle:20,1')->name('avatar.update');
+});
+
 Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
+// مسیرهای پنل مدیریت
 require __DIR__.'/admin.php';

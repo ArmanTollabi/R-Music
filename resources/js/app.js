@@ -9,6 +9,11 @@ import './modules/image-upload';
 import './modules/audio-upload';
 import './modules/schedule';
 import './modules/comment-modal';
+import './modules/nav';
+import './modules/carousel';
+import './modules/search';
+import './modules/radio';
+import './modules/like';
 
 // نمودارها فقط در صفحه‌ی آمار لازم‌اند؛ کتابخانه‌ی Chart.js فقط همان‌جا بارگذاری می‌شود.
 if (document.querySelector('canvas[data-activity], canvas[data-comments]')) {

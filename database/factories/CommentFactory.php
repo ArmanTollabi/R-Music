@@ -13,12 +13,24 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class CommentFactory extends Factory
 {
+    /** Faker fa_IR realText حافظه‌ی زیادی می‌گیرد؛ متن‌های سبک جایگزین شد. */
+    private const LINES = [
+            'در این آهنگ حال و هوای شب‌های بارانی جریان دارد',
+            'صدایی آرام که تا دیروقت همراه آدم می‌ماند',
+            'ملودی ساده‌ای که بارها شنیده می‌شود',
+            'خاطره‌ی روزهای دور در هر نت زنده می‌شود',
+            'لحظه‌های خوب همیشه زود می‌گذرند',
+            'با هر شنیدن حس تازه‌ای به آدم می‌دهد',
+            'کلمات ساده و احساسی که به دل می‌نشینند',
+            'ریتمی آرام برای آخر یک روز شلوغ',
+        ];
+
     public function definition(): array
     {
         return [
             'song_id' => Song::factory(),
             'user_id' => User::factory(),
-            'body' => fake('fa_IR')->realText(120),
+            'body' => fake()->randomElement(self::LINES),
             'status' => CommentStatus::Pending,
         ];
     }

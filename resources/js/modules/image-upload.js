@@ -52,6 +52,51 @@ if (fields.length && modal) {
         field.status.classList.toggle('image-upload__status--error', isError);
     };
 
+    // تصویر هدر (اگر وجود دارد) هم با آواتار تازه هماهنگ می‌شود.
+    const syncHeaderAvatar = (url) => {
+        document.querySelectorAll('[data-user-avatar]').forEach((img) => {
+            if (url) img.src = url;
+            img.hidden = !url;
+        });
+        document.querySelectorAll('[data-user-initial]').forEach((el) => {
+            el.hidden = Boolean(url);
+        });
+    };
+
+    // ذخیره‌ی خودکار: بعد از آپلود موقت، همان لحظه آواتار نهایی (یا حذف) می‌شود.
+    const autosave = async (field, payload) => {
+        setStatus(field, modal.dataset.msgUploading);
+        field.root.classList.add('is-busy');
+        field.choose.disabled = true;
+
+        try {
+            const response = await fetch(field.root.dataset.autosaveUrl, {
+                method: 'PUT',
+                body: JSON.stringify(payload),
+                headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json', 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+            });
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                const message = data?.errors?.avatar_token?.[0] ?? data?.message ?? modal.dataset.msgFailed;
+                setStatus(field, message, true);
+                return false;
+            }
+
+            showPreview(field, data.url);
+            syncHeaderAvatar(data.url);
+            setStatus(field, data.message ?? '');
+            return true;
+        } catch {
+            setStatus(field, modal.dataset.msgFailed, true);
+            return false;
+        } finally {
+            field.root.classList.remove('is-busy');
+            field.choose.disabled = false;
+        }
+    };
+
     const showPreview = (field, url) => {
         const has = Boolean(url);
 
@@ -90,7 +135,8 @@ if (fields.length && modal) {
     fields.forEach((root) => {
         const field = ui(root);
 
-        field.root.querySelector('.image-upload__preview').style.aspectRatio = String(Number(root.dataset.aspect) || 1);
+        const box = field.root.querySelector('.image-upload__preview');
+        if (box) box.style.aspectRatio = String(Number(root.dataset.aspect) || 1);
 
         field.choose.addEventListener('click', () => field.input.click());
 
@@ -117,7 +163,13 @@ if (fields.length && modal) {
             openCropper(field, file);
         });
 
-        field.clear.addEventListener('click', () => {
+        field.clear.addEventListener('click', async () => {
+            // حالت ذخیره‌ی خودکار (آواتار): حذف همان لحظه و ایجکسی انجام می‌شود.
+            if (field.root.dataset.autosaveUrl) {
+                await autosave(field, { remove_avatar: true });
+                return;
+            }
+
             field.token.value = '';
             field.remove.value = '1';
             showPreview(field, null);
@@ -184,6 +236,12 @@ if (fields.length && modal) {
             if (!response.ok) {
                 const message = data?.errors?.image?.[0] ?? data?.message ?? modal.dataset.msgFailed;
                 setStatus(field, message, true);
+                return;
+            }
+
+            if (field.root.dataset.autosaveUrl) {
+                field.choose.disabled = false;
+                await autosave(field, { avatar_token: data.token });
                 return;
             }
 

@@ -1,0 +1,1720 @@
+/* بخش عمومی سایت: هدر، فوتر، کارت آهنگ، کاروسل، پروفایل، رادیو. فقط از توکن‌های tokens.css استفاده می‌شود. */
+@layer components {
+    /* ---------- برند ---------- */
+    .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text);
+        text-decoration: none;
+    }
+
+    .brand:hover {
+        text-decoration: none;
+    }
+
+    .brand__mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: var(--radius-sm);
+        background: var(--primary);
+        color: var(--on-primary);
+    }
+
+    .live-dot {
+        display: inline-block;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 999px;
+        background: var(--primary);
+        animation: live-pulse 1.6s ease-in-out infinite;
+    }
+
+    .live-dot--light {
+        background: var(--on-primary);
+    }
+
+    @keyframes live-pulse {
+        50% { opacity: 0.35; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .live-dot { animation: none; }
+    }
+
+    /* ---------- هدر ---------- */
+    .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg);
+        border-top: 3px solid var(--primary);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .site-header__inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-block: 0.625rem;
+    }
+
+    .site-header__toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--control-h);
+        height: var(--control-h);
+        border: 1px solid var(--secondary-border);
+        border-radius: var(--radius-sm);
+        background: var(--secondary);
+        color: var(--text);
+        cursor: pointer;
+    }
+
+    .site-header__panel {
+        display: none;
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+        padding-block: 0.5rem 1rem;
+    }
+
+    .site-header__panel.is-open {
+        display: flex;
+    }
+
+    .site-header__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .site-header__user {
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    /* ---------- منو ---------- */
+    .site-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .site-nav__link {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        min-height: var(--control-h);
+        padding-inline: 0.75rem;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        font: inherit;
+        font-weight: 600;
+        color: var(--text);
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .site-nav__link:hover,
+    .site-nav__link[aria-current='page'],
+    .nav-dropdown.is-open > .site-nav__link {
+        background: var(--secondary);
+        text-decoration: none;
+    }
+
+    .site-nav__link[aria-current='page'] {
+        color: var(--accent-text);
+    }
+
+    .nav-dropdown {
+        position: relative;
+    }
+
+    .nav-dropdown__button svg {
+        transition: transform 0.15s;
+    }
+
+    .nav-dropdown.is-open .nav-dropdown__button svg {
+        transform: rotate(180deg);
+    }
+
+    .nav-dropdown__menu {
+        display: none;
+        padding: 0.25rem;
+        margin-top: 0.25rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+    }
+
+    .nav-dropdown.is-open .nav-dropdown__menu {
+        display: block;
+    }
+
+    .nav-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .nav-list__row {
+        display: flex;
+        align-items: stretch;
+    }
+
+    .nav-list__link {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        min-height: var(--control-h);
+        padding-inline: 0.75rem;
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        text-decoration: none;
+    }
+
+    .nav-list__link:hover {
+        background: var(--secondary);
+        text-decoration: none;
+    }
+
+    .nav-list__toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--control-h);
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+    }
+
+    .nav-list__toggle:hover {
+        background: var(--secondary);
+        color: var(--text);
+    }
+
+    .nav-list__toggle svg {
+        transition: transform 0.15s;
+    }
+
+    .nav-list__item.is-open > .nav-list__row .nav-list__toggle svg {
+        transform: rotate(180deg);
+    }
+
+    .nav-list--nested {
+        margin-inline-start: 0.75rem;
+        padding-inline-start: 0.5rem;
+        border-inline-start: 2px solid var(--primary);
+    }
+
+    .nav-list--nested[hidden] {
+        display: none;
+    }
+
+    .nav-list__empty {
+        padding: 0.75rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    .nav-dropdown__all {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: var(--control-h);
+        margin-top: 0.25rem;
+        border-top: 1px solid var(--border);
+        color: var(--accent-text);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .nav-dropdown__all:hover {
+        text-decoration: underline;
+    }
+
+    /* ---------- جستجو ---------- */
+    .site-search {
+        position: relative;
+        width: 100%;
+    }
+
+    .site-search__icon {
+        position: absolute;
+        inset-inline-start: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        pointer-events: none;
+    }
+
+    .site-search__input {
+        padding-inline-start: 2.5rem;
+    }
+
+    .site-search__results {
+        position: absolute;
+        inset-inline: 0;
+        top: calc(100% + 0.375rem);
+        z-index: 60;
+        max-height: 22rem;
+        overflow-y: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 0.25rem;
+    }
+
+    .site-search__results[hidden] {
+        display: none;
+    }
+
+    .site-search__status {
+        margin: 0;
+        padding: 0.75rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    .site-search__status:empty {
+        display: none;
+    }
+
+    .site-search__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .site-search__item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem;
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        text-decoration: none;
+    }
+
+    .site-search__item:hover {
+        background: var(--secondary);
+        text-decoration: none;
+    }
+
+    .site-search__thumb {
+        display: block;
+        flex: none;
+        width: 2.75rem;
+        height: 2.75rem;
+        overflow: hidden;
+        border-radius: var(--radius-sm);
+        background: var(--secondary);
+    }
+
+    .site-search__thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .site-search__text {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+    }
+
+    .site-search__title {
+        overflow: hidden;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .site-search__artists {
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* دسکتاپ: همه‌چیز در یک ردیف */
+    @media (min-width: 64rem) {
+        .site-header__toggle {
+            display: none;
+        }
+
+        .site-header__panel {
+            display: flex;
+            flex: 1;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            width: auto;
+            padding-block: 0;
+            gap: 1rem;
+        }
+
+        .site-nav {
+            flex-direction: row;
+            align-items: center;
+        }
+
+        .site-search {
+            width: 16rem;
+            order: 3;
+        }
+
+        .site-header__actions {
+            order: 4;
+        }
+
+        .nav-dropdown__menu {
+            position: absolute;
+            inset-inline-start: 0;
+            top: 100%;
+            z-index: 50;
+            min-width: 14rem;
+        }
+    }
+
+    /* ---------- فوتر ---------- */
+    .site-footer {
+        margin-top: 4rem;
+        border-top: 3px solid var(--primary);
+        background: var(--surface);
+    }
+
+    .site-footer__grid {
+        display: grid;
+        gap: 2rem;
+        padding-block: 2.5rem;
+    }
+
+    .site-footer__about {
+        max-width: 24rem;
+        margin: 0.75rem 0 1rem;
+        color: var(--muted);
+        line-height: 1.9;
+    }
+
+    .site-footer__title {
+        margin: 0 0 0.75rem;
+        font-size: 1rem;
+        font-weight: 800;
+    }
+
+    .site-footer__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .site-footer__list a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.5rem;
+        color: var(--muted);
+        text-decoration: none;
+    }
+
+    .site-footer__list a:hover {
+        color: var(--text);
+        text-decoration: underline;
+    }
+
+    .site-footer__copy {
+        border-top: 1px solid var(--border);
+        padding-block: 1rem;
+        color: var(--muted);
+        font-size: 0.875rem;
+        background: var(--bg);
+    }
+
+    @media (min-width: 48rem) {
+        .site-footer__grid {
+            grid-template-columns: 2fr 1fr 1fr;
+        }
+    }
+
+    /* ---------- صفحه‌ها ---------- */
+    .page-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+        padding-block: 2rem;
+    }
+
+    .page-title {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 800;
+    }
+
+    .page-kicker {
+        margin: 0 0 0.25rem;
+        font-size: 0.9rem;
+    }
+
+    .empty-note {
+        margin: 0;
+        padding: 2rem 1rem;
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+        color: var(--muted);
+        text-align: center;
+    }
+
+    .section__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .section__title {
+        margin: 0;
+        padding-inline-start: 0.75rem;
+        border-inline-start: 4px solid var(--primary);
+        font-size: 1.25rem;
+        font-weight: 800;
+    }
+
+    .section__title a {
+        color: var(--text);
+        text-decoration: none;
+    }
+
+    .section__title a:hover {
+        color: var(--accent-text);
+    }
+
+    .section__all {
+        color: var(--accent-text);
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    /* ---------- کارت آهنگ ---------- */
+    .song-card__link {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 0.625rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--text);
+        text-decoration: none;
+        transition: border-color 0.15s;
+    }
+
+    .song-card__link:hover {
+        border-color: var(--primary);
+        text-decoration: none;
+    }
+
+    .song-card__cover {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        aspect-ratio: 1;
+        margin-bottom: 0.5rem;
+        overflow: hidden;
+        border-radius: var(--radius-sm);
+        background: var(--secondary);
+        color: var(--muted);
+    }
+
+    .song-card__cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        user-select: none;
+    }
+
+    .song-card__title {
+        overflow: hidden;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .song-card__artists {
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* ---------- کاروسل ---------- */
+    .carousel {
+        position: relative;
+    }
+
+    .carousel__track {
+        display: flex;
+        gap: 1rem;
+        margin: 0;
+        padding: 0.25rem;
+        overflow-x: auto;
+        list-style: none;
+        scroll-snap-type: x proximity;
+        /* نوار اسکرول پنهان است؛ کشیدن با موس، لمس و دکمه‌های قبلی/بعدی کافی‌اند. */
+        scrollbar-width: none;
+    }
+
+    .carousel__track::-webkit-scrollbar {
+        display: none;
+    }
+
+    .carousel__track.is-dragging {
+        cursor: grabbing;
+        scroll-snap-type: none;
+        user-select: none;
+    }
+
+    .carousel__item {
+        flex: none;
+        width: 10.5rem;
+        scroll-snap-align: start;
+    }
+
+    @media (min-width: 48rem) {
+        .carousel__item {
+            width: 12.5rem;
+        }
+    }
+
+    .carousel__btn {
+        display: none;
+        position: absolute;
+        top: 40%;
+        z-index: 5;
+        align-items: center;
+        justify-content: center;
+        width: var(--control-h);
+        height: var(--control-h);
+        border: 1px solid var(--secondary-border);
+        border-radius: 999px;
+        background: var(--secondary);
+        color: var(--text);
+        cursor: pointer;
+    }
+
+    .carousel__btn:hover:not(:disabled) {
+        border-color: var(--primary);
+    }
+
+    .carousel__btn:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+
+    .carousel__btn--prev {
+        inset-inline-start: -0.5rem;
+    }
+
+    .carousel__btn--next {
+        inset-inline-end: -0.5rem;
+    }
+
+    .carousel.has-overflow .carousel__btn {
+        display: inline-flex;
+    }
+
+    @media (hover: none) {
+        .carousel.has-overflow .carousel__btn {
+            display: none;
+        }
+    }
+
+    /* ---------- پروفایل خواننده و صفحه‌ی آهنگ ---------- */
+    .profile,
+    .song-hero {
+        display: grid;
+        gap: 1.5rem;
+        padding: 1.25rem;
+    }
+
+    .profile__photo,
+    .song-hero__cover {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-width: 18rem;
+        aspect-ratio: 1;
+        margin-inline: auto;
+        overflow: hidden;
+        border-radius: var(--radius);
+        background: var(--secondary);
+    }
+
+    .profile__photo img,
+    .song-hero__cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile__empty {
+        color: var(--muted);
+    }
+
+    .profile__name {
+        margin: 0 0 1rem;
+        font-size: 2rem;
+        font-weight: 800;
+    }
+
+    .profile__facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin: 0 0 1.25rem;
+    }
+
+    .profile__facts dt {
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+
+    .profile__facts dd {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .profile__bio-title {
+        margin: 0 0 0.5rem;
+        font-size: 1.1rem;
+        font-weight: 800;
+    }
+
+    .profile__bio,
+    .lyrics {
+        margin: 0;
+        line-height: 2;
+        white-space: pre-line;
+    }
+
+    .song-hero__body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+    }
+
+    .song-hero__artists {
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
+    .song-hero__meta {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    .song-hero__audio {
+        width: 100%;
+    }
+
+    .song-hero__downloads {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .song-hero__size {
+        font-weight: 400;
+        font-size: 0.85rem;
+    }
+
+    .prose-block {
+        padding: 1.25rem;
+    }
+
+    .prose-block .section__title {
+        margin-bottom: 1rem;
+    }
+
+    @media (min-width: 48rem) {
+        .profile,
+        .song-hero {
+            grid-template-columns: 18rem 1fr;
+            align-items: start;
+        }
+    }
+
+    /* ---------- شبکه‌ها و چیپ‌ها ---------- */
+    .grid-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .grid-list--songs {
+        grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    }
+
+    .artist-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 1rem 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--text);
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .artist-tile:hover {
+        border-color: var(--primary);
+        text-decoration: none;
+    }
+
+    .artist-tile__photo {
+        width: 6rem;
+        height: 6rem;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--secondary);
+    }
+
+    .artist-tile__photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .artist-tile__name {
+        font-weight: 700;
+    }
+
+    .category-tile {
+        padding: 1rem;
+    }
+
+    .category-tile__name {
+        font-weight: 800;
+        color: var(--text);
+    }
+
+    .category-tile__children {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        margin: 0.75rem 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.9rem;
+    }
+
+    .chip-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.25rem;
+        padding: 0 0.875rem;
+        border: 1px solid var(--secondary-border);
+        border-radius: 999px;
+        background: var(--secondary);
+        color: var(--text);
+        font-size: 0.9rem;
+        text-decoration: none;
+    }
+
+    .chip:hover {
+        border-color: var(--primary);
+        text-decoration: none;
+    }
+
+    /* ---------- رادیو ---------- */
+    .radio {
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+        max-width: 42rem;
+        margin-inline: auto;
+        padding: 1.5rem;
+        border-top: 3px solid var(--primary);
+    }
+
+    .radio__head {
+        text-align: center;
+    }
+
+    .radio__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        background: var(--primary);
+        color: var(--on-primary);
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .radio__title {
+        margin: 0.75rem 0 0.25rem;
+        font-size: 2rem;
+        font-weight: 800;
+    }
+
+    .radio__tagline {
+        margin: 0;
+        color: var(--muted);
+    }
+
+    .radio__stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+        text-align: center;
+    }
+
+    .radio__cover {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 14rem;
+        height: 14rem;
+        overflow: hidden;
+        border: 1px solid var(--secondary-border);
+        border-radius: var(--radius);
+        background: var(--secondary);
+        color: var(--muted);
+    }
+
+    .radio__cover img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .radio__cover.has-image .radio__cover-icon {
+        display: none;
+    }
+
+    .radio.is-playing .radio__cover {
+        border-color: var(--primary);
+    }
+
+    .radio__label {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+
+    .radio__song {
+        display: block;
+        margin-top: 0.25rem;
+        color: var(--text);
+        font-size: 1.5rem;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .radio__song:hover {
+        color: var(--accent-text);
+    }
+
+    .radio__song[hidden],
+    .radio__artists[hidden] {
+        display: none;
+    }
+
+    .radio__artists {
+        margin: 0.25rem 0 0;
+        color: var(--accent-text);
+        font-weight: 700;
+    }
+
+    .radio__status {
+        min-height: 1.5rem;
+        margin: 0.5rem 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    .radio__seek {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        direction: ltr;
+    }
+
+    .radio__time {
+        min-width: 3rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    .radio__range {
+        flex: 1;
+        height: 1.5rem;
+        margin: 0;
+        background: transparent;
+        cursor: pointer;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .radio__range:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 4px;
+        border-radius: 999px;
+    }
+
+    .radio__range::-webkit-slider-runnable-track {
+        height: 0.5rem;
+        border-radius: 999px;
+        background: linear-gradient(to right, var(--primary) var(--seek, 0%), var(--secondary-border) var(--seek, 0%));
+    }
+
+    .radio__range::-moz-range-track {
+        height: 0.5rem;
+        border-radius: 999px;
+        background: linear-gradient(to right, var(--primary) var(--seek, 0%), var(--secondary-border) var(--seek, 0%));
+    }
+
+    .radio__range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 1.125rem;
+        height: 1.125rem;
+        margin-top: -0.3125rem;
+        border: 2px solid var(--on-primary);
+        border-radius: 999px;
+        background: var(--primary);
+    }
+
+    .radio__range::-moz-range-thumb {
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid var(--on-primary);
+        border-radius: 999px;
+        background: var(--primary);
+    }
+
+    .radio__range:disabled {
+        cursor: default;
+        opacity: 0.5;
+    }
+
+    .radio__btn--small {
+        width: 2.5rem;
+        height: 2.5rem;
+        color: var(--muted);
+    }
+
+    /* در حال پخش: دکمه‌ی اصلی حلقه‌ی ضربان‌دار دارد تا با حالت توقف فرق داشته باشد. */
+    .radio.is-playing .radio__btn--main {
+        box-shadow: 0 0 0 6px var(--secondary-border);
+        animation: radio-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes radio-pulse {
+        50% { box-shadow: 0 0 0 10px var(--secondary); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .radio.is-playing .radio__btn--main { animation: none; }
+    }
+
+    .radio__controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.25rem;
+    }
+
+    .radio__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        border: 1px solid var(--secondary-border);
+        border-radius: 999px;
+        background: var(--secondary);
+        color: var(--text);
+        cursor: pointer;
+    }
+
+    .radio__btn:hover:not(:disabled) {
+        border-color: var(--muted);
+    }
+
+    .radio__btn:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+
+    .radio__btn--main {
+        width: 4.5rem;
+        height: 4.5rem;
+        border-color: transparent;
+        background: var(--primary);
+        color: var(--on-primary);
+    }
+
+    .radio__btn--main:hover:not(:disabled) {
+        border-color: transparent;
+        background: var(--primary-hover);
+    }
+
+    .radio__btn svg[hidden] {
+        display: none;
+    }
+
+    /* ---------- منوی کاربر در هدر ---------- */
+    .user-menu__button {
+        max-width: 14rem;
+    }
+
+    .user-menu__name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .nav-list__button {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+    }
+
+    .nav-list__sep {
+        margin-top: 0.25rem;
+        padding-top: 0.25rem;
+        border-top: 1px solid var(--border);
+    }
+
+    @media (min-width: 64rem) {
+        .nav-dropdown__menu--end {
+            inset-inline-start: auto;
+            inset-inline-end: 0;
+        }
+    }
+
+    .mini-avatar {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--primary);
+        color: var(--on-primary);
+        font-size: 0.9rem;
+        font-weight: 800;
+    }
+
+    .mini-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .mini-avatar img[hidden],
+    .mini-avatar span[hidden] {
+        display: none;
+    }
+
+    .mini-avatar--lg {
+        width: 3.5rem;
+        height: 3.5rem;
+        font-size: 1.4rem;
+    }
+
+    /* ---------- داشبورد کاربر ---------- */
+    .dashboard {
+        display: grid;
+        gap: 1.5rem;
+        padding-block: 2rem;
+    }
+
+    .dashboard__side {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        align-self: start;
+    }
+
+    .dashboard__user {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+    }
+
+    .dashboard__who {
+        min-width: 0;
+    }
+
+    .dashboard__name {
+        margin: 0;
+        overflow: hidden;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .dashboard__email {
+        margin: 0;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .dashboard__nav {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .dashboard__link {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        min-height: var(--control-h);
+        padding-inline: 1rem;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .dashboard__link:hover {
+        background: var(--secondary);
+        text-decoration: none;
+    }
+
+    .dashboard__link[aria-current='page'] {
+        background: var(--secondary);
+        border-color: var(--primary);
+        color: var(--accent-text);
+    }
+
+    .dash-card {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: 1.25rem;
+    }
+
+    .dash-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-width: 28rem;
+    }
+
+    @media (min-width: 48rem) {
+        .dashboard {
+            grid-template-columns: 16rem 1fr;
+        }
+
+        .dashboard__nav {
+            flex-direction: column;
+        }
+
+        .dashboard__link {
+            justify-content: flex-start;
+        }
+    }
+
+    /* ---------- آپلود آواتار ---------- */
+    .avatar-upload {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.25rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .avatar-upload__circle {
+        position: relative;
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 9rem;
+        height: 9rem;
+        padding: 0;
+        overflow: hidden;
+        border: 3px solid var(--primary);
+        border-radius: 999px;
+        background: var(--secondary);
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .avatar-upload__img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-upload__img[hidden],
+    .avatar-upload__placeholder[hidden] {
+        display: none;
+    }
+
+    .avatar-upload__placeholder {
+        font-size: 3.5rem;
+        font-weight: 800;
+    }
+
+    .avatar-upload__overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        background: var(--overlay);
+        color: var(--on-primary);
+        font-size: 0.8rem;
+        font-weight: 700;
+        opacity: 0;
+        transition: opacity 0.15s;
+    }
+
+    .avatar-upload__circle:hover .avatar-upload__overlay,
+    .avatar-upload__circle:focus-visible .avatar-upload__overlay {
+        opacity: 1;
+    }
+
+    /* روی لمسی‌ها هاور نداریم؛ راهنما همیشه کم‌رنگ دیده می‌شود. */
+    @media (hover: none) {
+        .avatar-upload__overlay {
+            inset: auto 0 0 0;
+            padding-block: 0.375rem;
+            flex-direction: row;
+            opacity: 1;
+        }
+
+        .avatar-upload__overlay svg {
+            width: 18px;
+            height: 18px;
+        }
+    }
+
+    .avatar-upload__spinner {
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: var(--overlay);
+    }
+
+    .avatar-upload__spinner::after {
+        content: '';
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 3px solid var(--secondary-border);
+        border-top-color: var(--primary);
+        border-radius: 999px;
+        animation: avatar-spin 0.8s linear infinite;
+    }
+
+    .avatar-upload.is-busy .avatar-upload__spinner {
+        display: flex;
+    }
+
+    @keyframes avatar-spin {
+        to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .avatar-upload__spinner::after { animation-duration: 2.4s; }
+    }
+
+    .avatar-upload__side {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .avatar-upload__title {
+        margin: 0;
+        font-weight: 800;
+    }
+
+    /* ---------- پسندها ---------- */
+    .liked-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .liked-item__remove {
+        width: 100%;
+    }
+
+    .song-hero__like {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .song-hero__likes {
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    .like-btn.is-liked {
+        border-color: var(--primary);
+        color: var(--accent-text);
+    }
+
+    /* ---------- جستجو: نوار انتظار و اسپینر ---------- */
+    .site-search__input {
+        border-radius: 999px;
+        background: var(--surface);
+        padding-inline-end: 2.75rem;
+    }
+
+    .site-search__bar {
+        position: absolute;
+        inset-inline: 1.25rem;
+        top: calc(var(--control-h) - 3px);
+        height: 3px;
+        border-radius: 999px;
+        background: var(--primary);
+        transform: scaleX(0);
+        transform-origin: right;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .site-search[data-state='waiting'] .site-search__bar {
+        opacity: 1;
+        animation: search-fill var(--search-delay, 1500ms) linear forwards;
+    }
+
+    @keyframes search-fill {
+        to { transform: scaleX(1); }
+    }
+
+    .site-search__spinner {
+        position: absolute;
+        inset-inline-end: 0.875rem;
+        top: calc(var(--control-h) / 2);
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: -0.625rem;
+        border: 2px solid var(--secondary-border);
+        border-top-color: var(--primary);
+        border-radius: 999px;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .site-search[data-state='loading'] .site-search__spinner {
+        opacity: 1;
+        animation: avatar-spin 0.7s linear infinite;
+    }
+
+    .site-search[data-state='loading'] .site-search__icon {
+        color: var(--accent-text);
+    }
+
+    .site-search__icon {
+        top: calc(var(--control-h) / 2);
+    }
+
+    .site-search__input:focus {
+        border-color: var(--primary);
+    }
+
+    /* ---------- صفحه‌ی دسته‌ها ---------- */
+    .page-head {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .page-lead {
+        margin: 0;
+        color: var(--muted);
+    }
+
+    .cat-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    @media (min-width: 40rem) {
+        .cat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 64rem) {
+        .cat-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .cat-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        transition: border-color 0.15s;
+    }
+
+    .cat-card:hover,
+    .cat-card:focus-within {
+        border-color: var(--primary);
+    }
+
+    .cat-card__head {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        gap: 0.875rem;
+        min-height: 7.5rem;
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--secondary);
+        color: var(--text);
+        text-decoration: none;
+        overflow: hidden;
+    }
+
+    .cat-card__head:hover {
+        text-decoration: none;
+    }
+
+    .cat-card__cover {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.45;
+    }
+
+    .cat-card__icon {
+        position: relative;
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        border-radius: var(--radius-sm);
+        background: var(--primary);
+        color: var(--on-primary);
+    }
+
+    .cat-card__title {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        min-width: 0;
+    }
+
+    .cat-card__name {
+        overflow: hidden;
+        font-size: 1.15rem;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cat-card__count {
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+
+    .cat-card__body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding: 1rem;
+    }
+
+    .cat-card__label {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .cat-card__none {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    .chip__count {
+        margin-inline-start: 0.375rem;
+        color: var(--muted);
+        font-size: 0.8rem;
+    }
+
+    .chip--lg {
+        min-height: 2.75rem;
+        padding-inline: 1.125rem;
+        font-size: 1rem;
+    }
+
+    .cat-hero {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        padding: 1.5rem;
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--primary);
+        border-radius: var(--radius);
+        background: var(--surface);
+    }
+
+    .cat-hero__row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .cat-hero .page-kicker {
+        margin: 0;
+    }
+
+    .cat-hero__meta {
+        margin: 0.25rem 0 0;
+        color: var(--muted);
+    }
+
+    .cat-hero__sub {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding-top: 0.875rem;
+        border-top: 1px solid var(--border);
+    }
+
+    /* ---------- پسند ایجکسی ---------- */
+    .like-btn[disabled] {
+        opacity: 0.6;
+        cursor: progress;
+    }
+
+    .like-btn.is-liked svg {
+        animation: like-pop 0.25s ease-out;
+    }
+
+    @keyframes like-pop {
+        50% { transform: scale(1.35); }
+    }
+
+    .liked-item {
+        transition: opacity 0.25s, transform 0.25s;
+    }
+
+    .liked-item.is-leaving {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    .like-status {
+        flex-basis: 100%;
+        min-height: 1.25rem;
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+
+    .like-status--error {
+        color: var(--accent-text);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .like-btn.is-liked svg,
+        .liked-item {
+            animation: none;
+            transition: none;
+        }
+    }
+
+    .site-search__all {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: var(--control-h);
+        margin-top: 0.25rem;
+        border-top: 1px solid var(--border);
+        color: var(--accent-text);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .site-search__all:hover {
+        text-decoration: underline;
+    }
+}

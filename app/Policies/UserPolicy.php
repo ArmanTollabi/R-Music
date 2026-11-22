@@ -29,6 +29,12 @@ class UserPolicy
         return $user->isCreator();
     }
 
+    /** تنظیمات کلی سایت (مثل تعداد پیشنهادهای امروز). فقط سازنده. */
+    public function manageSettings(User $user): bool
+    {
+        return $user->isCreator();
+    }
+
     public function view(User $user, User $model): bool
     {
         return $user->isStaff() || $user->is($model);

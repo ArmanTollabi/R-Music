@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\AudioUploadController;
 use App\Http\Controllers\Admin\ImageUploadController;
 use App\Http\Controllers\Admin\SongController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Models\User;
@@ -31,6 +32,12 @@ Route::middleware(['auth', 'can:accessAdmin,'.User::class])
         Route::post('uploads/audio', [AudioUploadController::class, 'store'])
             ->middleware('throttle:30,1')
             ->name('uploads.audio');
+
+        // تنظیمات کلی سایت: فقط سازنده (UserPolicy@manageSettings).
+        Route::middleware('can:manageSettings,'.User::class)->group(function () {
+            Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
+            Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+        });
 
         Route::resource('songs', SongController::class)->except('show');
         Route::resource('comments', CommentController::class)->only(['index', 'edit', 'update', 'destroy']);

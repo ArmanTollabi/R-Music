@@ -2,6 +2,7 @@
 @import './fonts.css';
 @import './tokens.css';
 @import './components.css';
+@import './site.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
