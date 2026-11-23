@@ -42,16 +42,14 @@
         <section class="section" aria-labelledby="sec-works">
             <div class="section__head">
                 <h2 id="sec-works" class="section__title">{{ __('site.artist.works') }}</h2>
+                @if ($hasMoreWorks)
+                    <a href="{{ route('artists.songs', $artist) }}" class="section__all">{{ __('site.artist.view_all_songs') }}</a>
+                @endif
             </div>
             @if ($works->isEmpty())
                 <p class="empty-note">{{ __('site.artist.no_works') }}</p>
             @else
                 <x-song-carousel :songs="$works" :label="__('site.artist.works')" />
-                @if ($hasMoreWorks)
-                    <p class="section__more">
-                        <a href="{{ route('artists.songs', $artist) }}" class="btn btn-secondary">{{ __('site.artist.view_all_songs') }}</a>
-                    </p>
-                @endif
             @endif
         </section>
     </div>

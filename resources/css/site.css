@@ -506,12 +506,6 @@
         color: var(--accent-text);
     }
 
-    .section__more {
-        display: flex;
-        justify-content: center;
-        margin: 1.25rem 0 0;
-    }
-
     .section__all {
         color: var(--accent-text);
         font-size: 0.9rem;
@@ -1498,6 +1492,27 @@
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
+    }
+
+    /* عنوان در یک سمت، دکمه‌ی بازگشت در گوشه‌ی مقابل (در RTL بالا-چپ)؛ در موبایل زیر عنوان می‌رود. */
+    .page-head--split {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem 1rem;
+    }
+
+    .page-head__text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+    }
+
+    .page-head__back {
+        flex: none;
+        margin-inline-start: auto;
     }
 
     .page-lead {

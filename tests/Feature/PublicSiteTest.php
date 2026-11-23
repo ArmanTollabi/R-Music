@@ -533,6 +533,7 @@ class PublicSiteTest extends TestCase
             $this->song([], true, null, $many);
         }
         $this->get(route('artists.show', $many))->assertOk()
+            ->assertSee('class="section__all"', false)
             ->assertSee(route('artists.songs', $many), false)
             ->assertSee(__('site.artist.view_all_songs'));
     }
@@ -550,6 +551,8 @@ class PublicSiteTest extends TestCase
             ->assertSee(__('site.artist.all_songs_title', ['name' => $artist->name]))
             ->assertSee('اثر شماره 1')
             ->assertSee('class="pagination"', false)
+            ->assertSee('page-head__back', false)
+            ->assertSee(route('artists.show', $artist), false)
             ->assertDontSee('اثر پیش‌نویس')
             ->assertDontSee('اثر خواننده‌ی دیگر');
 
