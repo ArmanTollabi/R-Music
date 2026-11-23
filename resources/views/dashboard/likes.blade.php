@@ -15,6 +15,11 @@
                             class="inline-form"
                             data-like-form
                             data-like-remove
+                            data-confirm
+                            data-confirm-variant="danger"
+                            data-confirm-title="{{ __('site.like.confirm_title') }}"
+                            data-confirm-message="{{ __('site.like.confirm_message', ['title' => $song->title]) }}"
+                            data-confirm-button="{{ __('site.like.confirm_button') }}"
                             data-liked="1"
                             data-unlike-url="{{ route('songs.unlike', $song) }}"
                             data-msg-error="{{ __('site.like.error') }}"

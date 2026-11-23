@@ -27,6 +27,9 @@ export function initLikeForm(form, { fetcher = (...a) => fetch(...a), onLeave = 
     };
 
     form.addEventListener('submit', async (event) => {
+        // فرم‌های دارای data-confirm اول مودال تأیید را می‌گیرند (confirm-modal.js)؛ بعد از تأیید دوباره با data-confirmed ارسال می‌شوند.
+        if (form.hasAttribute('data-confirm') && form.dataset.confirmed !== '1') return;
+
         event.preventDefault();
         if (button.disabled) return;
 
@@ -65,10 +68,17 @@ export function initLikeForm(form, { fetcher = (...a) => fetch(...a), onLeave = 
                 item?.classList.add('is-leaving');
                 onLeave(item, () => {
                     const list = item?.parentElement;
+                    // فوکوس بعد از حذف روی دکمه‌ی آیتم بعدی/قبلی می‌ماند تا کاربر کیبورد گم نشود.
+                    const neighbour = item?.nextElementSibling ?? item?.previousElementSibling;
                     item?.remove();
                     if (list && list.children.length === 0) {
                         list.hidden = true;
-                        document.querySelector('[data-likes-empty]')?.removeAttribute('hidden');
+                        const emptyNote = document.querySelector('[data-likes-empty]');
+                        emptyNote?.removeAttribute('hidden');
+                        emptyNote?.setAttribute('tabindex', '-1');
+                        emptyNote?.focus?.();
+                    } else {
+                        neighbour?.querySelector('[data-like-button]')?.focus?.();
                     }
                 });
             } else {

@@ -218,6 +218,23 @@ class DashboardTest extends TestCase
         $this->assertSame(['پسند دوم', 'پسند اول'], $titles);
     }
 
+    public function test_remove_buttons_ask_for_confirmation_before_ajax_removal(): void
+    {
+        $user = User::factory()->create();
+        $song = Song::factory()->create(['title' => 'آهنگ برای حذف']);
+        $user->likedSongs()->attach($song->id);
+
+        $response = $this->actingAs($user)->get(route('dashboard.likes'))->assertOk();
+
+        $response->assertSee('data-confirm', false)
+            ->assertSee('data-confirm-variant="danger"', false)
+            ->assertSee('data-like-remove', false)
+            ->assertSee(__('site.like.confirm_message', ['title' => 'آهنگ برای حذف']), false);
+
+        // مودال تأیید مشترک باید یک بار در صفحه باشد (همان که خروج از حساب هم استفاده می‌کند).
+        $this->assertSame(1, substr_count($response->getContent(), 'id="confirm-modal"'));
+    }
+
     public function test_empty_likes_message(): void
     {
         $this->actingAs(User::factory()->create())->get(route('dashboard.likes'))->assertSee(__('site.account.no_likes'));
