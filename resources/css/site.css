@@ -1717,4 +1717,84 @@
     .site-search__all:hover {
         text-decoration: underline;
     }
+
+    /* ---------- هدر: دکمه‌های حساب بیرون از منوی همبرگری ---------- */
+    .site-header__inner {
+        position: relative;
+    }
+
+    .site-header__actions {
+        order: 2;
+        flex-wrap: nowrap;
+        margin-inline-start: auto;
+    }
+
+    .site-header__toggle { order: 3; }
+    .site-header__panel { order: 4; }
+    .brand { order: 1; }
+
+    /* موبایل: یک دکمه‌ی «ورود / ثبت‌نام»؛ دسکتاپ: دو دکمه. */
+    .auth-split {
+        display: none;
+    }
+
+    .nav-dropdown--user {
+        position: static;
+    }
+
+    .nav-dropdown--user .nav-dropdown__menu {
+        position: absolute;
+        top: 100%;
+        inset-inline-start: auto;
+        inset-inline-end: 1rem;
+        z-index: 60;
+        width: min(16rem, calc(100vw - 2rem));
+        margin-top: 0.25rem;
+    }
+
+    /* موبایل: فقط آواتار و فلش؛ نام برای صفحه‌خوان می‌ماند. */
+    @media (max-width: 39.99rem) {
+        .user-menu__name {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .brand { order: 1; }
+        .site-header__panel { order: 2; }
+        .site-header__actions {
+            order: 3;
+            margin-inline-start: 0;
+        }
+
+        .auth-combined { display: none; }
+        .auth-split { display: inline-flex; }
+
+        .nav-dropdown--user {
+            position: relative;
+        }
+
+        .nav-dropdown--user .nav-dropdown__menu {
+            inset-inline-end: 0;
+            width: auto;
+            min-width: 14rem;
+        }
+
+        /* جستجو: عرض انعطاف‌پذیر تا متن راهنما کامل دیده شود و در عرض‌های کم جمع شود. */
+        .site-search {
+            flex: 0 1 19rem;
+            width: auto;
+            min-width: 12rem;
+        }
+    }
+
+    .site-search__input {
+        padding-inline-end: 2.5rem;
+        text-overflow: ellipsis;
+    }
 }

@@ -147,45 +147,47 @@
                     {{ __('site.nav.radio') }}
                 </a>
             </nav>
+        </div>
 
-            <div class="site-header__actions">
-                @auth
-                    <div class="nav-dropdown nav-dropdown--user" data-dropdown>
-                        <button type="button" class="site-nav__link nav-dropdown__button user-menu__button" aria-expanded="false" aria-haspopup="true" data-dropdown-button>
-                            <x-account.mini-avatar :user="auth()->user()" :sync="true" />
-                            <span class="user-menu__name">{{ auth()->user()->name }}</span>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                        </button>
+        <div class="site-header__actions">
+            @auth
+                <div class="nav-dropdown nav-dropdown--user" data-dropdown>
+                    <button type="button" class="site-nav__link nav-dropdown__button user-menu__button" aria-expanded="false" aria-haspopup="true" data-dropdown-button>
+                        <x-account.mini-avatar :user="auth()->user()" :sync="true" />
+                        <span class="user-menu__name">{{ auth()->user()->name }}</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
 
-                        <div class="nav-dropdown__menu nav-dropdown__menu--end" data-dropdown-menu>
-                            <ul class="nav-list">
-                                <li><a href="{{ route('dashboard.profile') }}" class="nav-list__link">{{ __('site.account.dashboard') }}</a></li>
-                                <li><a href="{{ route('dashboard.likes') }}" class="nav-list__link">{{ __('site.account.likes') }}</a></li>
-                                @can('accessAdmin', \App\Models\User::class)
-                                    <li><a href="{{ route('admin.home') }}" class="nav-list__link">{{ __('admin.panel') }}</a></li>
-                                @endcan
-                                <li class="nav-list__sep">
-                                    <form
-                                        method="POST"
-                                        action="{{ route('logout') }}"
-                                        class="inline-form"
-                                        data-confirm
-                                        data-confirm-title="{{ __('ui.logout.title') }}"
-                                        data-confirm-message="{{ __('ui.logout.message') }}"
-                                        data-confirm-button="{{ __('auth.logout') }}"
-                                    >
-                                        @csrf
-                                        <button type="submit" class="nav-list__link nav-list__button">{{ __('auth.logout') }}</button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </div>
+                    <div class="nav-dropdown__menu nav-dropdown__menu--end" data-dropdown-menu>
+                        <ul class="nav-list">
+                            @can('accessAdmin', \App\Models\User::class)
+                                <li><a href="{{ route('admin.home') }}" class="nav-list__link">{{ __('admin.panel') }}</a></li>
+                            @endcan
+                            <li><a href="{{ route('dashboard.profile') }}" class="nav-list__link">{{ __('site.account.dashboard') }}</a></li>
+                            <li><a href="{{ route('dashboard.likes') }}" class="nav-list__link">{{ __('site.account.likes') }}</a></li>
+                            <li class="nav-list__sep">
+                                <form
+                                    method="POST"
+                                    action="{{ route('logout') }}"
+                                    class="inline-form"
+                                    data-confirm
+                                    data-confirm-title="{{ __('ui.logout.title') }}"
+                                    data-confirm-message="{{ __('ui.logout.message') }}"
+                                    data-confirm-button="{{ __('auth.logout') }}"
+                                >
+                                    @csrf
+                                    <button type="submit" class="nav-list__link nav-list__button">{{ __('auth.logout') }}</button>
+                                </form>
+                            </li>
+                        </ul>
                     </div>
-                @else
-                    <a href="{{ route('login') }}" class="btn btn-secondary btn-compact">{{ __('auth.login.title') }}</a>
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-compact">{{ __('auth.register.title') }}</a>
-                @endauth
-            </div>
+                </div>
+            @else
+                {{-- موبایل: یک دکمه. دسکتاپ: دو دکمه. --}}
+                <a href="{{ route('login') }}" class="btn btn-primary btn-compact auth-combined">{{ __('site.nav.login_register') }}</a>
+                <a href="{{ route('login') }}" class="btn btn-secondary btn-compact auth-split">{{ __('auth.login.title') }}</a>
+                <a href="{{ route('register') }}" class="btn btn-primary btn-compact auth-split">{{ __('auth.register.title') }}</a>
+            @endauth
         </div>
     </div>
 </header>

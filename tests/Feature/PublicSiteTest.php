@@ -143,6 +143,51 @@ class PublicSiteTest extends TestCase
             ->assertSee('data-min="2"', false);
     }
 
+    public function test_user_menu_order_is_admin_then_dashboard_then_likes_for_staff(): void
+    {
+        $this->actingAs($this->userWith(Role::Author))->get('/')
+            ->assertSeeInOrder([route('admin.home'), route('dashboard.profile'), route('dashboard.likes'), route('logout')], false);
+    }
+
+    public function test_regular_user_menu_has_no_admin_link(): void
+    {
+        $this->actingAs($this->userWith(Role::User))->get('/')
+            ->assertDontSee(route('admin.home'), false)
+            ->assertSeeInOrder([route('dashboard.profile'), route('dashboard.likes')], false);
+    }
+
+    public function test_account_controls_live_outside_the_mobile_panel(): void
+    {
+        $html = $this->get('/')->getContent();
+
+        $previous = libxml_use_internal_errors(true);
+        $dom = new \DOMDocument();
+        $dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+        libxml_use_internal_errors($previous);
+        $xpath = new \DOMXPath($dom);
+
+        // دکمه‌های حساب داخل پنل همبرگری نیستند (همیشه در نوار هدر دیده می‌شوند).
+        $this->assertSame(0, $xpath->query("//*[@data-nav-panel]//*[contains(@class,'site-header__actions')]")->length);
+        $this->assertSame(1, $xpath->query("//header//*[contains(@class,'site-header__actions')]")->length);
+        // موبایل یک دکمه‌ی ترکیبی دارد.
+        $this->assertSame(1, $xpath->query("//*[contains(@class,'auth-combined')]")->length);
+        $this->assertStringContainsString(__('site.nav.login_register'), $html);
+    }
+
+    public function test_user_menu_is_outside_the_mobile_panel_when_logged_in(): void
+    {
+        $html = $this->actingAs($this->userWith(Role::Author))->get('/')->getContent();
+
+        $previous = libxml_use_internal_errors(true);
+        $dom = new \DOMDocument();
+        $dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+        libxml_use_internal_errors($previous);
+        $xpath = new \DOMXPath($dom);
+
+        $this->assertSame(0, $xpath->query("//*[@data-nav-panel]//*[contains(@class,'nav-dropdown--user')]")->length);
+        $this->assertSame(1, $xpath->query("//header//*[contains(@class,'nav-dropdown--user')]")->length);
+    }
+
     public function test_header_shows_login_to_guests_and_logout_to_users(): void
     {
         $this->get('/')->assertSee(route('login'), false)->assertDontSee(route('logout'), false);
@@ -219,6 +264,16 @@ class PublicSiteTest extends TestCase
         $song = $this->song(['title' => 'آهنگ منتشرشده']);
 
         $this->get(route('songs.show', $song))->assertOk()->assertSee('آهنگ منتشرشده')->assertSee(__('site.song.instrumental'));
+    }
+
+    public function test_song_page_shows_publish_date_and_time_in_tehran(): void
+    {
+        // ۱۰:۳۰ UTC = ۱۴:۰۰ به وقت تهران
+        $song = $this->song(['published_at' => \Carbon\Carbon::parse('2026-01-01 10:30:00', 'UTC')]);
+
+        $this->get(route('songs.show', $song))->assertOk()
+            ->assertSee('۱۴:۰۰')
+            ->assertSee(__('site.song.at_time', ['time' => '۱۴:۰۰']));
     }
 
     public function test_draft_and_scheduled_songs_are_404(): void

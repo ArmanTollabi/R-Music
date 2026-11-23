@@ -16,7 +16,7 @@ class AudioUploadController extends Controller
         $files->purgeStaleTemporary();
 
         $file = $request->file('audio');
-        $token = $files->storeTemporary($file, $request->user());
+        $token = $files->storeTemporaryNamed($file, $request->user());
 
         return response()->json([
             'token' => $token,

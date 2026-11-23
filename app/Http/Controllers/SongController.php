@@ -37,9 +37,14 @@ class SongController extends Controller
 
         abort_if($file === null, 404);
 
-        $name = Str::of($song->title)->replaceMatches('#[\\\\/:*?"<>|]#u', ' ')->squish()->limit(80, '')->toString();
+        $stored = basename($file->path);
 
-        return Storage::disk('public')->download($file->path, $name.' ['.$quality.'].mp3');
+        // فایل‌های جدید با نام اصلی آپلود ذخیره شده‌اند و همان نام دانلود می‌شود. فایل‌های قدیمی (نام تصادفی) با عنوان آهنگ نام می‌گیرند.
+        if (preg_match('/^(128|320)-[a-z0-9]{8}\.mp3$/', $stored) === 1) {
+            $stored = Str::of($song->title)->replaceMatches('#[\\\\/:*?"<>|]#u', ' ')->squish()->limit(80, '')->toString().' ['.$quality.'].mp3';
+        }
+
+        return Storage::disk('public')->download($file->path, $stored);
     }
 
     /** پخش آنلاین با Range (برای جلو/عقب کردن). فقط آهنگ منتشرشده. */

@@ -26,7 +26,8 @@
                 </p>
 
                 <p class="song-hero__meta">
-                    {{ __('site.song.published_at') }}: {{ \App\Support\Persian::date($song->published_at, 'j F Y') }}
+                    {{ __('site.song.published_at') }}: {{ \App\Support\Persian::date($song->published_at, 'j F Y') }}،
+                    {{ __('site.song.at_time', ['time' => \App\Support\Persian::date($song->published_at, 'H:i')]) }}
                 </p>
 
                 <div class="song-hero__like">

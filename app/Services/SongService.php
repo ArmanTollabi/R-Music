@@ -9,7 +9,6 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 /** ساخت، ویرایش و حذف آهنگ همراه با کاور، فایل‌های صوتی، خواننده‌ها و دسته‌ها. */
 class SongService
@@ -92,14 +91,23 @@ class SongService
 
             if (filled($token) && $this->files->ownsTemporary($token, $actor)) {
                 $size = Storage::disk(PublicFileStorage::DISK)->size($token);
-                $path = $this->files->promote(
-                    $token,
-                    self::AUDIO_DIRECTORY.'/'.$song->getKey(),
-                    $quality->value.'-'.Str::lower(Str::random(8)).'.mp3',
-                );
+                // نام اصلی فایل حفظ می‌شود؛ هر کیفیت پوشه‌ی خودش را دارد تا فایل‌های هم‌نام روی هم نیفتند.
+                $directory = self::AUDIO_DIRECTORY.'/'.$song->getKey().'/'.$quality->value;
+                $name = $this->files->originalName($token);
+
+                // آپلود دوباره‌ی فایلی هم‌نام با فایل فعلی: اول فایل قبلی برداشته می‌شود تا جابه‌جایی روی ویندوز هم مشکل نداشته باشد.
+                if ($existing !== null && $existing->path === $directory.'/'.$name) {
+                    $this->files->delete($existing->path);
+                }
+
+                $path = $this->files->promote($token, $directory, $name);
 
                 $song->files()->updateOrCreate(['quality' => $quality->value], ['path' => $path, 'size_bytes' => $size]);
-                $this->files->delete($existing?->path);
+
+                // اگر فایل جدید همان مسیر قبلی را گرفته (هم‌نام)، حذف نکن.
+                if ($existing !== null && $existing->path !== $path) {
+                    $this->files->delete($existing->path);
+                }
             } elseif ($existing !== null && ! empty($data['remove_file_'.$quality->value])) {
                 $this->files->delete($existing->path);
                 $existing->delete();

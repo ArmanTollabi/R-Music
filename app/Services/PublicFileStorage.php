@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * ذخیره و حذف فایل‌های آپلودی روی دیسک public (کاور، عکس خواننده، آواتار، ...).
@@ -23,6 +24,47 @@ class PublicFileStorage
         return $file->store(self::TEMP_DIRECTORY.'/'.$user->getKey(), self::DISK);
     }
 
+    /** جداکننده‌ی پیشوند تصادفی و نام اصلی در فایل موقت صوتی. */
+    private const NAME_SEPARATOR = '__';
+
+    /**
+     * فایل صوتی را موقت و با «نام اصلی» ذخیره می‌کند (با پیشوند تصادفی تا فایل‌های هم‌نام قاطی نشوند).
+     * نام اصلی هنگام ذخیره‌ی نهایی با originalName() دوباره بیرون کشیده می‌شود.
+     */
+    public function storeTemporaryNamed(UploadedFile $file, User $user): string
+    {
+        $name = Str::lower(Str::random(8)).self::NAME_SEPARATOR.$this->safeName($file);
+
+        return $file->storeAs(self::TEMP_DIRECTORY.'/'.$user->getKey(), $name, self::DISK);
+    }
+
+    /** نام اصلی فایل موقت (بدون پیشوند تصادفی). */
+    public function originalName(string $temporaryPath): string
+    {
+        $base = basename($temporaryPath);
+        $position = strpos($base, self::NAME_SEPARATOR);
+
+        return $position === false ? $base : substr($base, $position + strlen(self::NAME_SEPARATOR));
+    }
+
+    /** نام امن از روی نام اصلی: بدون مسیر و نویسه‌های خطرناک، با پسوند mp3/mpga. */
+    private function safeName(UploadedFile $file): string
+    {
+        $original = $file->getClientOriginalName();
+
+        $extension = Str::lower(pathinfo($original, PATHINFO_EXTENSION));
+        $extension = in_array($extension, ['mp3', 'mpga'], true) ? $extension : 'mp3';
+
+        $base = pathinfo($original, PATHINFO_FILENAME);
+        // نقطه هم حذف می‌شود تا نام‌هایی مثل a.php.mp3 ساخته نشود.
+        $base = preg_replace('/[^\p{L}\p{N}_ ()\[\]-]+/u', ' ', $base) ?? '';
+        $base = trim(preg_replace('/\s+/u', ' ', $base) ?? '', " .-_");
+        $base = Str::limit($base, 100, '');
+        $base = trim($base, " .-_");
+
+        return ($base === '' ? 'audio' : $base).'.'.$extension;
+    }
+
     /** آیا این مسیر دقیقاً یک فایل موقت موجود متعلق به همین کاربر است؟ */
     public function ownsTemporary(?string $path, User $user): bool
     {
@@ -30,7 +72,8 @@ class PublicFileStorage
             return false;
         }
 
-        $pattern = '#^'.self::TEMP_DIRECTORY.'/'.preg_quote((string) $user->getKey(), '#').'/[A-Za-z0-9._-]+$#';
+        // نام فایل می‌تواند فارسی و شامل فاصله و پرانتز باشد (نام اصلی آپلود)، ولی هرگز «/»، «\\» یا «..» ندارد.
+        $pattern = '#^'.self::TEMP_DIRECTORY.'/'.preg_quote((string) $user->getKey(), '#').'/[\p{L}\p{N}][\p{L}\p{N}._ ()\[\]-]*$#u';
 
         return preg_match($pattern, $path) === 1 && Storage::disk(self::DISK)->exists($path);
     }
