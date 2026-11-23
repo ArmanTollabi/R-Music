@@ -519,4 +519,40 @@ class PublicSiteTest extends TestCase
             ->assertSee(__('site.pagination.next'))
             ->assertDontSee('Showing', false);
     }
+
+    public function test_view_all_button_appears_only_when_artist_has_more_than_six_songs(): void
+    {
+        $few = Artist::factory()->create();
+        foreach (range(1, 6) as $n) {
+            $this->song([], true, null, $few);
+        }
+        $this->get(route('artists.show', $few))->assertOk()->assertDontSee(route('artists.songs', $few), false);
+
+        $many = Artist::factory()->create();
+        foreach (range(1, 7) as $n) {
+            $this->song([], true, null, $many);
+        }
+        $this->get(route('artists.show', $many))->assertOk()
+            ->assertSee(route('artists.songs', $many), false)
+            ->assertSee(__('site.artist.view_all_songs'));
+    }
+
+    public function test_artist_all_songs_page_lists_everything_published_with_pagination(): void
+    {
+        $artist = Artist::factory()->create();
+        foreach (range(1, 26) as $n) {
+            $this->song(['title' => 'اثر شماره '.$n, 'published_at' => now()->subMinutes($n)], true, null, $artist);
+        }
+        $this->song(['title' => 'اثر پیش‌نویس', 'published_at' => null], false, null, $artist);
+        $this->song(['title' => 'اثر خواننده‌ی دیگر']);
+
+        $this->get(route('artists.songs', $artist))->assertOk()
+            ->assertSee(__('site.artist.all_songs_title', ['name' => $artist->name]))
+            ->assertSee('اثر شماره 1')
+            ->assertSee('class="pagination"', false)
+            ->assertDontSee('اثر پیش‌نویس')
+            ->assertDontSee('اثر خواننده‌ی دیگر');
+
+        $this->get(route('artists.songs', $artist).'?page=2')->assertOk()->assertSee('اثر شماره 26');
+    }
 }

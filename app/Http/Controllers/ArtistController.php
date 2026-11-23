@@ -22,6 +22,17 @@ class ArtistController extends Controller
         return view('artists.show', [
             'artist' => $artist,
             'works' => $artist->songs()->published()->latestPublished()->with('artists')->limit(self::WORKS)->get(),
+            // دکمه‌ی «مشاهده‌ی تمام آهنگ‌ها» فقط وقتی آثار از کاروسل بیشتر است.
+            'hasMoreWorks' => $artist->songs()->published()->count() > self::WORKS,
+        ]);
+    }
+
+    /** همه‌ی آثار منتشرشده‌ی خواننده، صفحه‌به‌صفحه. */
+    public function songs(Artist $artist): View
+    {
+        return view('artists.songs', [
+            'artist' => $artist,
+            'songs' => $artist->songs()->published()->latestPublished()->with('artists')->paginate(24)->withQueryString(),
         ]);
     }
 }

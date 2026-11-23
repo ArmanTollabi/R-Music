@@ -506,6 +506,12 @@
         color: var(--accent-text);
     }
 
+    .section__more {
+        display: flex;
+        justify-content: center;
+        margin: 1.25rem 0 0;
+    }
+
     .section__all {
         color: var(--accent-text);
         font-size: 0.9rem;

@@ -33,6 +33,7 @@ Route::get('/songs/{song}/stream/{quality}', [SongController::class, 'stream'])
 
 Route::get('/artists', [ArtistController::class, 'index'])->name('artists.index');
 Route::get('/artists/{artist}', [ArtistController::class, 'show'])->name('artists.show');
+Route::get('/artists/{artist}/songs', [ArtistController::class, 'songs'])->name('artists.songs');
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/categories/{category}', [CategoryController::class, 'show'])->name('categories.show');

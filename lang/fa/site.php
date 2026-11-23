@@ -73,6 +73,10 @@ return [
         'bio' => 'زندگی‌نامه',
         'works' => 'آثار این هنرمند',
         'no_works' => 'هنوز اثری برای این هنرمند منتشر نشده است.',
+        'view_all_songs' => 'مشاهده‌ی تمام آهنگ‌ها',
+        'all_songs_title' => 'همه‌ی آهنگ‌های :name',
+        'all_songs_lead' => ':count آهنگ',
+        'back_to_profile' => 'بازگشت به صفحه‌ی :name',
         'photo_empty' => 'بدون عکس',
     ],
 

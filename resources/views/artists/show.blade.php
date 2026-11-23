@@ -47,6 +47,11 @@
                 <p class="empty-note">{{ __('site.artist.no_works') }}</p>
             @else
                 <x-song-carousel :songs="$works" :label="__('site.artist.works')" />
+                @if ($hasMoreWorks)
+                    <p class="section__more">
+                        <a href="{{ route('artists.songs', $artist) }}" class="btn btn-secondary">{{ __('site.artist.view_all_songs') }}</a>
+                    </p>
+                @endif
             @endif
         </section>
     </div>
