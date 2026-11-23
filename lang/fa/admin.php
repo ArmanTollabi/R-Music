@@ -160,6 +160,7 @@ return [
     ],
 
     'comments' => [
+        'new_tab' => 'باز شدن در تب جدید',
         'title' => 'کامنت‌ها',
         'edit_title' => 'ویرایش کامنت',
         'filters_label' => 'فیلتر وضعیت',

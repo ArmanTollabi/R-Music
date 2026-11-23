@@ -40,24 +40,38 @@
                     <tr>
                         <td>{{ $comment->user->name }}</td>
                         <td class="cell-body">
-                            {{ $comment->excerpt() }}
-                            @if ($comment->isLong())
-                                <button
-                                    type="button"
-                                    class="link-button"
-                                    data-comment-open
-                                    data-comment-user="{{ $comment->user->name }}"
-                                    data-comment-song="{{ $comment->song->title }}"
-                                    data-comment-date="{{ \App\Support\Persian::date($comment->created_at, 'Y/m/d H:i') }}"
-                                    data-comment-body="{{ $comment->body }}"
-                                    aria-haspopup="dialog"
-                                >{{ __('admin.comments.continue') }}</button>
+                            {{ $comment->excerpt() }}@if ($comment->isLong())
+                                <button type="button" class="link-button" data-comment-open>{{ __('admin.comments.read_more') }}</button>
+
+                                {{-- متن کامل و اطلاعات کامنت؛ با کلیک روی «ادامه…» داخل مودال کپی می‌شود (resources/js/modules/comment-modal.js). --}}
+                                <template data-comment-detail>
+                                    <dl class="comment-detail__meta">
+                                        <div><dt>{{ __('admin.comments.user') }}</dt><dd>{{ $comment->user->name }}</dd></div>
+                                        <div><dt>{{ __('admin.comments.song') }}</dt><dd>{{ $comment->song->title }}</dd></div>
+                                        <div><dt>{{ __('admin.comments.date') }}</dt><dd>{{ \App\Support\Persian::date($comment->created_at, 'Y/m/d H:i') }}</dd></div>
+                                        <div><dt>{{ __('admin.comments.status') }}</dt><dd>{{ $comment->status->label() }}</dd></div>
+                                    </dl>
+
+                                    @if ($comment->parent)
+                                        <blockquote class="quote">
+                                            {{ __('admin.comments.replying_to', ['name' => $comment->parent->user->name]) }}: {{ $comment->parent->excerpt(200) }}
+                                        </blockquote>
+                                    @endif
+
+                                    <p class="comment-detail__text">{{ $comment->body }}</p>
+                                </template>
                             @endif
                             @if ($comment->parent)
                                 <span class="cell-note">{{ __('admin.comments.replying_to', ['name' => $comment->parent->user->name]) }}</span>
                             @endif
                         </td>
-                        <td>{{ $comment->song->title }}</td>
+                        <td>
+                            @if ($comment->song->isPublished())
+                                <a href="{{ route('songs.show', $comment->song) }}" target="_blank" rel="noopener">{{ $comment->song->title }}<span class="sr-only"> ({{ __('admin.comments.new_tab') }})</span></a>
+                            @else
+                                {{ $comment->song->title }}
+                            @endif
+                        </td>
                         <td><span class="badge badge--{{ $comment->status->value }}">{{ $comment->status->label() }}</span></td>
                         <td>{{ \App\Support\Persian::date($comment->created_at, 'Y/m/d H:i') }}</td>
                         <td class="table__actions">
@@ -108,15 +122,5 @@
 
     {{ $comments->links('pagination.admin') }}
 
-    {{-- نمایش کامل متن کامنت. منطق در resources/js/modules/comment-modal.js است. --}}
-    <dialog id="comment-modal" class="modal modal--wide" aria-labelledby="comment-modal-title">
-        <div class="modal__body">
-            <h2 id="comment-modal-title" class="modal__title" data-comment-title></h2>
-            <p class="modal__message" data-comment-meta></p>
-            <div class="comment-full" data-comment-text tabindex="0"></div>
-            <div class="modal__actions">
-                <button type="button" class="btn btn-secondary" data-comment-close autofocus>{{ __('ui.close') }}</button>
-            </div>
-        </div>
-    </dialog>
+    <x-comment-modal />
 </x-layouts.admin>
