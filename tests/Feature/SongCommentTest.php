@@ -134,4 +134,19 @@ class SongCommentTest extends TestCase
             ->assertSee('comments=2', false);
         $this->get(route('songs.show', $song).'?comments=2')->assertOk();
     }
+
+    public function test_logged_in_user_gets_reply_template_and_slot_under_each_root_comment(): void
+    {
+        $song = Song::factory()->create();
+        $root = Comment::factory()->approved()->create(['song_id' => $song->id]);
+        Comment::factory()->approved()->replyTo($root)->count(3)->create();
+
+        $this->get(route('songs.show', $song))->assertDontSee('data-reply-template', false);
+
+        $this->actingAs(User::factory()->create())->get(route('songs.show', $song))
+            ->assertOk()
+            ->assertSee('data-reply-template', false)
+            ->assertSee('data-comment-reply-slot="'.$root->id.'"', false)
+            ->assertSee('data-comment-reply="'.$root->id.'"', false);
+    }
 }

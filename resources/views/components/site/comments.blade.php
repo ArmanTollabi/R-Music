@@ -17,12 +17,6 @@
 
             <form method="POST" action="{{ route('songs.comments.store', $song) }}" class="composer__form" data-comment-form novalidate>
                 @csrf
-                <input type="hidden" name="parent_id" value="" data-comment-parent>
-
-                <p class="composer__replying" data-comment-replying hidden>
-                    <span data-comment-replying-text></span>
-                    <button type="button" class="comment__action" data-comment-cancel>{{ __('site.comments.cancel_reply') }}</button>
-                </p>
 
                 <label for="comment-body" class="sr-only">{{ __('site.comments.your_comment') }}</label>
                 <textarea
@@ -54,6 +48,25 @@
                 <a href="{{ route('register') }}" class="btn btn-secondary">{{ __('site.comments.register') }}</a>
             </div>
         </div>
+    @endauth
+
+    {{-- فرم پاسخ؛ جاوااسکریپت آن را زیر کامنتِ انتخاب‌شده کپی می‌کند (resources/js/modules/comments.js). --}}
+    @auth
+        <template data-reply-template>
+            <form method="POST" action="{{ route('songs.comments.store', $song) }}" class="reply-form" data-comment-form data-comment-inline novalidate>
+                @csrf
+                <input type="hidden" name="parent_id" value="" data-comment-parent>
+                <p class="reply-form__to" data-comment-replying-text></p>
+                <label class="sr-only" data-reply-label>{{ __('site.comments.your_reply') }}</label>
+                <textarea name="body" class="field composer__body reply-form__body" rows="3" maxlength="1000" required placeholder="{{ __('site.comments.reply_placeholder') }}" data-comment-body></textarea>
+                <div class="reply-form__bar">
+                    <span class="composer__counter" data-comment-counter aria-hidden="true">۰ / {{ \App\Support\Persian::digits(1000) }}</span>
+                    <button type="button" class="btn btn-secondary btn-compact" data-comment-cancel>{{ __('site.comments.cancel_reply') }}</button>
+                    <button type="submit" class="btn btn-primary btn-compact" data-comment-submit data-sending="{{ __('site.comments.sending') }}">{{ __('site.comments.submit_reply') }}</button>
+                </div>
+                <p class="composer__status" role="status" aria-live="polite" data-comment-status></p>
+            </form>
+        </template>
     @endauth
 
     <div class="comments__empty" data-comments-empty @if ($comments->isNotEmpty()) hidden @endif>

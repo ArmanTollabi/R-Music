@@ -286,3 +286,56 @@
 .comments__pages {
     padding-top: 0.5rem;
 }
+
+/* --- فرم پاسخ (زیر کامنت باز می‌شود، هم‌تراز با پاسخ‌ها) --- */
+.comment__reply-slot:empty {
+    display: none;
+}
+
+.comment__reply-slot {
+    margin-top: 0.5rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 2px solid var(--primary);
+}
+
+@media (min-width: 48rem) {
+    .comment__reply-slot {
+        padding-inline-start: 1.25rem;
+    }
+}
+
+.reply-form {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+    animation: comment-flash 0.8s ease-out;
+}
+
+.reply-form__to {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.reply-form__body {
+    min-height: 4.5rem;
+    resize: vertical;
+    line-height: 1.8;
+}
+
+.reply-form__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.reply-form__bar .composer__counter {
+    margin-inline-end: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reply-form {
+        animation: none;
+    }
+}

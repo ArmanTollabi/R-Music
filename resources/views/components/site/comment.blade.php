@@ -18,7 +18,7 @@
 
         @auth
             @if (! $isReply && $comment->isApproved())
-                <button type="button" class="comment__action" data-comment-reply="{{ $comment->id }}" data-reply-name="{{ $comment->user->name }}">
+                <button type="button" class="comment__action" data-comment-reply="{{ $comment->id }}" aria-expanded="false" data-reply-name="{{ $comment->user->name }}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
                     {{ __('site.comments.reply') }}
                 </button>
@@ -33,6 +33,7 @@
                     @endforeach
                 @endif
             </ul>
+            <div class="comment__reply-slot" data-comment-reply-slot="{{ $comment->id }}"></div>
         @endunless
     </div>
 </li>
