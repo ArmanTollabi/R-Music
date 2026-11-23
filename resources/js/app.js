@@ -14,6 +14,7 @@ import './modules/carousel';
 import './modules/search';
 import './modules/radio';
 import './modules/like';
+import './modules/comments';
 import './modules/admin-nav';
 import './modules/responsive-table';
 

@@ -12,6 +12,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RadioController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SearchResultsController;
+use App\Http\Controllers\SongCommentController;
 use App\Http\Controllers\SongController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +58,11 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
 });
 
 // داشبورد کاربر (هر سه نقش): اطلاعات کاربری و پسندها.
+// پیشوند «comments» شمارنده‌ی محدودیت را از پسند و بقیه‌ی مسیرها جدا می‌کند.
+Route::post('/songs/{song}/comments', [SongCommentController::class, 'store'])
+    ->middleware(['auth', 'throttle:10,1,comments'])
+    ->name('songs.comments.store');
+
 Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(function () {
     Route::get('/', [ProfileController::class, 'show'])->name('profile');
     Route::put('/', [ProfileController::class, 'update'])->name('profile.update');

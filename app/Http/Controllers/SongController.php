@@ -14,6 +14,8 @@ class SongController extends Controller
 {
     private const RELATED_LIMIT = 12;
 
+    private const COMMENTS_PER_PAGE = 10;
+
     public function show(Song $song): View
     {
         // پیش‌نویس و زمان‌بندی‌شده در سایت وجود ندارند (فقط در پنل مدیریت دیده می‌شوند).
@@ -21,8 +23,21 @@ class SongController extends Controller
 
         $song->load(['artists', 'categories', 'files'])->loadCount('likedBy');
 
+        $user = auth()->user();
+
+        // کامنت‌های اصلی صفحه‌به‌صفحه؛ پاسخ‌ها زیر هر کدام. تأییدشده‌ها برای همه، در انتظارِ خودِ کاربر فقط برای خودش.
+        $comments = $song->comments()
+            ->whereNull('parent_id')
+            ->visibleTo($user)
+            ->with(['user', 'replies' => fn ($query) => $query->visibleTo($user)->with('user')])
+            ->latest()
+            ->orderByDesc('id')
+            ->paginate(self::COMMENTS_PER_PAGE, ['*'], 'comments')
+            ->withQueryString();
+
         return view('songs.show', [
             'song' => $song,
+            'comments' => $comments,
             'liked' => auth()->check() && $song->likedBy()->whereKey(auth()->id())->exists(),
             'related' => Song::query()->relatedTo($song)->with('artists')->limit(self::RELATED_LIMIT)->get(),
         ]);
@@ -37,14 +52,9 @@ class SongController extends Controller
 
         abort_if($file === null, 404);
 
-        $stored = basename($file->path);
+        $name = Str::of($song->title)->replaceMatches('#[\\\\/:*?"<>|]#u', ' ')->squish()->limit(80, '')->toString();
 
-        // فایل‌های جدید با نام اصلی آپلود ذخیره شده‌اند و همان نام دانلود می‌شود. فایل‌های قدیمی (نام تصادفی) با عنوان آهنگ نام می‌گیرند.
-        if (preg_match('/^(128|320)-[a-z0-9]{8}\.mp3$/', $stored) === 1) {
-            $stored = Str::of($song->title)->replaceMatches('#[\\\\/:*?"<>|]#u', ' ')->squish()->limit(80, '')->toString().' ['.$quality.'].mp3';
-        }
-
-        return Storage::disk('public')->download($file->path, $stored);
+        return Storage::disk('public')->download($file->path, $name.' ['.$quality.'].mp3');
     }
 
     /** پخش آنلاین با Range (برای جلو/عقب کردن). فقط آهنگ منتشرشده. */

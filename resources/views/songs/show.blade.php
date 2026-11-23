@@ -97,5 +97,7 @@
                 <x-song-carousel :songs="$related" :label="__('site.song.related')" />
             </section>
         @endif
+
+        <x-site.comments :song="$song" :comments="$comments" />
     </div>
 </x-layouts.app>
