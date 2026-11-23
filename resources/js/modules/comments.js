@@ -13,6 +13,25 @@ export function initComments(section, { fetcher = (...a) => fetch(...a) } = {}) 
     const replyingText = form.querySelector('[data-comment-replying-text]');
     const list = section.querySelector('[data-comment-list]');
     const empty = section.querySelector('[data-comments-empty]');
+    const counter = form.querySelector('[data-comment-counter]');
+    const total = section.querySelector('[data-comments-count]');
+    const nf = new Intl.NumberFormat('fa-IR', { useGrouping: false });
+
+    const paintCounter = () => {
+        if (!counter) return;
+        const max = Number(body.getAttribute('maxlength')) || 1000;
+        counter.textContent = `${nf.format(body.value.length)} / ${nf.format(max)}`;
+        counter.classList.toggle('is-near', body.value.length >= max * 0.9);
+    };
+
+    body.addEventListener('input', paintCounter);
+    // Ctrl/⌘ + Enter برای ارسال سریع.
+    body.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+            event.preventDefault();
+            form.requestSubmit();
+        }
+    });
 
     const say = (text, isError = false) => {
         status.textContent = text;
@@ -98,9 +117,12 @@ export function initComments(section, { fetcher = (...a) => fetch(...a) } = {}) 
                     list.prepend(node);
                 }
                 empty?.setAttribute('hidden', '');
+                node.classList.add('is-new');
+                if (total) total.textContent = nf.format((parseInt(total.textContent.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)), 10) || 0) + 1);
             }
 
             body.value = '';
+            paintCounter();
             setReply(null);
             say(data.message ?? '');
         } catch (error) {

@@ -6,33 +6,60 @@
     data-login-url="{{ route('login') }}"
     data-reply-label="{{ __('site.comments.replying_to') }}"
 >
-    <h2 id="sec-comments" class="section__title">{{ __('site.comments.title') }} <span class="comments__count">({{ \App\Support\Persian::digits($comments->total()) }})</span></h2>
+    <header class="comments__head">
+        <h2 id="sec-comments" class="section__title">{{ __('site.comments.title') }}</h2>
+        <span class="comments__count" data-comments-count>{{ \App\Support\Persian::digits($comments->total()) }}</span>
+    </header>
 
     @auth
-        <form method="POST" action="{{ route('songs.comments.store', $song) }}" class="comment-form" data-comment-form novalidate>
-            @csrf
-            <input type="hidden" name="parent_id" value="" data-comment-parent>
+        <div class="composer">
+            <x-account.mini-avatar :user="auth()->user()" size="md" />
 
-            <p class="comment-form__replying" data-comment-replying hidden>
-                <span data-comment-replying-text></span>
-                <button type="button" class="btn btn-secondary btn-compact" data-comment-cancel>{{ __('site.comments.cancel_reply') }}</button>
-            </p>
+            <form method="POST" action="{{ route('songs.comments.store', $song) }}" class="composer__form" data-comment-form novalidate>
+                @csrf
+                <input type="hidden" name="parent_id" value="" data-comment-parent>
 
-            <label for="comment-body" class="field-label">{{ __('site.comments.your_comment') }}</label>
-            <textarea id="comment-body" name="body" class="field comment-form__body" rows="4" maxlength="1000" required aria-describedby="comment-hint comment-status" data-comment-body>{{ old('body') }}</textarea>
-            @error('body')<p class="field-error" role="alert">{{ $message }}</p>@enderror
-            <p id="comment-hint" class="field-hint">{{ __('site.comments.hint') }}</p>
+                <p class="composer__replying" data-comment-replying hidden>
+                    <span data-comment-replying-text></span>
+                    <button type="button" class="comment__action" data-comment-cancel>{{ __('site.comments.cancel_reply') }}</button>
+                </p>
 
-            <div class="comment-form__actions">
-                <button type="submit" class="btn btn-primary" data-comment-submit data-sending="{{ __('site.comments.sending') }}">{{ __('site.comments.submit') }}</button>
-                <p id="comment-status" class="like-status" role="status" aria-live="polite" data-comment-status></p>
-            </div>
-        </form>
+                <label for="comment-body" class="sr-only">{{ __('site.comments.your_comment') }}</label>
+                <textarea
+                    id="comment-body"
+                    name="body"
+                    class="field composer__body"
+                    rows="3"
+                    maxlength="1000"
+                    required
+                    placeholder="{{ __('site.comments.placeholder') }}"
+                    aria-describedby="comment-hint"
+                    data-comment-body
+                >{{ old('body') }}</textarea>
+                @error('body')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+
+                <div class="composer__bar">
+                    <p id="comment-hint" class="composer__hint">{{ __('site.comments.hint') }}</p>
+                    <span class="composer__counter" data-comment-counter aria-hidden="true">{{ \App\Support\Persian::digits(mb_strlen((string) old('body'))) }} / {{ \App\Support\Persian::digits(1000) }}</span>
+                    <button type="submit" class="btn btn-primary composer__submit" data-comment-submit data-sending="{{ __('site.comments.sending') }}">{{ __('site.comments.submit') }}</button>
+                </div>
+                <p class="composer__status" role="status" aria-live="polite" data-comment-status></p>
+            </form>
+        </div>
     @else
-        <p class="comments__login"><a href="{{ route('login') }}" class="btn btn-secondary">{{ __('site.comments.login') }}</a></p>
+        <div class="comments__login">
+            <p>{{ __('site.comments.login_text') }}</p>
+            <div class="comments__login-actions">
+                <a href="{{ route('login') }}" class="btn btn-primary">{{ __('site.comments.login') }}</a>
+                <a href="{{ route('register') }}" class="btn btn-secondary">{{ __('site.comments.register') }}</a>
+            </div>
+        </div>
     @endauth
 
-    <p class="comments__empty" data-comments-empty @if ($comments->isNotEmpty()) hidden @endif>{{ __('site.comments.empty') }}</p>
+    <div class="comments__empty" data-comments-empty @if ($comments->isNotEmpty()) hidden @endif>
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <p>{{ __('site.comments.empty') }}</p>
+    </div>
 
     <ul class="comment-list" role="list" data-comment-list>
         @foreach ($comments as $comment)

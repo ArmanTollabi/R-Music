@@ -33,7 +33,7 @@ class SongCommentTest extends TestCase
     {
         $song = Song::factory()->create();
 
-        $this->get(route('songs.show', $song))->assertOk()->assertSee(__('site.comments.login'));
+        $this->get(route('songs.show', $song))->assertOk()->assertSee(__('site.comments.login_text'));
         $this->postJson(route('songs.comments.store', $song), ['body' => 'سلام'])->assertUnauthorized();
         $this->assertDatabaseCount('comments', 0);
     }
