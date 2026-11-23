@@ -14,6 +14,8 @@ import './modules/carousel';
 import './modules/search';
 import './modules/radio';
 import './modules/like';
+import './modules/admin-nav';
+import './modules/responsive-table';
 
 // نمودارها فقط در صفحه‌ی آمار لازم‌اند؛ کتابخانه‌ی Chart.js فقط همان‌جا بارگذاری می‌شود.
 if (document.querySelector('canvas[data-activity], canvas[data-comments]')) {

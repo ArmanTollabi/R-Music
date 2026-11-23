@@ -16,6 +16,7 @@ return [
         'comments' => 'کامنت‌ها',
         'users' => 'کاربران',
         'settings' => 'تنظیمات',
+        'toggle' => 'باز و بسته کردن منو',
         'categories' => 'دسته‌بندی‌ها',
         'artists' => 'خواننده‌ها',
         'back_to_site' => 'بازگشت به سایت',

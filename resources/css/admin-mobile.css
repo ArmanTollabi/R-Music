@@ -1,0 +1,158 @@
+/* پنل مدیریت در موبایل: منوی بازشونده برای سایدبار و جدول‌هایی که به کارت تبدیل می‌شوند. فقط از توکن‌ها استفاده می‌شود. */
+@layer components {
+    .admin__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .admin__toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--control-h);
+        height: var(--control-h);
+        border: 1px solid var(--secondary-border);
+        border-radius: var(--radius-sm);
+        background: var(--secondary);
+        color: var(--text);
+        cursor: pointer;
+    }
+
+    .admin__menu {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-height: 0;
+    }
+
+    .charts > * {
+        min-width: 0;
+    }
+
+    /* ---------- موبایل و تبلت: سایدبار منوی بازشونده ---------- */
+    @media (max-width: 63.99rem) {
+        .admin__sidebar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            max-height: 100vh;
+            overflow-y: auto;
+            gap: 0.75rem;
+        }
+
+        .admin__menu {
+            display: none;
+        }
+
+        .admin__menu.is-open {
+            display: flex;
+        }
+
+        /* همه‌ی بخش‌ها دیده می‌شوند: دو ستون، نه یک نوار افقی که بخشی از آن بیرون صفحه می‌ماند. */
+        .admin__nav {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem;
+            overflow: visible;
+        }
+
+        .admin__link {
+            justify-content: center;
+            border: 1px solid var(--border);
+            text-align: center;
+            white-space: normal;
+        }
+
+        .admin__link[aria-current='page'] {
+            border-color: var(--primary);
+            color: var(--accent-text);
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .admin__toggle {
+            display: none;
+        }
+
+        .admin__menu {
+            flex: 1;
+        }
+    }
+
+    /* ---------- موبایل: جدول به کارت تبدیل می‌شود (برچسب‌ها با responsive-table.js) ---------- */
+    @media (max-width: 47.99rem) {
+        .table-wrap {
+            overflow-x: visible;
+        }
+
+        .table,
+        .table tbody,
+        .table tr,
+        .table td {
+            display: block;
+            width: 100%;
+        }
+
+        /* سرستون‌ها فقط برای صفحه‌خوان می‌مانند. */
+        .table thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+        }
+
+        .table tr {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table tbody tr:last-child {
+            border-bottom: 0;
+        }
+
+        .table td {
+            min-width: 0;
+            padding: 0.375rem 0;
+            border: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .table td::before {
+            content: attr(data-label);
+            display: block;
+            margin-bottom: 0.125rem;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        .table td[data-label='']::before {
+            display: none;
+        }
+
+        .table td.table__actions {
+            display: flex;
+            padding-top: 0.75rem;
+            justify-content: flex-start;
+        }
+
+        .table__empty {
+            padding-block: 1.5rem;
+        }
+
+        .cell-body {
+            min-width: 0;
+            max-width: none;
+        }
+
+        .admin-search {
+            max-width: none;
+        }
+
+        .admin-page__title {
+            font-size: 1.25rem;
+        }
+    }
+}

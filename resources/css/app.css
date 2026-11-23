@@ -3,6 +3,7 @@
 @import './tokens.css';
 @import './components.css';
 @import './site.css';
+@import './admin-mobile.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
