@@ -39,7 +39,8 @@ export function initComments(section, { fetcher = (...a) => fetch(...a) } = {}) 
 
         empty?.setAttribute('hidden', '');
         node.classList.add('is-new');
-        if (total) total.textContent = nf.format((parseInt(toEnglish(total.textContent), 10) || 0) + 1);
+        // فقط کامنتِ تأییدشده شمرده می‌شود؛ کامنت در انتظار تا تأیید مدیر در شمارنده نمی‌آید.
+        if (total && data.approved) total.textContent = nf.format((parseInt(toEnglish(total.textContent), 10) || 0) + 1);
     };
 
     const bind = (form) => {

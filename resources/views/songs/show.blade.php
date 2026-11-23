@@ -98,6 +98,6 @@
             </section>
         @endif
 
-        <x-site.comments :song="$song" :comments="$comments" />
+        <x-site.comments :song="$song" :comments="$comments" :count="$commentsCount" />
     </div>
 </x-layouts.app>

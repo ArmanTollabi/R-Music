@@ -149,4 +149,22 @@ class SongCommentTest extends TestCase
             ->assertSee('data-comment-reply-slot="'.$root->id.'"', false)
             ->assertSee('data-comment-reply="'.$root->id.'"', false);
     }
+
+    public function test_counter_counts_approved_comments_and_replies_but_not_pending(): void
+    {
+        $song = Song::factory()->create();
+        $root = Comment::factory()->approved()->create(['song_id' => $song->id]);
+        Comment::factory()->approved()->replyTo($root)->count(2)->create();
+        Comment::factory()->create(['song_id' => $song->id]); // در انتظار
+        $mine = User::factory()->create();
+        Comment::factory()->create(['song_id' => $song->id, 'user_id' => $mine->id]); // در انتظارِ خودِ کاربر
+        Comment::factory()->approved()->create(); // آهنگ دیگر
+
+        $expected = '<span class="comments__count" data-comments-count>'.\App\Support\Persian::digits(3).'</span>';
+
+        $this->get(route('songs.show', $song))->assertSee($expected, false);
+        $this->actingAs($mine)->get(route('songs.show', $song))
+            ->assertSee($expected, false)
+            ->assertSee(__('site.comments.pending_badge')); // خودش می‌بیندش ولی شمرده نمی‌شود
+    }
 }

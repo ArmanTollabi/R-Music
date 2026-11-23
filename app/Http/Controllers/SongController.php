@@ -38,6 +38,8 @@ class SongController extends Controller
         return view('songs.show', [
             'song' => $song,
             'comments' => $comments,
+            // شمارنده فقط کامنت‌های تأییدشده (اصلی + پاسخ)؛ در انتظارها حتی برای صاحبشان شمرده نمی‌شوند.
+            'commentsCount' => $song->comments()->approved()->count(),
             'liked' => auth()->check() && $song->likedBy()->whereKey(auth()->id())->exists(),
             'related' => Song::query()->relatedTo($song)->with('artists')->limit(self::RELATED_LIMIT)->get(),
         ]);

@@ -1,4 +1,4 @@
-@props(['song', 'comments'])
+@props(['song', 'comments', 'count'])
 
 <section class="card comments" id="comments" aria-labelledby="sec-comments"
     data-comment-section
@@ -8,7 +8,7 @@
 >
     <header class="comments__head">
         <h2 id="sec-comments" class="section__title">{{ __('site.comments.title') }}</h2>
-        <span class="comments__count" data-comments-count>{{ \App\Support\Persian::digits($comments->total()) }}</span>
+        <span class="comments__count" data-comments-count>{{ \App\Support\Persian::digits($count) }}</span>
     </header>
 
     @auth
