@@ -17,6 +17,7 @@ return [
         'users' => 'کاربران',
         'settings' => 'تنظیمات',
         'toggle' => 'باز و بسته کردن منو',
+        'pending_comments' => ':count کامنت در انتظار تأیید',
         'categories' => 'دسته‌بندی‌ها',
         'artists' => 'خواننده‌ها',
         'back_to_site' => 'بازگشت به سایت',

@@ -29,6 +29,7 @@
                     </a>
                     <a href="{{ route('admin.comments.index') }}" class="admin__link" @if (request()->routeIs('admin.comments.*')) aria-current="page" @endif>
                         {{ __('admin.nav.comments') }}
+                        <x-admin.pending-comments />
                     </a>
                     <a href="{{ route('admin.users.index') }}" class="admin__link" @if (request()->routeIs('admin.users.*')) aria-current="page" @endif>
                         {{ __('admin.nav.users') }}

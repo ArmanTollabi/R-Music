@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\Role;
+use App\Models\Comment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -61,5 +62,28 @@ class AdminLayoutTest extends TestCase
     {
         $this->actingAs($this->userWith(Role::Author))->get(route('admin.artists.index'))
             ->assertDontSee(route('admin.settings.edit'), false);
+    }
+
+    public function test_sidebar_shows_pending_comments_badge_only_when_there_are_some(): void
+    {
+        $author = $this->userWith(Role::Author);
+
+        $this->actingAs($author)->get(route('admin.artists.index'))->assertOk()->assertDontSee('admin__count', false);
+
+        Comment::factory()->count(3)->create();
+        Comment::factory()->approved()->count(2)->create();
+
+        $this->actingAs($author)->get(route('admin.artists.index'))
+            ->assertOk()
+            ->assertSee('class="admin__count"', false)
+            ->assertSee('۳', false)
+            ->assertSee(__('admin.nav.pending_comments', ['count' => '۳']));
+    }
+
+    public function test_badge_is_capped_at_99(): void
+    {
+        Comment::factory()->count(101)->create();
+
+        $this->actingAs($this->userWith(Role::Author))->get(route('admin.artists.index'))->assertSee('۹۹+', false);
     }
 }
