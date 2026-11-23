@@ -167,4 +167,10 @@ return [
     ],
 
     'pagination_label' => 'صفحه‌بندی',
+
+    'pagination' => [
+        'label' => 'صفحه‌بندی',
+        'previous' => 'قبلی',
+        'next' => 'بعدی',
+    ],
 ];

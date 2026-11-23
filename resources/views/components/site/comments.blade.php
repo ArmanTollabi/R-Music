@@ -81,6 +81,6 @@
     </ul>
 
     @if ($comments->hasPages())
-        <div class="comments__pages">{{ $comments->fragment('comments')->links() }}</div>
+        <div class="comments__pages">{{ $comments->fragment('comments')->links('pagination.site') }}</div>
     @endif
 </section>

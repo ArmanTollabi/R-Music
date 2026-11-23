@@ -19,7 +19,7 @@
                     </li>
                 @endforeach
             </ul>
-            {{ $artists->links() }}
+            {{ $artists->links('pagination.site') }}
         @endif
     </div>
 </x-layouts.app>

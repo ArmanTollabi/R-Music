@@ -505,4 +505,18 @@ class PublicSiteTest extends TestCase
         $this->actingAs($this->userWith(Role::Author))->put(route('admin.settings.update'), ['daily_suggestions_count' => 5])->assertForbidden();
         $this->actingAs($this->userWith(Role::User))->get(route('admin.settings.edit'))->assertForbidden();
     }
+
+    public function test_pagination_uses_the_shared_button_style(): void
+    {
+        for ($i = 0; $i < 25; $i++) {
+            $this->song(['title' => 'آهنگ آزمایشی '.$i]);
+        }
+
+        $this->get(route('search.results', ['q' => 'آهنگ آزمایشی']))
+            ->assertOk()
+            ->assertSee('class="pagination"', false)
+            ->assertSee('pagination__item is-current', false)
+            ->assertSee(__('site.pagination.next'))
+            ->assertDontSee('Showing', false);
+    }
 }

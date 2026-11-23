@@ -43,7 +43,7 @@
                     <li><x-song-card :song="$song" /></li>
                 @endforeach
             </ul>
-            {{ $songs->links() }}
+            {{ $songs->links('pagination.site') }}
         @endif
     </div>
 </x-layouts.app>

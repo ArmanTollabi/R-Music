@@ -28,7 +28,7 @@
                     </li>
                 @endforeach
             </ul>
-            {{ $songs->links() }}
+            {{ $songs->links('pagination.site') }}
         @endif
 
         <p class="like-status" role="status" aria-live="polite" data-like-status></p>
