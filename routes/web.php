@@ -4,6 +4,7 @@ use App\Http\Controllers\Dashboard\AvatarController;
 use App\Http\Controllers\Dashboard\LikeController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\SongLikeController;
+use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\ArtistController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -30,6 +31,18 @@ Route::get('/songs/{song}/stream/{quality}', [SongController::class, 'stream'])
     ->whereIn('quality', ['128', '320'])
     ->middleware('throttle:240,1')
     ->name('songs.stream');
+
+Route::get('/albums', [AlbumController::class, 'index'])->name('albums.index');
+Route::get('/albums/{album}', [AlbumController::class, 'show'])->name('albums.show');
+Route::get('/albums/{album}/download/{quality}', [AlbumController::class, 'download'])
+    ->whereIn('quality', ['128', '320'])
+    ->middleware('throttle:30,1,album-download')
+    ->name('albums.download');
+Route::get('/albums/{album}/tracks/{track}/download/{quality}', [AlbumController::class, 'downloadTrack'])
+    ->whereNumber('track')
+    ->whereIn('quality', ['128', '320'])
+    ->middleware('throttle:30,1,album-download')
+    ->name('albums.tracks.download');
 
 Route::get('/artists', [ArtistController::class, 'index'])->name('artists.index');
 Route::get('/artists/{artist}', [ArtistController::class, 'show'])->name('artists.show');

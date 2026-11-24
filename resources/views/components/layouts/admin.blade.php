@@ -27,6 +27,9 @@
                     <a href="{{ route('admin.songs.index') }}" class="admin__link" @if (request()->routeIs('admin.songs.*')) aria-current="page" @endif>
                         {{ __('admin.nav.songs') }}
                     </a>
+                    <a href="{{ route('admin.albums.index') }}" class="admin__link" @if (request()->routeIs('admin.albums.*')) aria-current="page" @endif>
+                        {{ __('admin.nav.albums') }}
+                    </a>
                     <a href="{{ route('admin.comments.index') }}" class="admin__link" @if (request()->routeIs('admin.comments.*')) aria-current="page" @endif>
                         {{ __('admin.nav.comments') }}
                         <x-admin.pending-comments />

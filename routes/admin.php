@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminHomeController;
+use App\Http\Controllers\Admin\AlbumController;
+use App\Http\Controllers\Admin\ArchiveUploadController;
 use App\Http\Controllers\Admin\ArtistController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CommentController;
@@ -33,6 +35,11 @@ Route::middleware(['auth', 'can:accessAdmin,'.User::class])
             ->middleware('throttle:30,1')
             ->name('uploads.audio');
 
+        // آپلود تکه‌تکه‌ی zip/rar آلبوم (هر تکه یک درخواست؛ برای فایل‌های تا ۵۰۰ مگابایت).
+        Route::post('uploads/archive', [ArchiveUploadController::class, 'store'])
+            ->middleware('throttle:900,1,archive')
+            ->name('uploads.archive');
+
         // تنظیمات کلی سایت: فقط سازنده (UserPolicy@manageSettings).
         Route::middleware('can:manageSettings,'.User::class)->group(function () {
             Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
@@ -40,6 +47,7 @@ Route::middleware(['auth', 'can:accessAdmin,'.User::class])
         });
 
         Route::resource('songs', SongController::class)->except('show');
+        Route::resource('albums', AlbumController::class)->except('show');
         Route::resource('comments', CommentController::class)->only(['index', 'edit', 'update', 'destroy']);
         Route::patch('comments/{comment}/status', [CommentController::class, 'status'])->name('comments.status');
 

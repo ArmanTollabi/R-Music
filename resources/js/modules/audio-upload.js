@@ -6,7 +6,10 @@ const megabytes = (bytes) => new Intl.NumberFormat('fa-IR', { minimumFractionDig
 
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
-document.querySelectorAll('[data-audio-upload]').forEach((root) => {
+export function initAudioUpload(root) {
+    if (root.dataset.audioReady === '1') return;
+    root.dataset.audioReady = '1';
+
     const q = (selector) => root.querySelector(selector);
     const panels = root.querySelectorAll('[data-panel]');
 
@@ -154,4 +157,8 @@ document.querySelectorAll('[data-audio-upload]').forEach((root) => {
             setStatus(messages.msgWait, true);
         }
     });
-});
+}
+
+if (typeof document !== 'undefined') {
+    document.querySelectorAll('[data-audio-upload]').forEach(initAudioUpload);
+}

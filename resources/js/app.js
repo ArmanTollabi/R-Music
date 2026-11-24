@@ -7,6 +7,8 @@ import './modules/multi-picker';
 import './modules/count-up';
 import './modules/image-upload';
 import './modules/audio-upload';
+import './modules/archive-upload';
+import './modules/album-tracks';
 import './modules/schedule';
 import './modules/comment-modal';
 import './modules/nav';

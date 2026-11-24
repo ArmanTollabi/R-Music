@@ -14,7 +14,7 @@
     data-msg-removed="{{ __('admin.audio.removed') }}"
     data-msg-uploaded-name="{{ __('admin.audio.uploaded_file') }}"
 >
-    <span class="field-label" id="{{ $name }}-label">{{ $label }}</span>
+    <span class="field-label" id="{{ $domId }}-label">{{ $label }}</span>
 
     {{-- بدون فایل --}}
     <div class="audio-upload__panel" data-panel="empty" @if ($state !== 'empty') hidden @endif>
@@ -25,7 +25,7 @@
     <div class="audio-upload__panel" data-panel="uploading" hidden>
         <p class="audio-upload__name" dir="auto"><bdi data-audio-uploading-name></bdi></p>
         <div class="audio-upload__progress">
-            <progress max="100" value="0" aria-labelledby="{{ $name }}-label" data-audio-progress></progress>
+            <progress max="100" value="0" aria-labelledby="{{ $domId }}-label" data-audio-progress></progress>
             <span class="audio-upload__percent" data-audio-percent aria-hidden="true">۰٪</span>
         </div>
         <button type="button" class="btn btn-secondary btn-compact" data-audio-cancel>{{ __('admin.audio.cancel') }}</button>
@@ -44,11 +44,11 @@
 
     <p class="image-upload__status" role="status" aria-live="polite" data-audio-status></p>
 
-    <input type="file" class="sr-only" accept="audio/mpeg,.mp3" tabindex="-1" aria-labelledby="{{ $name }}-label" data-audio-input>
-    <input type="hidden" name="{{ $tokenName }}" value="{{ old($tokenName) }}" data-audio-token>
-    <input type="hidden" name="{{ $removeName }}" value="{{ old($removeName) }}" data-audio-remove>
+    <input type="file" class="sr-only" accept="audio/mpeg,.mp3" tabindex="-1" aria-labelledby="{{ $domId }}-label" data-audio-input>
+    <input type="hidden" name="{{ $tokenName }}" value="{{ $oldToken }}" data-audio-token>
+    <input type="hidden" name="{{ $removeName }}" value="{{ $oldRemove }}" data-audio-remove>
 
-    @error($tokenName)
+    @error($dotKey)
         <p class="field-error">{{ $message }}</p>
     @enderror
 </div>

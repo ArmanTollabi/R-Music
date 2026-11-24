@@ -13,6 +13,7 @@ return [
         'categories' => 'دسته‌بندی‌ها',
         'artists' => 'خواننده‌ها',
         'radio' => 'رادیو',
+        'albums' => 'آلبوم‌ها',
         'all_categories' => 'نمایش همه‌ی دسته‌بندی‌ها',
         'all_artists' => 'نمایش همه‌ی خواننده‌ها',
         'no_categories' => 'هنوز دسته‌بندی‌ای نیست.',
@@ -78,6 +79,20 @@ return [
         'all_songs_lead' => ':count آهنگ',
         'back_to_profile' => 'بازگشت به صفحه‌ی :name',
         'photo_empty' => 'بدون عکس',
+    ],
+
+    'album' => [
+        'index_title' => 'آلبوم‌ها',
+        'index_lead' => 'آلبوم‌های کامل را یک‌جا یا آهنگ به آهنگ دانلود کنید.',
+        'empty' => 'هنوز آلبومی منتشر نشده است.',
+        'no_artist' => 'بدون خواننده',
+        'meta' => 'دانلود آلبوم :title با کیفیت ۱۲۸ و ۳۲۰',
+        'tracks' => 'آهنگ‌های آلبوم',
+        'tracks_count' => ':count آهنگ',
+        'track_n' => 'ترک :n',
+        'download_album' => 'دانلود آلبوم با کیفیت :quality',
+        'download_track' => 'دانلود :quality',
+        'download_track_label' => 'دانلود :title با کیفیت :quality',
     ],
 
     'category' => [

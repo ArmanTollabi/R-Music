@@ -50,10 +50,18 @@ class PublicFileStorage
     /** نام امن از روی نام اصلی: بدون مسیر و نویسه‌های خطرناک، با پسوند mp3/mpga. */
     private function safeName(UploadedFile $file): string
     {
-        $original = $file->getClientOriginalName();
+        return $this->safeFileName($file->getClientOriginalName(), ['mp3', 'mpga'], 'mp3');
+    }
 
+    /**
+     * نام امن فایل: فقط پسوندهای مجاز (وگرنه پسوند پیش‌فرض)، بدون مسیر، نقطه‌ی اضافه و نویسه‌های خطرناک.
+     *
+     * @param  list<string>  $extensions
+     */
+    public function safeFileName(string $original, array $extensions, string $default): string
+    {
         $extension = Str::lower(pathinfo($original, PATHINFO_EXTENSION));
-        $extension = in_array($extension, ['mp3', 'mpga'], true) ? $extension : 'mp3';
+        $extension = in_array($extension, $extensions, true) ? $extension : $default;
 
         $base = pathinfo($original, PATHINFO_FILENAME);
         // نقطه هم حذف می‌شود تا نام‌هایی مثل a.php.mp3 ساخته نشود.
@@ -62,7 +70,13 @@ class PublicFileStorage
         $base = Str::limit($base, 100, '');
         $base = trim($base, " .-_");
 
-        return ($base === '' ? 'audio' : $base).'.'.$extension;
+        return ($base === '' ? ($default === 'mp3' ? 'audio' : 'file') : $base).'.'.$extension;
+    }
+
+    /** مسیر موقت جدید برای فایلی که از تکه‌ها ساخته می‌شود (با پیشوند تصادفی و نام اصلی). */
+    public function temporaryPathFor(User $user, string $original, array $extensions, string $default): string
+    {
+        return self::TEMP_DIRECTORY.'/'.$user->getKey().'/'.Str::lower(Str::random(8)).self::NAME_SEPARATOR.$this->safeFileName($original, $extensions, $default);
     }
 
     /** آیا این مسیر دقیقاً یک فایل موقت موجود متعلق به همین کاربر است؟ */
