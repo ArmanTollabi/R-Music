@@ -18,6 +18,7 @@
                 <h1 class="page-title">{{ $song->title }}</h1>
 
                 <p class="song-hero__artists">
+                    خواننده:
                     @forelse ($song->artists as $artist)
                         <a href="{{ route('artists.show', $artist) }}">{{ $artist->name }}</a>@if (! $loop->last)<span>،</span>@endif
                     @empty
