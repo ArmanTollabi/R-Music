@@ -3,7 +3,7 @@
         <h1 class="admin-page__title">{{ __('admin.comments.edit_title') }}</h1>
     </div>
 
-    <p class="context-note">{{ __('admin.comments.context', ['user' => $comment->user->name, 'song' => $comment->song->title]) }}</p>
+    <p class="context-note">{{ __('admin.comments.context', ['user' => $comment->user->name, 'subject' => $comment->subject()->title]) }}</p>
 
     @if ($comment->parent)
         <blockquote class="quote">

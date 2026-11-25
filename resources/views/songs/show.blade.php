@@ -67,6 +67,8 @@
                     </ul>
                 @endif
 
+                <x-site.admin-actions :model="$song" :name="$song->title" :edit-url="route('admin.songs.edit', $song)" :destroy-url="route('admin.songs.destroy', $song)" :delete-message="__('admin.songs.delete_message')" />
+
                 @if ($song->files->isNotEmpty())
                     <audio class="song-hero__audio" controls preload="none" src="{{ $song->streamUrl($song->fileFor(\App\Enums\AudioQuality::Kbps128) ?? $song->files->first()) }}"></audio>
 
@@ -98,6 +100,6 @@
             </section>
         @endif
 
-        <x-site.comments :song="$song" :comments="$comments" :count="$commentsCount" />
+        <x-site.comments :subject="$song" :action="route('songs.comments.store', $song)" :comments="$comments" :count="$commentsCount" :placeholder="__('site.comments.placeholder')" />
     </div>
 </x-layouts.app>

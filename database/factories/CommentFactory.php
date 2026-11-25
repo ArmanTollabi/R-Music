@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\CommentStatus;
+use App\Models\Album;
 use App\Models\Comment;
 use App\Models\Song;
 use App\Models\User;
@@ -44,8 +45,18 @@ class CommentFactory extends Factory
         ]);
     }
 
+    /** کامنت زیر یک آلبوم (بدون آهنگ). */
+    public function onAlbum(?Album $album = null): static
+    {
+        return $this->state(fn () => ['song_id' => null, 'album_id' => $album?->getKey() ?? Album::factory()]);
+    }
+
     public function replyTo(Comment $parent): static
     {
-        return $this->state(fn () => ['song_id' => $parent->song_id, 'parent_id' => $parent->getKey()]);
+        return $this->state(fn () => [
+            'song_id' => $parent->song_id,
+            'album_id' => $parent->album_id,
+            'parent_id' => $parent->getKey(),
+        ]);
     }
 }

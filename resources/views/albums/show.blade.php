@@ -44,6 +44,8 @@
                     </ul>
                 @endif
 
+                <x-site.admin-actions :model="$album" :name="$album->title" :edit-url="route('admin.albums.edit', $album)" :destroy-url="route('admin.albums.destroy', $album)" :delete-message="__('admin.albums.delete_message')" />
+
                 @if ($album->archives->isNotEmpty())
                     <div class="song-hero__downloads">
                         @foreach ($album->archives as $archive)
@@ -82,5 +84,7 @@
                 </ol>
             </section>
         @endif
+
+        <x-site.comments :subject="$album" :action="route('albums.comments.store', $album)" :comments="$comments" :count="$commentsCount" :placeholder="__('site.comments.placeholder_album')" />
     </div>
 </x-layouts.app>

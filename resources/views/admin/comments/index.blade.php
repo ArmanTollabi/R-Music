@@ -29,7 +29,7 @@
                 <tr>
                     <th scope="col">{{ __('admin.comments.user') }}</th>
                     <th scope="col">{{ __('admin.comments.body') }}</th>
-                    <th scope="col">{{ __('admin.comments.song') }}</th>
+                    <th scope="col">{{ __('admin.comments.subject') }}</th>
                     <th scope="col">{{ __('admin.comments.status') }}</th>
                     <th scope="col">{{ __('admin.comments.date') }}</th>
                     <th scope="col"><span class="sr-only">{{ __('admin.actions') }}</span></th>
@@ -47,7 +47,7 @@
                                     class="link-button"
                                     data-comment-open
                                     data-comment-user="{{ $comment->user->name }}"
-                                    data-comment-song="{{ $comment->song->title }}"
+                                    data-comment-song="{{ $comment->subject()->title }}"
                                     data-comment-date="{{ \App\Support\Persian::date($comment->created_at, 'Y/m/d H:i') }}"
                                     data-comment-body="{{ $comment->body }}"
                                     aria-haspopup="dialog"
@@ -58,11 +58,13 @@
                             @endif
                         </td>
                         <td>
-                            @if ($comment->song->isPublished())
-                                <a href="{{ route('songs.show', $comment->song) }}" target="_blank" rel="noopener">{{ $comment->song->title }}<span class="sr-only"> ({{ __('admin.comments.new_tab') }})</span></a>
+                            @php($subject = $comment->subject())
+                            @if ($subject->isPublished())
+                                <a href="{{ $comment->song_id ? route('songs.show', $subject) : route('albums.show', $subject) }}" target="_blank" rel="noopener">{{ $subject->title }}<span class="sr-only"> ({{ __('admin.comments.new_tab') }})</span></a>
                             @else
-                                {{ $comment->song->title }}
+                                {{ $subject->title }}
                             @endif
+                            <span class="cell-note">{{ $comment->song_id ? __('admin.comments.type_song') : __('admin.comments.type_album') }}</span>
                         </td>
                         <td><span class="badge badge--{{ $comment->status->value }}">{{ $comment->status->label() }}</span></td>
                         <td>{{ \App\Support\Persian::date($comment->created_at, 'Y/m/d H:i') }}</td>

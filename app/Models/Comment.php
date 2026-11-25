@@ -16,12 +16,14 @@ class Comment extends Model
 
     protected $fillable = [
         'song_id',
+        'album_id',
         'user_id',
         'parent_id',
         'body',
         'status',
         'approved_by',
         'approved_at',
+        'edited_at',
     ];
 
     protected function casts(): array
@@ -29,12 +31,24 @@ class Comment extends Model
         return [
             'status' => CommentStatus::class,
             'approved_at' => 'datetime',
+            'edited_at' => 'datetime',
         ];
     }
 
     public function song(): BelongsTo
     {
         return $this->belongsTo(Song::class);
+    }
+
+    public function album(): BelongsTo
+    {
+        return $this->belongsTo(Album::class);
+    }
+
+    /** آهنگ یا آلبومی که کامنت زیر آن است. */
+    public function subject(): Song|Album|null
+    {
+        return $this->song_id !== null ? $this->song : $this->album;
     }
 
     public function user(): BelongsTo
@@ -120,6 +134,11 @@ class Comment extends Model
     public function isLong(int $limit = 140): bool
     {
         return mb_strlen($this->body) > $limit;
+    }
+
+    public function wasEdited(): bool
+    {
+        return $this->edited_at !== null;
     }
 
     public function isApproved(): bool

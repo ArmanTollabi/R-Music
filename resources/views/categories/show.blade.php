@@ -18,6 +18,8 @@
                 </div>
             </div>
 
+            <x-site.admin-actions :model="$category" :name="$category->name" :edit-url="route('admin.categories.edit', $category)" :destroy-url="route('admin.categories.destroy', $category)" :delete-message="__('admin.categories.delete_message')" />
+
             @if ($children->isNotEmpty())
                 <nav class="cat-hero__sub" aria-label="{{ __('site.category.subcategories') }}">
                     <p class="cat-card__label">{{ __('site.category.subcategories') }}</p>

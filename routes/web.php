@@ -4,11 +4,13 @@ use App\Http\Controllers\Dashboard\AvatarController;
 use App\Http\Controllers\Dashboard\LikeController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\SongLikeController;
+use App\Http\Controllers\AlbumCommentController;
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\ArtistController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CommentManageController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RadioController;
 use App\Http\Controllers\SearchController;
@@ -76,6 +78,15 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
 Route::post('/songs/{song}/comments', [SongCommentController::class, 'store'])
     ->middleware(['auth', 'throttle:10,1,comments'])
     ->name('songs.comments.store');
+Route::post('/albums/{album}/comments', [AlbumCommentController::class, 'store'])
+    ->middleware(['auth', 'throttle:10,1,comments'])
+    ->name('albums.comments.store');
+
+// ویرایش و حذف کامنت (صاحب کامنت و سازنده؛ دسترسی در CommentPolicy بررسی می‌شود).
+Route::middleware(['auth', 'throttle:30,1,comment-manage'])->group(function () {
+    Route::put('/comments/{comment}', [CommentManageController::class, 'update'])->name('comments.update');
+    Route::delete('/comments/{comment}', [CommentManageController::class, 'destroy'])->name('comments.destroy');
+});
 
 Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(function () {
     Route::get('/', [ProfileController::class, 'show'])->name('profile');

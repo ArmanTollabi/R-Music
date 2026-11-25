@@ -339,3 +339,62 @@
         animation: none;
     }
 }
+
+/* --- ردیف اقدام‌های هر کامنت: پاسخ، ویرایش، حذف --- */
+.comment__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.25rem;
+}
+
+.comment__actions .inline-form {
+    display: inline-flex;
+}
+
+.comment__actions .comment__action {
+    margin-inline-start: 0;
+}
+
+.comment__action--danger:hover {
+    color: var(--accent-text);
+}
+
+.comment__edited {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.comment__edited[hidden] {
+    display: none;
+}
+
+/* --- فرم ویرایش (جای متن کامنت) --- */
+.edit-form {
+    display: grid;
+    gap: 0.5rem;
+    animation: comment-flash 0.8s ease-out;
+}
+
+.edit-form__body {
+    min-height: 4.5rem;
+    resize: vertical;
+    line-height: 1.8;
+}
+
+/* --- دکمه‌های مدیریتی صفحه‌ی آهنگ، آلبوم، خواننده و دسته‌بندی --- */
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block: 0.75rem;
+}
+
+.admin-actions .btn {
+    gap: 0.375rem;
+}
+
+.admin-actions .inline-form {
+    display: inline-flex;
+}

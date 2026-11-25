@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\AudioQuality;
 use App\Models\Song;
+use App\Services\CommentThread;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -14,32 +15,18 @@ class SongController extends Controller
 {
     private const RELATED_LIMIT = 12;
 
-    private const COMMENTS_PER_PAGE = 10;
-
-    public function show(Song $song): View
+    public function show(Song $song, CommentThread $thread): View
     {
         // پیش‌نویس و زمان‌بندی‌شده در سایت وجود ندارند (فقط در پنل مدیریت دیده می‌شوند).
         abort_unless($song->isPublished(), 404);
 
         $song->load(['artists', 'categories', 'files'])->loadCount('likedBy');
 
-        $user = auth()->user();
-
-        // کامنت‌های اصلی صفحه‌به‌صفحه؛ پاسخ‌ها زیر هر کدام. تأییدشده‌ها برای همه، در انتظارِ خودِ کاربر فقط برای خودش.
-        $comments = $song->comments()
-            ->whereNull('parent_id')
-            ->visibleTo($user)
-            ->with(['user', 'replies' => fn ($query) => $query->visibleTo($user)->with('user')])
-            ->latest()
-            ->orderByDesc('id')
-            ->paginate(self::COMMENTS_PER_PAGE, ['*'], 'comments')
-            ->withQueryString();
-
         return view('songs.show', [
             'song' => $song,
-            'comments' => $comments,
+            'comments' => $thread->page($song, auth()->user()),
             // شمارنده فقط کامنت‌های تأییدشده (اصلی + پاسخ)؛ در انتظارها حتی برای صاحبشان شمرده نمی‌شوند.
-            'commentsCount' => $song->comments()->approved()->count(),
+            'commentsCount' => $thread->approvedCount($song),
             'liked' => auth()->check() && $song->likedBy()->whereKey(auth()->id())->exists(),
             'related' => Song::query()->relatedTo($song)->with('artists')->limit(self::RELATED_LIMIT)->get(),
         ]);

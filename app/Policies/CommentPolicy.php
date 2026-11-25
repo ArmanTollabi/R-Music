@@ -37,7 +37,20 @@ class CommentPolicy
         return $user->isStaff();
     }
 
-    /** ویرایش متن: فقط نویسنده/سازنده و فقط برای کامنت منتشرشده. */
+    /**
+     * ویرایش در صفحه‌های عمومی سایت: صاحب کامنت (فقط بعد از تأیید) و سازنده (هر کامنتی، روی هر آهنگ و آلبوم).
+     * متن ویرایش‌شده در وضعیت تأییدشده می‌ماند و برچسب «ویرایش‌شده» می‌گیرد.
+     */
+    public function edit(User $user, Comment $comment): bool
+    {
+        if (! $comment->isApproved()) {
+            return false;
+        }
+
+        return $user->isCreator() || $comment->user_id === $user->getKey();
+    }
+
+    /** ویرایش در پنل مدیریت: فقط نویسنده/سازنده و فقط برای کامنت منتشرشده. */
     public function update(User $user, Comment $comment): bool
     {
         return $user->isStaff() && $comment->isApproved();

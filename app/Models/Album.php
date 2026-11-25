@@ -55,6 +55,11 @@ class Album extends Model
         return $this->hasMany(AlbumTrack::class)->orderBy('position')->orderBy('id');
     }
 
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

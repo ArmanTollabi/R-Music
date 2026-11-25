@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\AudioQuality;
 use App\Models\Album;
 use App\Models\AlbumTrack;
+use App\Services\CommentThread;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -20,13 +21,15 @@ class AlbumController extends Controller
         ]);
     }
 
-    public function show(Album $album): View
+    public function show(Album $album, CommentThread $thread): View
     {
         // پیش‌نویس و زمان‌بندی‌شده در سایت وجود ندارند (فقط در پنل مدیریت دیده می‌شوند).
         abort_unless($album->isPublished(), 404);
 
         return view('albums.show', [
             'album' => $album->load(['artists', 'categories', 'archives', 'tracks.files']),
+            'comments' => $thread->page($album, auth()->user()),
+            'commentsCount' => $thread->approvedCount($album),
         ]);
     }
 

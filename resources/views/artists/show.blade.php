@@ -32,6 +32,8 @@
                     @endif
                 </dl>
 
+                <x-site.admin-actions :model="$artist" :name="$artist->name" :edit-url="route('admin.artists.edit', $artist)" :destroy-url="route('admin.artists.destroy', $artist)" :delete-message="__('admin.artists.delete_message')" />
+
                 @if ($artist->bio)
                     <h2 class="profile__bio-title">{{ __('site.artist.bio') }}</h2>
                     <p class="profile__bio">{{ $artist->bio }}</p>

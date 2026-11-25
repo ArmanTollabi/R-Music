@@ -22,7 +22,7 @@ class CommentController extends Controller
         $term = trim((string) $request->query('q', ''));
 
         $comments = Comment::query()
-            ->with(['user', 'song', 'parent.user'])
+            ->with(['user', 'song', 'album', 'parent.user'])
             ->when($filter === 'pending', fn ($query) => $query->pending())
             ->when($filter === 'approved', fn ($query) => $query->approved())
             ->when($term !== '', fn ($query) => $query->matching($term))
@@ -50,7 +50,7 @@ class CommentController extends Controller
     {
         Gate::authorize('update', $comment);
 
-        return view('admin.comments.edit', ['comment' => $comment->load(['user', 'song', 'parent.user'])]);
+        return view('admin.comments.edit', ['comment' => $comment->load(['user', 'song', 'album', 'parent.user'])]);
     }
 
     public function update(CommentRequest $request, Comment $comment): RedirectResponse
