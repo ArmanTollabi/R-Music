@@ -21,11 +21,17 @@
                 <h1 class="page-title">{{ $album->title }}</h1>
 
                 <p class="song-hero__artists">
-                    @forelse ($album->artists as $artist)
-                        <a href="{{ route('artists.show', $artist) }}">{{ $artist->name }}</a>@if (! $loop->last)<span>،</span>@endif
-                    @empty
+                    @if ($album->artists->isNotEmpty())
+                        <span class="song-hero__label">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>
+                            {{ $album->artists->count() > 1 ? __('site.song.artists_label_many') : __('site.song.artists_label_one') }}:
+                        </span>
+                        @foreach ($album->artists as $artist)
+                            <a href="{{ route('artists.show', $artist) }}">{{ $artist->name }}</a>@if (! $loop->last)<span>،</span>@endif
+                        @endforeach
+                    @else
                         {{ __('site.album.no_artist') }}
-                    @endforelse
+                    @endif
                 </p>
 
                 <p class="song-hero__meta">

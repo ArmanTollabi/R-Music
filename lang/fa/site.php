@@ -50,6 +50,8 @@ return [
 
     'song' => [
         'instrumental' => 'بی‌کلام',
+        'artists_label_one' => 'خواننده',
+        'artists_label_many' => 'خواننده‌ها',
         'cover_empty' => 'بدون کاور',
         'carousel' => 'فهرست آهنگ‌ها؛ با کشیدن یا کلیدهای جهت‌نما جابه‌جا شوید',
         'previous' => 'قبلی',
