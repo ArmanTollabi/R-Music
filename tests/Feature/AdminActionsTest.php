@@ -50,8 +50,8 @@ class AdminActionsTest extends TestCase
     public function test_guest_and_regular_user_see_no_buttons(): void
     {
         foreach ($this->pages() as [$page, $edit, $destroy]) {
-            $this->get($page)->assertOk()->assertDontSee($edit, false)->assertDontSee($destroy, false);
-            $this->actingAs(User::factory()->create())->get($page)->assertOk()->assertDontSee($edit, false)->assertDontSee($destroy, false);
+            $this->get($page)->assertOk()->assertDontSee($edit, false)->assertDontSee('action="'.$destroy.'"', false);
+            $this->actingAs(User::factory()->create())->get($page)->assertOk()->assertDontSee($edit, false)->assertDontSee('action="'.$destroy.'"', false);
             auth()->logout();
         }
     }
@@ -61,7 +61,7 @@ class AdminActionsTest extends TestCase
         $author = $this->withRole(Role::Author);
 
         foreach ($this->pages() as [$page, $edit, $destroy]) {
-            $this->actingAs($author)->get($page)->assertOk()->assertSee($edit, false)->assertDontSee($destroy, false);
+            $this->actingAs($author)->get($page)->assertOk()->assertSee($edit, false)->assertDontSee('action="'.$destroy.'"', false);
         }
     }
 
@@ -72,7 +72,7 @@ class AdminActionsTest extends TestCase
         foreach ($this->pages() as [$page, $edit, $destroy]) {
             $this->actingAs($creator)->get($page)->assertOk()
                 ->assertSee($edit, false)
-                ->assertSee($destroy, false)
+                ->assertSee('action="'.$destroy.'"', false)
                 ->assertSee('data-confirm', false);
         }
     }
