@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\CommentStatus;
 use App\Models\Album;
 use App\Models\Comment;
+use App\Models\Playlist;
 use App\Models\Song;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -51,11 +52,22 @@ class CommentFactory extends Factory
         return $this->state(fn () => ['song_id' => null, 'album_id' => $album?->getKey() ?? Album::factory()]);
     }
 
+    /** کامنت زیر یک پلی‌لیست عمومی (بدون آهنگ). */
+    public function onPlaylist(?Playlist $playlist = null): static
+    {
+        return $this->state(fn () => [
+            'song_id' => null,
+            'album_id' => null,
+            'playlist_id' => $playlist?->getKey() ?? Playlist::factory()->public(),
+        ]);
+    }
+
     public function replyTo(Comment $parent): static
     {
         return $this->state(fn () => [
             'song_id' => $parent->song_id,
             'album_id' => $parent->album_id,
+            'playlist_id' => $parent->playlist_id,
             'parent_id' => $parent->getKey(),
         ]);
     }

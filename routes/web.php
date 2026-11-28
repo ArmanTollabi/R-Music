@@ -14,7 +14,9 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentManageController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PlaylistCommentController;
 use App\Http\Controllers\PlaylistController;
+use App\Http\Controllers\PlaylistLikeController;
 use App\Http\Controllers\RadioController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SearchResultsController;
@@ -78,6 +80,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'throttle:60,1'])->group(function () {
     Route::post('/songs/{song}/like', [SongLikeController::class, 'store'])->name('songs.like');
     Route::delete('/songs/{song}/like', [SongLikeController::class, 'destroy'])->name('songs.unlike');
+    Route::post('/playlists/{playlist}/like', [PlaylistLikeController::class, 'store'])->name('playlists.like');
+    Route::delete('/playlists/{playlist}/like', [PlaylistLikeController::class, 'destroy'])->name('playlists.unlike');
 });
 
 // داشبورد کاربر (هر سه نقش): اطلاعات کاربری و پسندها.
@@ -85,6 +89,9 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
 Route::post('/songs/{song}/comments', [SongCommentController::class, 'store'])
     ->middleware(['auth', 'throttle:10,1,comments'])
     ->name('songs.comments.store');
+Route::post('/playlists/{playlist}/comments', [PlaylistCommentController::class, 'store'])
+    ->middleware(['auth', 'throttle:10,1,comments'])
+    ->name('playlists.comments.store');
 Route::post('/albums/{album}/comments', [AlbumCommentController::class, 'store'])
     ->middleware(['auth', 'throttle:10,1,comments'])
     ->name('albums.comments.store');

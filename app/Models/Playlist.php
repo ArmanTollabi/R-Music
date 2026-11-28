@@ -105,6 +105,12 @@ class Playlist extends Model
         return $this->visibility === PlaylistVisibility::Public;
     }
 
+    /** پلی‌لیست «منتشرشده» یعنی عمومی؛ برای کامنت و پسند (و همخوانی با آهنگ و آلبوم) استفاده می‌شود. */
+    public function isPublished(): bool
+    {
+        return $this->isPublic();
+    }
+
     public function isOwnedBy(?User $user): bool
     {
         return $user !== null && $this->user_id === $user->getKey();

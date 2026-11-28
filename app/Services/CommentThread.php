@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\CommentStatus;
 use App\Models\Album;
 use App\Models\Comment;
+use App\Models\Playlist;
 use App\Models\Song;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -19,7 +20,7 @@ class CommentThread
     public const PER_PAGE = 10;
 
     /** کامنت‌های اصلی صفحه‌به‌صفحه؛ پاسخ‌ها زیر هر کدام. تأییدشده‌ها برای همه، در انتظارِ خودِ کاربر فقط برای خودش. */
-    public function page(Song|Album $subject, ?User $user): LengthAwarePaginator
+    public function page(Song|Album|Playlist $subject, ?User $user): LengthAwarePaginator
     {
         return $subject->comments()
             ->whereNull('parent_id')
@@ -32,7 +33,7 @@ class CommentThread
     }
 
     /** فقط کامنت‌های تأییدشده (اصلی + پاسخ). */
-    public function approvedCount(Song|Album $subject): int
+    public function approvedCount(Song|Album|Playlist $subject): int
     {
         return $subject->comments()->approved()->count();
     }
@@ -43,7 +44,7 @@ class CommentThread
      *
      * @return array{0: Comment, 1: ?Comment} کامنت ساخته‌شده و کامنت اصلیِ پاسخ
      */
-    public function post(Song|Album $subject, User $user, string $body, ?int $parentId): array
+    public function post(Song|Album|Playlist $subject, User $user, string $body, ?int $parentId): array
     {
         $parent = null;
 

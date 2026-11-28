@@ -178,6 +178,7 @@ return [
         'subject' => 'مربوط به',
         'type_song' => 'آهنگ',
         'type_album' => 'آلبوم',
+        'type_playlist' => 'پلی‌لیست',
         'title' => 'کامنت‌ها',
         'edit_title' => 'ویرایش کامنت',
         'filters_label' => 'فیلتر وضعیت',

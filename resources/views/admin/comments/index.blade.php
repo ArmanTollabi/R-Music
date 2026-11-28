@@ -60,11 +60,11 @@
                         <td>
                             @php($subject = $comment->subject())
                             @if ($subject->isPublished())
-                                <a href="{{ $comment->song_id ? route('songs.show', $subject) : route('albums.show', $subject) }}" target="_blank" rel="noopener">{{ $subject->title }}<span class="sr-only"> ({{ __('admin.comments.new_tab') }})</span></a>
+                                <a href="{{ route($comment->subjectKind().'s.show', $subject) }}" target="_blank" rel="noopener">{{ $subject->title }}<span class="sr-only"> ({{ __('admin.comments.new_tab') }})</span></a>
                             @else
                                 {{ $subject->title }}
                             @endif
-                            <span class="cell-note">{{ $comment->song_id ? __('admin.comments.type_song') : __('admin.comments.type_album') }}</span>
+                            <span class="cell-note">{{ __('admin.comments.type_'.$comment->subjectKind()) }}</span>
                         </td>
                         <td><span class="badge badge--{{ $comment->status->value }}">{{ $comment->status->label() }}</span></td>
                         <td>{{ \App\Support\Persian::date($comment->created_at, 'Y/m/d H:i') }}</td>

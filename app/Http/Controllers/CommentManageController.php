@@ -47,11 +47,13 @@ class CommentManageController extends Controller
         return response()->json(['message' => $message, 'removed' => $removed]);
     }
 
-    /** صفحه‌ی آهنگ یا آلبومی که کامنت زیر آن است. */
+    /** صفحه‌ی آهنگ، آلبوم یا پلی‌لیستی که کامنت زیر آن است. */
     private function backUrl(Comment $comment): string
     {
-        return $comment->song_id !== null
-            ? route('songs.show', $comment->song)
-            : route('albums.show', $comment->album);
+        return match ($comment->subjectKind()) {
+            'song' => route('songs.show', $comment->song),
+            'album' => route('albums.show', $comment->album),
+            default => route('playlists.show', $comment->playlist),
+        };
     }
 }

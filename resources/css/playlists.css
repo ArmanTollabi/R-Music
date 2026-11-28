@@ -588,3 +588,59 @@
     gap: 0.5rem;
     font-size: 1rem;
 }
+
+/* --- پخش‌کننده‌ی پلی‌لیست --- */
+.playlist-player__mode[aria-pressed='true'] {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+}
+
+.track-play {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--secondary-border);
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.track-play:hover {
+    border-color: var(--muted);
+}
+
+.track-play:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.track-play__pause,
+.track-play[aria-pressed='true'] .track-play__play {
+    display: none;
+}
+
+.track-play[aria-pressed='true'] .track-play__pause {
+    display: block;
+}
+
+.track-item.is-current {
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    border-radius: var(--radius-sm);
+}
+
+.track-item.is-current .track-item__title {
+    color: var(--accent-text);
+}
+
+.track-item__artists {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.track-item .track-play {
+    margin-inline-end: 0.25rem;
+}

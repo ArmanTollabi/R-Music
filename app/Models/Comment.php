@@ -17,6 +17,7 @@ class Comment extends Model
     protected $fillable = [
         'song_id',
         'album_id',
+        'playlist_id',
         'user_id',
         'parent_id',
         'body',
@@ -45,10 +46,29 @@ class Comment extends Model
         return $this->belongsTo(Album::class);
     }
 
-    /** آهنگ یا آلبومی که کامنت زیر آن است. */
-    public function subject(): Song|Album|null
+    public function playlist(): BelongsTo
     {
-        return $this->song_id !== null ? $this->song : $this->album;
+        return $this->belongsTo(Playlist::class);
+    }
+
+    /** آهنگ، آلبوم یا پلی‌لیستی که کامنت زیر آن است. */
+    public function subject(): Song|Album|Playlist|null
+    {
+        return match (true) {
+            $this->song_id !== null => $this->song,
+            $this->album_id !== null => $this->album,
+            default => $this->playlist,
+        };
+    }
+
+    /** نوع موضوع: song | album | playlist (برای ساختن لینک و برچسب). */
+    public function subjectKind(): string
+    {
+        return match (true) {
+            $this->song_id !== null => 'song',
+            $this->album_id !== null => 'album',
+            default => 'playlist',
+        };
     }
 
     public function user(): BelongsTo

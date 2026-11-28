@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Concerns;
 
 use App\Http\Requests\CommentStoreRequest;
 use App\Models\Album;
+use App\Models\Playlist;
 use App\Models\Song;
 use App\Services\CommentThread;
 use Illuminate\Http\JsonResponse;
@@ -12,7 +13,7 @@ use Illuminate\Http\RedirectResponse;
 /** ثبت کامنت زیر آهنگ یا آلبوم (پاسخ JSON برای ایجکس، ریدایرکت برای حالت بدون جاوااسکریپت). */
 trait RespondsWithComment
 {
-    protected function storeComment(CommentStoreRequest $request, Song|Album $subject, string $showRoute, CommentThread $thread): JsonResponse|RedirectResponse
+    protected function storeComment(CommentStoreRequest $request, Song|Album|Playlist $subject, string $showRoute, CommentThread $thread): JsonResponse|RedirectResponse
     {
         abort_unless($subject->isPublished(), 404);
 

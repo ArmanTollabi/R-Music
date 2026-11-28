@@ -3,12 +3,13 @@
 namespace App\Http\Requests;
 
 use App\Models\Comment;
+use App\Models\Playlist;
 use App\Models\Song;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
-/** ثبت کامنت زیر آهنگ (route: song) یا آلبوم (route: album). */
+/** ثبت کامنت زیر آهنگ (route: song)، آلبوم (route: album) یا پلی‌لیست (route: playlist). */
 class CommentStoreRequest extends FormRequest
 {
     public function authorize(): bool
@@ -23,8 +24,12 @@ class CommentStoreRequest extends FormRequest
 
     public function rules(): array
     {
-        $subject = $this->route('song') ?? $this->route('album');
-        $column = $subject instanceof Song ? 'song_id' : 'album_id';
+        $subject = $this->route('song') ?? $this->route('album') ?? $this->route('playlist');
+        $column = match (true) {
+            $subject instanceof Song => 'song_id',
+            $subject instanceof Playlist => 'playlist_id',
+            default => 'album_id',
+        };
 
         return [
             'body' => ['required', 'string', 'min:2', 'max:1000'],
