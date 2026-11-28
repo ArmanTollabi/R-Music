@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Admin\SettingRequest;
 use App\Models\Category;
+use App\Models\Playlist;
 use App\Models\Setting;
 use App\Models\Song;
 use Illuminate\Contracts\View\View;
@@ -15,6 +16,9 @@ class HomeController extends Controller
 
     /** حداکثر تعداد آهنگ در کاروسل هر دسته. */
     private const SONGS_PER_CATEGORY = 6;
+
+    /** تعداد پلی‌لیست‌های کاروسل «پلی‌لیست کاربران». */
+    private const PLAYLISTS_LIMIT = 12;
 
     public function index(): View
     {
@@ -36,6 +40,15 @@ class HomeController extends Controller
         return view('home', [
             'suggestions' => Song::query()->randomPick($count)->with('artists')->get(),
             'sections' => $sections,
+            // جدیدترین پلی‌لیست‌های عمومی که آهنگ منتشرشده دارند.
+            'playlists' => Playlist::query()
+                ->publicOnly()
+                ->hasPublishedSongs()
+                ->with('user')
+                ->withSongsCount()
+                ->newest()
+                ->limit(self::PLAYLISTS_LIMIT)
+                ->get(),
         ]);
     }
 }

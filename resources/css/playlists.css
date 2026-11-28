@@ -538,3 +538,53 @@
     background: var(--primary);
     color: var(--on-primary);
 }
+
+/* --- صفحه‌ی همه‌ی پلی‌لیست‌ها: مرتب‌سازی --- */
+.sort-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.sort-tabs__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--secondary-border);
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.sort-tabs__link:hover {
+    border-color: var(--muted);
+}
+
+.sort-tabs__link:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.sort-tabs__link[aria-current='page'] {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+}
+
+/* --- صفحه‌ی نمایش پلی‌لیست --- */
+.song-hero__cover .playlist-cover--fill {
+    height: 100%;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+}
+
+.playlist-owner {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1rem;
+}

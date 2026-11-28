@@ -146,6 +146,10 @@
                     {{ __('site.nav.albums') }}
                 </a>
 
+                <a href="{{ route('playlists.index') }}" class="site-nav__link" @if (request()->routeIs('playlists.*')) aria-current="page" @endif>
+                    {{ __('site.nav.playlists') }}
+                </a>
+
                 <a href="{{ route('radio') }}" class="site-nav__link site-nav__radio" @if (request()->routeIs('radio')) aria-current="page" @endif>
                     <span class="live-dot" aria-hidden="true"></span>
                     {{ __('site.nav.radio') }}

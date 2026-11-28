@@ -89,6 +89,12 @@ class Playlist extends Model
         return $query->withCount(['songs as songs_count' => fn (Builder $q) => $q->published()]);
     }
 
+    /** فقط پلی‌لیست‌هایی که دست‌کم یک آهنگ منتشرشده دارند (پلی‌لیست خالی در صفحه‌های عمومی نمی‌آید). */
+    public function scopeHasPublishedSongs(Builder $query): Builder
+    {
+        return $query->whereHas('songs', fn (Builder $q) => $q->published());
+    }
+
     public function scopeTitleContains(Builder $query, string $term): Builder
     {
         return $query->where('title', 'like', '%'.addcslashes($term, '\\%_').'%');

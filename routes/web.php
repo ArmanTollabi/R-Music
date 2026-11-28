@@ -14,6 +14,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentManageController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PlaylistController;
 use App\Http\Controllers\RadioController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SearchResultsController;
@@ -54,6 +55,10 @@ Route::get('/artists/{artist}/songs', [ArtistController::class, 'songs'])->name(
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
+
+// پلی‌لیست‌های عمومی.
+Route::get('/playlists', [PlaylistController::class, 'index'])->name('playlists.index');
+Route::get('/playlists/{playlist}', [PlaylistController::class, 'show'])->name('playlists.show');
 
 Route::get('/radio', [RadioController::class, 'show'])->name('radio');
 Route::get('/radio/next', [RadioController::class, 'next'])->middleware('throttle:60,1')->name('radio.next');

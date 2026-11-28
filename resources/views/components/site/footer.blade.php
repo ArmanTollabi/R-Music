@@ -21,6 +21,7 @@
                 <li><a href="{{ route('categories.index') }}">{{ __('site.nav.categories') }}</a></li>
                 <li><a href="{{ route('artists.index') }}">{{ __('site.nav.artists') }}</a></li>
                 <li><a href="{{ route('albums.index') }}">{{ __('site.nav.albums') }}</a></li>
+                <li><a href="{{ route('playlists.index') }}">{{ __('site.nav.playlists') }}</a></li>
                 <li><a href="{{ route('radio') }}">{{ __('site.nav.radio') }}</a></li>
             </ul>
         </nav>
