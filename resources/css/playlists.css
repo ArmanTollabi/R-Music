@@ -814,3 +814,8 @@
         align-items: start;
     }
 }
+
+/* تا آهنگی انتخاب نشده، «در حال پخش» نشان داده نمی‌شود (عنوان آهنگ هنوز hidden است). */
+.pl-player__info:has([data-pl-title][hidden]) .pl-player__label {
+    display: none;
+}

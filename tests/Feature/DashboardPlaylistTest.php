@@ -142,7 +142,7 @@ class DashboardPlaylistTest extends TestCase
 
         $this->actingAs($user)->postJson(route('dashboard.playlists.store'), ['title' => '', 'visibility' => 'private'])
             ->assertUnprocessable()->assertJsonValidationErrors('title');
-        $this->postJson(route('dashboard.playlists.store'), ['title' => 'الف', 'visibility' => 'private'])->assertUnprocessable()->assertJsonValidationErrors('title');
+        $this->postJson(route('dashboard.playlists.store'), ['title' => 'ا', 'visibility' => 'private'])->assertUnprocessable()->assertJsonValidationErrors('title');
         $this->postJson(route('dashboard.playlists.store'), ['title' => str_repeat('ا', 61), 'visibility' => 'private'])->assertUnprocessable();
         $this->postJson(route('dashboard.playlists.store'), ['title' => 'درست', 'visibility' => 'hack'])->assertUnprocessable()->assertJsonValidationErrors('visibility');
         $this->postJson(route('dashboard.playlists.store'), ['title' => 'درست', 'visibility' => 'public', 'description' => str_repeat('ا', 301)])->assertUnprocessable()->assertJsonValidationErrors('description');
