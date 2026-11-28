@@ -815,7 +815,7 @@
     }
 }
 
-/* تا آهنگی انتخاب نشده، «در حال پخش» نشان داده نمی‌شود (عنوان آهنگ هنوز hidden است). */
-.pl-player__info:has([data-pl-title][hidden]) .pl-player__label {
-    display: none;
+/* «در حال پخش» فقط هنگام پخش دیده می‌شود (کلاس is-playing را playlist-player.js می‌گذارد)؛ جایش می‌ماند تا چیدمان نپرد. */
+.pl-player:not(.is-playing) .pl-player__label {
+    visibility: hidden;
 }
