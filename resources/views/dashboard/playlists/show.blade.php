@@ -5,6 +5,7 @@
             {{ __('site.playlists.back') }}
         </a>
 
+        <div class="playlist-dash-top">
         <header class="playlist-head" data-playlist-head="{{ $playlist->id }}">
             <x-playlist.cover :playlist="$playlist" size="lg" />
 
@@ -47,6 +48,11 @@
                 </div>
             </div>
         </header>
+
+        @if (count($tracks) > 0)
+            <x-playlist.player :tracks="$tracks" :playlist="$playlist" compact />
+        @endif
+        </div>
 
         <div>
             <h2 class="section__title">{{ __('site.playlists.songs_title') }}</h2>

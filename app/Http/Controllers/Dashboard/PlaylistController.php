@@ -7,6 +7,7 @@ use App\Http\Requests\Dashboard\PlaylistRequest;
 use App\Models\Playlist;
 use App\Models\Song;
 use App\Services\PlaylistService;
+use App\Support\PlaylistQueue;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -34,9 +35,12 @@ class PlaylistController extends Controller
     {
         Gate::authorize('update', $playlist);
 
+        $songs = $playlist->songs()->published()->with(['artists', 'files'])->get();
+
         return view('dashboard.playlists.show', [
             'playlist' => $playlist->loadCount(['songs as songs_count' => fn ($query) => $query->published()]),
-            'songs' => $playlist->songs()->published()->with('artists')->get(),
+            'songs' => $songs,
+            'tracks' => PlaylistQueue::build($songs)['tracks'],
         ]);
     }
 

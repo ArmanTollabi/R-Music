@@ -117,6 +117,12 @@ export function initDashboardPlaylists(root, { fetcher = (...a) => fetch(...a) }
             const data = await response.json().catch(() => ({}));
 
             if (isSong) {
+                // صف پلی‌لیست‌خوان از روی صفحه ساخته شده؛ با برداشتن آهنگ، صفحه تازه می‌شود تا آهنگ حذف‌شده پخش نشود.
+                if (root.querySelector('[data-playlist-player]')) {
+                    window.location.reload();
+                    return;
+                }
+
                 form.closest('[data-playlist-song]')?.remove();
                 const left = root.querySelectorAll('[data-playlist-song]').length;
                 root.querySelector('[data-playlist-songs-empty]')?.toggleAttribute('hidden', left !== 0);

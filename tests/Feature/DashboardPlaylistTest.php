@@ -44,6 +44,44 @@ class DashboardPlaylistTest extends TestCase
             ->assertSee(route('dashboard.playlists.index'), false);
     }
 
+    public function test_index_cards_have_no_edit_or_delete_buttons(): void
+    {
+        $user = User::factory()->create();
+        $playlist = Playlist::factory()->create(['user_id' => $user->id]);
+
+        $this->actingAs($user)->get(route('dashboard.playlists.index'))
+            ->assertOk()
+            ->assertSee(route('dashboard.playlists.show', $playlist), false)
+            ->assertDontSee('data-playlist-delete-form', false)
+            ->assertDontSee('data-mode="edit"', false);
+    }
+
+    public function test_show_page_has_edit_delete_and_player_only_with_playable_songs(): void
+    {
+        $user = User::factory()->create();
+        $playlist = Playlist::factory()->create(['user_id' => $user->id]);
+
+        $this->actingAs($user)->get(route('dashboard.playlists.show', $playlist))
+            ->assertOk()
+            ->assertSee('data-mode="edit"', false)
+            ->assertSee('data-playlist-delete-form', false)
+            ->assertDontSee('data-playlist-player', false);
+    }
+
+    public function test_show_page_has_player_with_playable_songs(): void
+    {
+        $user = User::factory()->create();
+        $playlist = Playlist::factory()->create(['user_id' => $user->id]);
+        $song = \App\Models\Song::factory()->create();
+        $song->files()->create(['quality' => 320, 'path' => 'songs/'.$song->id.'/320.mp3', 'size_bytes' => 1024]);
+        $playlist->songs()->attach($song->id, ['position' => 1]);
+
+        $response = $this->actingAs($user)->get(route('dashboard.playlists.show', $playlist))
+            ->assertOk()->assertSee('data-playlist-player', false);
+
+        $this->assertSame([$song->id], array_column($response->viewData('tracks'), 'id'));
+    }
+
     public function test_crop_modal_is_rendered_only_once_on_playlist_pages(): void
     {
         $this->actingAs(User::factory()->create())->get(route('dashboard.playlists.index'))
@@ -104,7 +142,7 @@ class DashboardPlaylistTest extends TestCase
 
         $this->actingAs($user)->postJson(route('dashboard.playlists.store'), ['title' => '', 'visibility' => 'private'])
             ->assertUnprocessable()->assertJsonValidationErrors('title');
-        $this->postJson(route('dashboard.playlists.store'), ['title' => 'ا', 'visibility' => 'private'])->assertUnprocessable()->assertJsonValidationErrors('title');
+        $this->postJson(route('dashboard.playlists.store'), ['title' => 'الف', 'visibility' => 'private'])->assertUnprocessable()->assertJsonValidationErrors('title');
         $this->postJson(route('dashboard.playlists.store'), ['title' => str_repeat('ا', 61), 'visibility' => 'private'])->assertUnprocessable();
         $this->postJson(route('dashboard.playlists.store'), ['title' => 'درست', 'visibility' => 'hack'])->assertUnprocessable()->assertJsonValidationErrors('visibility');
         $this->postJson(route('dashboard.playlists.store'), ['title' => 'درست', 'visibility' => 'public', 'description' => str_repeat('ا', 301)])->assertUnprocessable()->assertJsonValidationErrors('description');

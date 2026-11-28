@@ -644,3 +644,173 @@
 .track-item .track-play {
     margin-inline-end: 0.25rem;
 }
+
+/* --- پخش‌کننده‌ی پلی‌لیست: کارت تمام‌عرض (کاور کنار کنترل‌ها) --- */
+.pl-player {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.25rem 1.75rem;
+    max-width: none;
+    margin: 0;
+    padding: 1.5rem;
+    overflow: hidden;
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--primary) 18%, transparent), transparent 55%);
+}
+
+.pl-player .radio__cover {
+    width: min(100%, 15rem);
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.pl-player__info {
+    min-width: 0;
+    text-align: center;
+}
+
+.pl-player__seek,
+.pl-player__controls {
+    width: 100%;
+    min-width: 0;
+}
+
+.pl-player .radio__controls {
+    gap: 0.75rem;
+}
+
+.pl-player .radio__btn {
+    width: 2.75rem;
+    height: 2.75rem;
+}
+
+.pl-player .radio__btn--small {
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+.pl-player .radio__btn--main {
+    width: 4rem;
+    height: 4rem;
+}
+
+.pl-player .radio__song {
+    font-size: 1.6rem;
+    overflow-wrap: anywhere;
+}
+
+.pl-player__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+@media (min-width: 48rem) {
+    .pl-player:not(.pl-player--compact) {
+        grid-template-columns: 13rem minmax(0, 1fr);
+        grid-template-rows: 1fr auto auto 1fr;
+        justify-items: stretch;
+        align-items: center;
+    }
+
+    .pl-player:not(.pl-player--compact) .pl-player__cover {
+        grid-column: 1;
+        grid-row: 1 / -1;
+        width: 100%;
+    }
+
+    .pl-player:not(.pl-player--compact) .pl-player__info {
+        grid-column: 2;
+        grid-row: 2;
+        text-align: start;
+    }
+
+    .pl-player:not(.pl-player--compact) .pl-player__seek {
+        grid-column: 2;
+        grid-row: 3;
+    }
+
+    .pl-player:not(.pl-player--compact) .pl-player__controls {
+        grid-column: 2;
+        grid-row: 4;
+        align-self: start;
+        justify-content: center;
+    }
+}
+
+/* نسخه‌ی فشرده (داشبورد): کاور کوچک کنار عنوان، کنترل‌ها زیرش. */
+.pl-player--compact {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    justify-items: stretch;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+.pl-player--compact .pl-player__cover {
+    width: 100%;
+}
+
+.pl-player--compact .pl-player__info {
+    text-align: start;
+}
+
+.pl-player--compact .radio__song {
+    font-size: 1.1rem;
+}
+
+.pl-player--compact .pl-player__seek,
+.pl-player--compact .pl-player__controls {
+    grid-column: 1 / -1;
+}
+
+.pl-player--compact .radio__btn--main {
+    width: 3.5rem;
+    height: 3.5rem;
+}
+
+/* موج‌های کوچک کنار «در حال پخش»؛ فقط هنگام پخش حرکت می‌کنند. */
+.pl-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 0.9rem;
+}
+
+.pl-eq i {
+    width: 3px;
+    height: 35%;
+    border-radius: 2px;
+    background: var(--muted);
+}
+
+.pl-player.is-playing .pl-eq i {
+    background: var(--primary);
+    animation: pl-eq 0.9s ease-in-out infinite;
+}
+
+.pl-player.is-playing .pl-eq i:nth-child(2) { animation-delay: 0.2s; }
+.pl-player.is-playing .pl-eq i:nth-child(3) { animation-delay: 0.4s; }
+.pl-player.is-playing .pl-eq i:nth-child(4) { animation-delay: 0.1s; }
+
+@keyframes pl-eq {
+    50% { height: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pl-player.is-playing .pl-eq i { animation: none; height: 70%; }
+}
+
+/* --- داشبورد: سرتیتر و پخش‌کننده کنار هم --- */
+.playlist-dash-top {
+    display: grid;
+    gap: 1.5rem;
+}
+
+@media (min-width: 64rem) {
+    .playlist-dash-top:has(.pl-player) {
+        grid-template-columns: minmax(0, 1fr) 24rem;
+        align-items: start;
+    }
+}

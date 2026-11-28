@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Playlist;
-use App\Models\Song;
 use App\Services\CommentThread;
+use App\Support\PlaylistQueue;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -46,8 +46,7 @@ class PlaylistController extends Controller
 
         $songs = $playlist->songs()->published()->with(['artists', 'files'])->get();
 
-        // صف پخش: فقط آهنگ‌هایی که فایل صوتی دارند، به ترتیب پلی‌لیست. indexById جای هر آهنگ را در صف نشان می‌دهد.
-        $queue = $songs->filter(fn (Song $song) => $song->bestFile() !== null)->values();
+        $queue = PlaylistQueue::build($songs);
 
         $user = auth()->user();
         $interactive = $playlist->isPublic();
@@ -59,15 +58,8 @@ class PlaylistController extends Controller
             'comments' => $interactive ? $thread->page($playlist, $user) : null,
             'commentsCount' => $interactive ? $thread->approvedCount($playlist) : 0,
             'songs' => $songs,
-            'tracks' => $queue->map(fn (Song $song) => [
-                'id' => $song->getKey(),
-                'title' => $song->title,
-                'artists' => $song->artists->pluck('name')->all(),
-                'url' => route('songs.show', $song),
-                'cover' => $song->coverUrl(),
-                'src' => $song->streamUrl($song->bestFile()),
-            ])->all(),
-            'indexById' => $queue->pluck('id')->flip()->all(),
+            'tracks' => $queue['tracks'],
+            'indexById' => $queue['indexById'],
         ]);
     }
 }
