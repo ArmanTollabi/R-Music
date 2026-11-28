@@ -1,0 +1,383 @@
+// موتور پخش سراسری: یک <audio>، یک صف، یک وضعیت. همه‌ی رابط‌ها (نوار پایین، پلیر پلی‌لیست، رادیو، صفحه‌ی آهنگ)
+// فقط به همین موتور وصل می‌شوند و خودشان صدا پخش نمی‌کنند؛ تا موسیقی هنگام عوض شدن صفحه قطع نشود.
+//
+// منبع (source): { key, label, url, type: 'list' | 'radio', next? }
+//   - key  : شناسه‌ی منبع، مثل «playlist:12»؛ صفحه‌ها با آن می‌فهمند آهنگ جاری مال خودشان است.
+//   - radio: next() یک آهنگ تصادفی تازه (Promise) برمی‌گرداند؛ صف ندارد و «قبلی» از تاریخچه می‌آید.
+// آهنگ (track): { id, title, artists[], url, cover, src }
+//
+// رویدادها: change (آهنگ/پخش/حالت‌ها/منبع)، time (currentTime, duration)، error (آهنگ خراب)، end (پایان صف).
+
+export const MAX_SKIPS = 3;
+export const RESTART_AFTER = 3;
+export const STORAGE_KEY = 'rm-player';
+const SAVE_EVERY = 5;
+
+export function createEngine({ audio, storage = null, random = Math.random, mediaSession = null } = {}) {
+    const listeners = { change: new Set(), time: new Set(), error: new Set(), end: new Set() };
+
+    let queue = [];
+    let index = -1;
+    let source = null;
+    let current = null; // آهنگ جاری (در رادیو جدا از queue است)
+    const history = []; // لیست: ایندکس‌ها؛ رادیو: آهنگ‌ها
+    let shuffle = false;
+    let repeat = false;
+    let skips = 0;
+    let loading = false;
+    let lastSaved = 0;
+    let pendingSeek = null;
+
+    const emit = (name, detail) => listeners[name].forEach((fn) => fn(detail));
+    const isRadio = () => source?.type === 'radio';
+    const isPlaying = () => !audio.paused && !audio.ended;
+
+    function on(name, fn) {
+        listeners[name].add(fn);
+        return () => listeners[name].delete(fn);
+    }
+
+    const hasNext = () => {
+        if (!current) return false;
+        if (isRadio()) return true;
+        return shuffle ? queue.length > 1 : repeat || index < queue.length - 1;
+    };
+
+    const hasPrevious = () => Boolean(current);
+
+    function snapshot() {
+        return {
+            track: current,
+            index,
+            queueLength: queue.length,
+            playing: isPlaying(),
+            loading,
+            shuffle,
+            repeat,
+            currentTime: audio.currentTime || 0,
+            duration: Number.isFinite(audio.duration) ? audio.duration : 0,
+            source: source ? { key: source.key ?? null, label: source.label ?? '', url: source.url ?? null, type: source.type ?? 'list' } : null,
+            hasNext: hasNext(),
+            hasPrevious: hasPrevious(),
+        };
+    }
+
+    function updateMediaSession() {
+        if (!mediaSession || !current) return;
+        try {
+            if (typeof MediaMetadata !== 'undefined') {
+                mediaSession.metadata = new MediaMetadata({
+                    title: current.title,
+                    artist: (current.artists ?? []).join('، '),
+                    artwork: current.cover ? [{ src: current.cover }] : [],
+                });
+            }
+        } catch (error) {
+            // مرورگر پشتیبانی کامل ندارد؛ مشکلی نیست.
+        }
+    }
+
+    function persist(force = false) {
+        if (!storage) return;
+        const now = Math.floor(audio.currentTime || 0);
+        if (!force && Math.abs(now - lastSaved) < SAVE_EVERY) return;
+        lastSaved = now;
+
+        try {
+            if (!current) {
+                storage.removeItem(STORAGE_KEY);
+                return;
+            }
+            // رادیو تابع next را نمی‌شود ذخیره کرد؛ فقط آهنگ جاری می‌ماند.
+            const list = isRadio() ? [current] : queue;
+            storage.setItem(STORAGE_KEY, JSON.stringify({
+                queue: list,
+                index: isRadio() ? 0 : index,
+                source: { key: source?.key ?? null, label: source?.label ?? '', url: source?.url ?? null, type: 'list' },
+                shuffle,
+                repeat,
+                time: now,
+            }));
+        } catch (error) {
+            // فضای ذخیره پر یا ممنوع است؛ پخش بدون آن هم کار می‌کند.
+        }
+    }
+
+    function changed() {
+        persist(true);
+        emit('change', snapshot());
+    }
+
+    async function start(track) {
+        current = track;
+        loading = true;
+        audio.src = track.src;
+        updateMediaSession();
+        changed();
+
+        try {
+            await audio.play();
+        } catch (error) {
+            // مرورگر پخش خودکار را نپذیرفت (یا آهنگ عوض شد)؛ کاربر با دکمه ادامه می‌دهد.
+        }
+
+        loading = false;
+        emit('change', snapshot());
+    }
+
+    /** صف تازه. به‌طور پیش‌فرض همان‌جا شروع به پخش می‌کند. */
+    function load(tracks, { index: startIndex = 0, source: src = {}, autoplay = true } = {}) {
+        if (!Array.isArray(tracks) || tracks.length === 0) return;
+        queue = tracks;
+        source = { type: 'list', ...src };
+        history.length = 0;
+        index = Math.min(Math.max(startIndex, 0), queue.length - 1);
+        skips = 0;
+
+        if (autoplay) {
+            start(queue[index]);
+        } else {
+            current = queue[index];
+            audio.src = current.src;
+            updateMediaSession();
+            changed();
+        }
+    }
+
+    /** رادیو: آهنگ تصادفی از سرور. next باید Promise<track|null> برگرداند. */
+    async function startRadio(next, src = {}) {
+        const track = await next();
+        if (!track) return false;
+        queue = [];
+        index = -1;
+        source = { key: 'radio', type: 'radio', ...src, next };
+        history.length = 0;
+        skips = 0;
+        await start(track);
+        return true;
+    }
+
+    function playIndex(i) {
+        if (isRadio() || i < 0 || i >= queue.length) return;
+        if (i === index && current) {
+            toggle();
+            return;
+        }
+        if (index >= 0) history.push(index);
+        index = i;
+        start(queue[i]);
+    }
+
+    function pickNext() {
+        if (shuffle && queue.length > 1) {
+            let n;
+            do n = Math.floor(random() * queue.length);
+            while (n === index);
+            return n;
+        }
+        if (index + 1 < queue.length) return index + 1;
+        return repeat ? 0 : null;
+    }
+
+    async function next() {
+        if (!current) return;
+
+        if (isRadio()) {
+            try {
+                const track = await source.next();
+                if (!track) throw new Error('empty');
+                history.push(current);
+                await start(track);
+            } catch (error) {
+                emit('error', { track: current, reason: 'radio' });
+            }
+            return;
+        }
+
+        const n = pickNext();
+        if (n === null) {
+            audio.pause();
+            emit('end', snapshot());
+            changed();
+            return;
+        }
+        history.push(index);
+        index = n;
+        start(queue[n]);
+    }
+
+    function previous() {
+        if (!current) return;
+        if (audio.currentTime > RESTART_AFTER) {
+            audio.currentTime = 0;
+            return;
+        }
+
+        if (isRadio()) {
+            const back = history.pop();
+            if (back) start(back);
+            else audio.currentTime = 0;
+            return;
+        }
+
+        if (history.length) {
+            index = history.pop();
+            start(queue[index]);
+        } else if (index > 0) {
+            index -= 1;
+            start(queue[index]);
+        } else {
+            audio.currentTime = 0;
+        }
+    }
+
+    function play() {
+        if (!current) return;
+        audio.play().catch(() => {});
+    }
+
+    function pause() {
+        audio.pause();
+    }
+
+    function toggle() {
+        if (!current) return;
+        if (audio.paused || audio.ended) play();
+        else pause();
+    }
+
+    function seek(seconds) {
+        if (!current) return;
+        audio.currentTime = Math.max(0, Number(seconds) || 0);
+    }
+
+    function setShuffle(value) {
+        shuffle = Boolean(value);
+        changed();
+    }
+
+    function setRepeat(value) {
+        repeat = Boolean(value);
+        changed();
+    }
+
+    /** پخش را کامل می‌بندد (دکمه‌ی بستن نوار). */
+    function stop() {
+        audio.pause();
+        audio.removeAttribute('src');
+        if (typeof audio.load === 'function') audio.load();
+        queue = [];
+        index = -1;
+        current = null;
+        source = null;
+        history.length = 0;
+        skips = 0;
+        loading = false;
+        changed();
+    }
+
+    /** بعد از رفرش کامل: آخرین وضعیت را «مکث‌شده» برمی‌گرداند (مرورگر پخش خودکار را نمی‌پذیرد). */
+    function restore() {
+        if (!storage || current) return false;
+
+        let saved;
+        try {
+            saved = JSON.parse(storage.getItem(STORAGE_KEY) || 'null');
+        } catch (error) {
+            saved = null;
+        }
+        if (!saved || !Array.isArray(saved.queue) || saved.queue.length === 0 || !saved.queue[saved.index]?.src) return false;
+
+        shuffle = Boolean(saved.shuffle);
+        repeat = Boolean(saved.repeat);
+        pendingSeek = Number(saved.time) || 0;
+        load(saved.queue, { index: saved.index, source: saved.source ?? {}, autoplay: false });
+        return true;
+    }
+
+    audio.addEventListener('play', () => emit('change', snapshot()));
+    audio.addEventListener('pause', () => {
+        persist(true);
+        emit('change', snapshot());
+    });
+    audio.addEventListener('playing', () => {
+        skips = 0;
+        loading = false;
+        emit('change', snapshot());
+    });
+    audio.addEventListener('ended', () => {
+        skips = 0;
+        next();
+    });
+    audio.addEventListener('loadedmetadata', () => {
+        if (pendingSeek) {
+            audio.currentTime = pendingSeek;
+            pendingSeek = null;
+        }
+        emit('time', { currentTime: audio.currentTime || 0, duration: audio.duration });
+    });
+    audio.addEventListener('durationchange', () => emit('time', { currentTime: audio.currentTime || 0, duration: audio.duration }));
+    audio.addEventListener('timeupdate', () => {
+        emit('time', { currentTime: audio.currentTime || 0, duration: audio.duration });
+        persist();
+    });
+
+    // فایلی که پخش نشد: رد می‌شود، با سقف تلاش تا حلقه‌ی بی‌پایان نشود.
+    audio.addEventListener('error', () => {
+        if (!audio.getAttribute('src') || !current) return;
+        skips += 1;
+        emit('error', { track: current, reason: 'file' });
+        if (skips > MAX_SKIPS) {
+            skips = 0;
+            loading = false;
+            emit('change', snapshot());
+            return;
+        }
+        next();
+    });
+
+    if (mediaSession) {
+        const handlers = {
+            play,
+            pause,
+            nexttrack: next,
+            previoustrack: previous,
+            seekto: (details) => seek(details?.seekTime),
+        };
+        Object.entries(handlers).forEach(([action, handler]) => {
+            try {
+                mediaSession.setActionHandler(action, handler);
+            } catch (error) {
+                // بعضی مرورگرها این اکشن را ندارند.
+            }
+        });
+    }
+
+    return { on, snapshot, load, startRadio, playIndex, next, previous, play, pause, toggle, seek, setShuffle, setRepeat, stop, restore };
+}
+
+let instance = null;
+
+/** موتور سراسری؛ فقط یک‌بار و فقط در مرورگر ساخته می‌شود. */
+export function getEngine() {
+    if (instance) return instance;
+    if (typeof Audio === 'undefined' || typeof document === 'undefined') return null;
+
+    const audio = new Audio();
+    audio.preload = 'none';
+
+    let storage = null;
+    try {
+        storage = window.sessionStorage;
+    } catch (error) {
+        storage = null;
+    }
+
+    instance = createEngine({
+        audio,
+        storage,
+        mediaSession: 'mediaSession' in navigator ? navigator.mediaSession : null,
+    });
+
+    return instance;
+}
