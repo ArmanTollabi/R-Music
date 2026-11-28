@@ -1,0 +1,391 @@
+/* ---------- پلی‌لیست‌ها: داشبورد، مودال ساخت/ویرایش، کارت‌ها ---------- */
+
+/* --- کاور (بدون تصویر: گرادیان + آیکون) --- */
+.playlist-cover {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--secondary), var(--surface));
+    border: 1px solid var(--border);
+}
+
+.playlist-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.playlist-cover__empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+}
+
+.playlist-cover__empty[hidden] {
+    display: none;
+}
+
+.playlist-cover--lg {
+    max-width: 11rem;
+}
+
+/* --- سرتیتر صفحه‌های داشبورد --- */
+.dash-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+}
+
+.dash-head__meta {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* --- شبکه‌ی کارت‌ها --- */
+.playlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.playlist-grid[hidden],
+.playlists-empty[hidden] {
+    display: none;
+}
+
+.playlist-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    min-width: 0;
+}
+
+.playlist-card__link {
+    display: block;
+    border-radius: var(--radius-sm);
+}
+
+.playlist-card__link:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.playlist-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.playlist-card__title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.playlist-card__title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.playlist-card__title a:hover {
+    color: var(--accent-text);
+}
+
+.playlist-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.playlist-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+}
+
+.badge-pill {
+    padding: 0.05rem 0.6rem;
+    border: 1px solid var(--secondary-border);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.badge-pill--public {
+    border-color: var(--accent-text);
+    color: var(--accent-text);
+}
+
+/* --- حالت خالی --- */
+.playlists-empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    padding: 2rem 1rem;
+    border: 1px dashed var(--secondary-border);
+    border-radius: var(--radius);
+    text-align: center;
+}
+
+.playlists-empty .playlist-cover {
+    max-width: 7rem;
+}
+
+.playlists-empty__title {
+    margin: 0.5rem 0 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.playlists-empty__text {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    max-width: 28rem;
+}
+
+/* --- سرتیتر صفحه‌ی یک پلی‌لیست --- */
+.playlist-head {
+    display: grid;
+    gap: 1rem;
+}
+
+.playlist-head__body {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.playlist-head__desc {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.playlist-head__desc[hidden] {
+    display: none;
+}
+
+@media (min-width: 40rem) {
+    .playlist-head {
+        grid-template-columns: 11rem 1fr;
+        align-items: start;
+    }
+}
+
+/* --- مودال ساخت/ویرایش --- */
+.playlist-modal {
+    max-width: 40rem;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+}
+
+.playlist-form {
+    gap: 1rem;
+}
+
+.playlist-form__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.playlist-form__close {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.playlist-form__close:hover {
+    background: var(--secondary);
+    color: var(--text);
+}
+
+.playlist-form__close:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.playlist-form__layout {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (min-width: 40rem) {
+    .playlist-form__layout {
+        grid-template-columns: 11rem 1fr;
+        align-items: start;
+    }
+}
+
+.playlist-form__cover {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 11rem;
+}
+
+.playlist-form__cover-box {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px dashed var(--secondary-border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+}
+
+.playlist-form__cover-button {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.playlist-form__cover-button:hover {
+    color: var(--text);
+}
+
+.playlist-form__cover-button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+}
+
+.playlist-form__cover-button .image-upload__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.playlist-form__cover-button .image-upload__img[hidden],
+.playlist-form__cover-empty[hidden] {
+    display: none;
+}
+
+.playlist-form__cover-empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.playlist-form__fields {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.field-optional {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 0.85rem;
+}
+
+.field-error[hidden] {
+    display: none;
+}
+
+/* --- انتخاب خصوصی / عمومی (کارت‌های رادیویی) --- */
+.visibility {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.visibility__options {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.375rem;
+}
+
+@media (min-width: 30rem) {
+    .visibility__options {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.visibility__option {
+    display: block;
+    cursor: pointer;
+}
+
+.visibility__box {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    height: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--muted);
+}
+
+.visibility__text {
+    display: grid;
+    gap: 0.125rem;
+}
+
+.visibility__text strong {
+    color: var(--text);
+}
+
+.visibility__text small {
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.visibility__option:hover .visibility__box {
+    border-color: var(--muted);
+}
+
+.visibility__option input:checked + .visibility__box {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 12%, var(--bg));
+    color: var(--text);
+}
+
+.visibility__option input:focus-visible + .visibility__box {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}

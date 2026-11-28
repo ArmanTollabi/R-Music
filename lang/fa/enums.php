@@ -12,6 +12,11 @@ return [
         'approved' => 'تأیید شده',
     ],
 
+    'playlist_visibility' => [
+        'private' => 'خصوصی',
+        'public' => 'عمومی',
+    ],
+
     'publication_state' => [
         'draft' => 'پیش‌نویس',
         'scheduled' => 'زمان‌بندی‌شده',

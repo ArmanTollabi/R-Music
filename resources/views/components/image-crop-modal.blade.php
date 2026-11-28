@@ -1,4 +1,5 @@
 {{-- مودال برش تصویر. فقط یک بار در layout پنل قرار می‌گیرد و همه‌ی فیلدهای x-form.image-upload از آن استفاده می‌کنند. --}}
+@once
 <dialog
     id="image-crop-modal"
     class="modal modal--wide"
@@ -24,3 +25,4 @@
         </div>
     </div>
 </dialog>
+@endonce

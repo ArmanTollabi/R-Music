@@ -57,6 +57,16 @@ class User extends Authenticatable
         return $this->belongsToMany(Song::class, 'song_likes')->withTimestamps();
     }
 
+    public function playlists(): HasMany
+    {
+        return $this->hasMany(Playlist::class);
+    }
+
+    public function likedPlaylists(): BelongsToMany
+    {
+        return $this->belongsToMany(Playlist::class, 'playlist_likes')->withTimestamps();
+    }
+
     /** جستجو در نام و ایمیل (پنل مدیریت). */
     public function scopeMatching(Builder $query, string $term): Builder
     {

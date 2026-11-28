@@ -18,6 +18,9 @@
                 <a href="{{ route('dashboard.likes') }}" class="dashboard__link" @if (request()->routeIs('dashboard.likes')) aria-current="page" @endif>
                     {{ __('site.account.likes') }}
                 </a>
+                <a href="{{ route('dashboard.playlists.index') }}" class="dashboard__link" @if (request()->routeIs('dashboard.playlists.*')) aria-current="page" @endif>
+                    {{ __('site.account.playlists') }}
+                </a>
             </nav>
         </aside>
 

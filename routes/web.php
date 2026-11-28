@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Dashboard\AvatarController;
 use App\Http\Controllers\Dashboard\LikeController;
+use App\Http\Controllers\Dashboard\PlaylistController as DashboardPlaylistController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\SongLikeController;
 use App\Http\Controllers\AlbumCommentController;
@@ -92,6 +93,16 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
     Route::get('/', [ProfileController::class, 'show'])->name('profile');
     Route::put('/', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('likes', [LikeController::class, 'index'])->name('likes');
+
+    // پلی‌لیست‌های من. پیشوند «playlists» شمارنده‌ی محدودیت را از بقیه‌ی مسیرها جدا می‌کند.
+    Route::get('playlists', [DashboardPlaylistController::class, 'index'])->name('playlists.index');
+    Route::middleware('throttle:60,1,playlists')->group(function () {
+        Route::post('playlists', [DashboardPlaylistController::class, 'store'])->name('playlists.store');
+        Route::get('playlists/{playlist}', [DashboardPlaylistController::class, 'show'])->name('playlists.show');
+        Route::put('playlists/{playlist}', [DashboardPlaylistController::class, 'update'])->name('playlists.update');
+        Route::delete('playlists/{playlist}', [DashboardPlaylistController::class, 'destroy'])->name('playlists.destroy');
+        Route::delete('playlists/{playlist}/songs/{song}', [DashboardPlaylistController::class, 'removeSong'])->name('playlists.songs.destroy');
+    });
 
     Route::post('avatar/upload', [AvatarController::class, 'store'])->middleware('throttle:20,1')->name('avatar.upload');
     Route::put('avatar', [AvatarController::class, 'update'])->middleware('throttle:20,1')->name('avatar.update');

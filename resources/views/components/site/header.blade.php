@@ -169,6 +169,7 @@
                             @endcan
                             <li><a href="{{ route('dashboard.profile') }}" class="nav-list__link">{{ __('site.account.dashboard') }}</a></li>
                             <li><a href="{{ route('dashboard.likes') }}" class="nav-list__link">{{ __('site.account.likes') }}</a></li>
+                            <li><a href="{{ route('dashboard.playlists.index') }}" class="nav-list__link">{{ __('site.account.playlists') }}</a></li>
                             <li class="nav-list__sep">
                                 <form
                                     method="POST"
