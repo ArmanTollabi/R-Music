@@ -66,8 +66,10 @@ export function initPlaylistPlayer(root, { rows = null } = {}) {
         titleEl.textContent = track.title;
         titleEl.href = track.url;
         titleEl.hidden = false;
-        artistsEl.textContent = track.artists.length ? track.artists.join('، ') : '';
-        artistsEl.hidden = track.artists.length === 0;
+        // آهنگ بدون خواننده «بی‌کلام» است؛ همان برچسبی که در لیست آهنگ‌ها هست، تا زیر عنوان خالی نماند.
+        const artistsText = track.artists.length ? track.artists.join('، ') : root.dataset.msgInstrumental ?? '';
+        artistsEl.textContent = artistsText;
+        artistsEl.hidden = artistsText === '';
 
         const art = track.cover || root.dataset.fallbackCover;
         if (art) {

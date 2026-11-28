@@ -10,6 +10,7 @@
     data-msg-idle="{{ __('site.playlists.player_idle') }}"
     data-msg-loading="{{ __('site.radio.loading') }}"
     data-msg-error="{{ __('site.radio.error') }}"
+    data-msg-instrumental="{{ __('site.song.instrumental') }}"
     data-msg-end="{{ __('site.playlists.player_end') }}"
     data-label-play="{{ __('site.radio.play') }}"
     data-label-pause="{{ __('site.radio.pause') }}"
