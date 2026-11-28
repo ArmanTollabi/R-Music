@@ -108,6 +108,13 @@ return [
         'parent' => 'زیردسته‌ی :name',
     ],
 
+    'player' => [
+        'label' => 'پخش‌کننده',
+        'close' => 'بستن پخش‌کننده',
+        'source' => 'از :label',
+        'instrumental' => 'بی‌کلام',
+    ],
+
     'radio' => [
         'title' => 'رادیو',
         'tagline' => 'آهنگ‌های سایت، پخش تصادفی و بی‌وقفه',

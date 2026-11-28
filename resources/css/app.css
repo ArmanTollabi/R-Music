@@ -6,6 +6,7 @@
 @import './comments.css';
 @import './albums.css';
 @import './playlists.css';
+@import './player-bar.css';
 @import './admin-mobile.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
