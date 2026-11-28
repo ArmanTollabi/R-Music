@@ -109,6 +109,7 @@ class PlaylistController extends Controller
             'message' => $message,
             'playlist' => [
                 'id' => $playlist->getKey(),
+                'slug' => $playlist->slug,
                 'title' => $playlist->title,
                 'description' => $playlist->description,
                 'visibility' => $playlist->visibility->value,

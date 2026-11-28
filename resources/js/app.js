@@ -19,6 +19,7 @@ import './modules/like';
 import './modules/comments';
 import './modules/playlist-form';
 import './modules/dashboard-playlists';
+import './modules/playlist-picker';
 import './modules/admin-nav';
 import './modules/responsive-table';
 

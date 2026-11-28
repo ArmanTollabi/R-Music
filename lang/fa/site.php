@@ -247,6 +247,18 @@ return [
         'visibility_private_hint' => 'فقط خودتان می‌بینید.',
         'visibility_public_hint' => 'همه می‌توانند ببینند، پسند و کامنت بگذارند.',
 
+        'picker_open' => 'افزودن به پلی‌لیست',
+        'picker_login' => 'برای افزودن به پلی‌لیست وارد شوید',
+        'picker_title' => 'افزودن به پلی‌لیست',
+        'picker_create' => 'ساخت پلی‌لیست جدید',
+        'picker_loading' => 'در حال بارگذاری پلی‌لیست‌ها…',
+        'picker_empty' => 'هنوز پلی‌لیستی ندارید. اولین پلی‌لیست را بسازید.',
+        'picker_manage' => 'مدیریت پلی‌لیست‌ها',
+        'picker_done' => 'تمام',
+        'picker_created' => 'پلی‌لیست «:playlist» ساخته شد و آهنگ به آن اضافه شد.',
+        'song_added' => 'به پلی‌لیست «:playlist» اضافه شد.',
+        'song_exists' => 'این آهنگ از قبل در پلی‌لیست «:playlist» بود.',
+
         'fields' => [
             'title' => 'نام پلی‌لیست',
             'description' => 'توضیح',

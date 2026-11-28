@@ -3,6 +3,7 @@
 use App\Http\Controllers\Dashboard\AvatarController;
 use App\Http\Controllers\Dashboard\LikeController;
 use App\Http\Controllers\Dashboard\PlaylistController as DashboardPlaylistController;
+use App\Http\Controllers\Dashboard\PlaylistSongController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\SongLikeController;
 use App\Http\Controllers\AlbumCommentController;
@@ -101,6 +102,8 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
         Route::get('playlists/{playlist}', [DashboardPlaylistController::class, 'show'])->name('playlists.show');
         Route::put('playlists/{playlist}', [DashboardPlaylistController::class, 'update'])->name('playlists.update');
         Route::delete('playlists/{playlist}', [DashboardPlaylistController::class, 'destroy'])->name('playlists.destroy');
+        Route::get('playlists/picker/{song}', [PlaylistSongController::class, 'picker'])->name('playlists.picker');
+        Route::post('playlists/{playlist}/songs/{song}', [PlaylistSongController::class, 'store'])->name('playlists.songs.store');
         Route::delete('playlists/{playlist}/songs/{song}', [DashboardPlaylistController::class, 'removeSong'])->name('playlists.songs.destroy');
     });
 

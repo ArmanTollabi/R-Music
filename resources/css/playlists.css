@@ -389,3 +389,152 @@
     outline: 2px solid var(--focus);
     outline-offset: 2px;
 }
+
+/* --- دکمه‌ی «افزودن به پلی‌لیست» در صفحه‌ی آهنگ --- */
+.song-hero__playlist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* --- مودال «افزودن به پلی‌لیست» --- */
+.picker {
+    max-width: 30rem;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+}
+
+.picker__song {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.picker__create {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1rem;
+    border: 1px dashed var(--primary);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.picker__create:hover {
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.picker__create:focus-visible,
+.picker-item__btn:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.picker__loading,
+.picker__empty {
+    margin: 0;
+    padding: 0.75rem 0;
+    color: var(--muted);
+    text-align: center;
+}
+
+.picker__loading[hidden],
+.picker__empty[hidden] {
+    display: none;
+}
+
+.picker__list {
+    display: grid;
+    gap: 0.5rem;
+    max-height: 45dvh;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.picker-item__btn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.picker-item__btn:hover {
+    border-color: var(--muted);
+}
+
+.picker-item__btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.picker-item__btn[aria-pressed='true'] {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 12%, var(--bg));
+}
+
+.playlist-cover--thumb {
+    flex: none;
+    width: 2.75rem;
+}
+
+.picker-item__text {
+    display: grid;
+    flex: 1;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.picker-item__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.picker-item__text small {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.picker-item__mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--secondary-border);
+    border-radius: 999px;
+    color: var(--muted);
+}
+
+.picker-item__tick,
+.picker-item__btn[aria-pressed='true'] .picker-item__plus {
+    display: none;
+}
+
+.picker-item__btn[aria-pressed='true'] .picker-item__tick {
+    display: block;
+}
+
+.picker-item__btn[aria-pressed='true'] .picker-item__mark {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+}

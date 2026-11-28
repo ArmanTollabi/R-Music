@@ -65,6 +65,17 @@
                     <p class="like-status" role="status" aria-live="polite" data-like-status></p>
                 </div>
 
+                <div class="song-hero__playlist">
+                    @auth
+                        <button type="button" class="btn btn-secondary btn-compact" data-picker-open aria-haspopup="dialog">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13"/><path d="M3 12h13"/><path d="M3 18h7"/><path d="M19 14v6M16 17h6"/></svg>
+                            {{ __('site.playlists.picker_open') }}
+                        </button>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-secondary btn-compact">{{ __('site.playlists.picker_login') }}</a>
+                    @endauth
+                </div>
+
                 @if ($song->categories->isNotEmpty())
                     <ul class="chip-list" role="list" aria-label="{{ __('site.song.categories') }}">
                         @foreach ($song->categories as $category)
@@ -108,4 +119,9 @@
 
         <x-site.comments :subject="$song" :action="route('songs.comments.store', $song)" :comments="$comments" :count="$commentsCount" :placeholder="__('site.comments.placeholder')" />
     </div>
+
+    @auth
+        <x-playlist.picker-modal :song="$song" />
+        <x-playlist.form-modal />
+    @endauth
 </x-layouts.app>
