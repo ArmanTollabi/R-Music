@@ -1,11 +1,14 @@
 @props(['tracks', 'playlist', 'compact' => false])
 
-{{-- پخش‌کننده‌ی پلی‌لیست. منطق: resources/js/modules/playlist-player.js (فقط با data-pl-* کار می‌کند). --}}
+{{-- پخش‌کننده‌ی پلی‌لیست. فقط رابط است؛ صدا را موتور پخش سراسری پخش می‌کند. منطق: resources/js/modules/playlist-player.js --}}
 <section
     class="radio card playlist-player pl-player @if ($compact) pl-player--compact @endif"
     aria-label="{{ __('site.playlists.player_title') }}"
     data-playlist-player
     data-tracks="{{ json_encode($tracks, JSON_UNESCAPED_UNICODE) }}"
+    data-source-key="playlist:{{ $playlist->id }}"
+    data-source-label="{{ $playlist->title }}"
+    data-source-url="{{ route('playlists.show', $playlist) }}"
     data-fallback-cover="{{ $playlist->coverUrl() }}"
     data-msg-idle="{{ __('site.playlists.player_idle') }}"
     data-msg-loading="{{ __('site.radio.loading') }}"
@@ -55,5 +58,4 @@
         </button>
     </div>
 
-    <audio data-pl-audio preload="none"></audio>
 </section>
