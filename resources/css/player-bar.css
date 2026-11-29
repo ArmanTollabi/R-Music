@@ -238,3 +238,36 @@ body.has-player-bar {
         height: 2.75rem;
     }
 }
+
+/* دکمه‌ی پخش صفحه‌ی آهنگ (جای <audio controls> قبلی). */
+.song-play {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+}
+
+.song-play__seek {
+    flex: 1;
+    min-width: 0;
+}
+
+.song-play .radio__btn--main {
+    flex: none;
+}
+
+.song-play.is-playing .radio__btn--main {
+    box-shadow: 0 0 0 6px var(--secondary-border);
+}
+
+.song-play .radio__range {
+    min-width: 3rem;
+}
+
+.song-play .radio__time {
+    min-width: 2.5rem;
+}
+
+.song-play .radio__seek {
+    gap: 0.5rem;
+}

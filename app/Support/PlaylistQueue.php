@@ -20,14 +20,7 @@ class PlaylistQueue
         $queue = $songs->filter(fn (Song $song) => $song->bestFile() !== null)->values();
 
         return [
-            'tracks' => $queue->map(fn (Song $song) => [
-                'id' => $song->getKey(),
-                'title' => $song->title,
-                'artists' => $song->artists->pluck('name')->all(),
-                'url' => route('songs.show', $song),
-                'cover' => $song->coverUrl(),
-                'src' => $song->streamUrl($song->bestFile()),
-            ])->all(),
+            'tracks' => $queue->map(fn (Song $song) => PlayerTrack::fromSong($song))->all(),
             'indexById' => $queue->pluck('id')->flip()->all(),
         ];
     }

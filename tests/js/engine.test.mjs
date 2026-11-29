@@ -18,7 +18,7 @@ const t = (id) => ({ id, title: 'T' + id, artists: id % 2 ? ['A'] : [], url: '/s
 const tick = () => new Promise((r) => setTimeout(r, 0));
 let pass = 0;
 const test = async (name, fn) => { try { await fn(); pass++; console.log('PASS', name); } catch (e) { console.log('FAIL', name, e.message); process.exitCode = 1; } };
-const make = (opts = {}) => { const audio = new FakeAudio(); const storage = opts.storage ?? null; return { audio, storage, e: createEngine({ audio, storage, random: opts.random }) }; };
+const make = (opts = {}) => { const audio = new FakeAudio(); const storage = opts.storage ?? null; return { audio, storage, e: createEngine({ audio, storage, random: opts.random, fetcher: opts.fetcher }) }; };
 
 await test('load plays first track and reports snapshot', async () => {
     const { e, audio } = make();
@@ -108,7 +108,7 @@ await test('persist + restore: paused at saved time, radio becomes list', async 
     const s = b.e.snapshot(); assert.equal(s.track.id, 2); assert.equal(s.playing, false); assert.equal(s.source.key, 'playlist:9');
     b.audio.duration = 200; b.audio.dispatchEvent(new Event('loadedmetadata')); assert.equal(b.audio.currentTime, 42);
 });
-await test('radio persists only current track as list', async () => {
+await test('radio with a custom function persists only current track as list (no url to restore from)', async () => {
     const storage = mem(); const a = make({ storage }); let n = 0; await a.e.startRadio(async () => t(++n), { label: 'R' });
     const saved = JSON.parse(storage.getItem(STORAGE_KEY)); assert.equal(saved.queue.length, 1); assert.equal(saved.source.type, 'list'); assert.equal(saved.source.key, 'radio');
 });
@@ -132,5 +132,26 @@ await test('mediaSession handlers registered and drive engine', async () => {
 });
 await test('seek ignored without track; negative clamps', async () => {
     const { e, audio } = make(); e.seek(10); assert.equal(audio.currentTime, 0); e.load([t(1)]); await tick(); e.seek(-5); assert.equal(audio.currentTime, 0);
+});
+const radioFetcher = () => { let n = 0; const calls = []; const f = async (url) => { calls.push(url); if (f.fail) return { ok: false, json: async () => ({ message: 'خالی' }) }; return { ok: true, json: async () => t(++n + 10) }; }; f.calls = calls; return f; };
+await test('radio by url: fetches with exclude, history/prev, canGoBack', async () => {
+    const fetcher = radioFetcher(); const { e } = make({ fetcher });
+    assert.equal(await e.startRadio('/radio/next', { label: 'R', url: '/radio' }), true);
+    assert.equal(fetcher.calls[0], '/radio/next?exclude=0'); assert.equal(e.snapshot().canGoBack, false);
+    await e.next(); assert.equal(fetcher.calls[1], '/radio/next?exclude=11'); assert.equal(e.snapshot().track.id, 12); assert.equal(e.snapshot().canGoBack, true);
+    e.previous(); await tick(); assert.equal(e.snapshot().track.id, 11);
+});
+await test('radio by url: server error carries userMessage on start, emits error on next', async () => {
+    const fetcher = radioFetcher(); const { e } = make({ fetcher }); await e.startRadio('/radio/next'); fetcher.fail = true;
+    let errs = 0; e.on('error', () => errs++); await e.next(); assert.equal(errs, 1); assert.equal(e.snapshot().track.id, 11);
+    const f2 = radioFetcher(); f2.fail = true; const b = make({ fetcher: f2 });
+    await assert.rejects(() => b.e.startRadio('/radio/next'), (err) => err.userMessage === 'خالی');
+});
+await test('radio by url persists as radio and restores with working next', async () => {
+    const storage = mem(); const fetcher = radioFetcher(); const a = make({ storage, fetcher }); await a.e.startRadio('/radio/next', { label: 'R', url: '/radio' }); a.audio.currentTime = 9; a.audio.pause();
+    const saved = JSON.parse(storage.getItem(STORAGE_KEY)); assert.equal(saved.source.type, 'radio'); assert.equal(saved.source.nextUrl, '/radio/next');
+    const f2 = radioFetcher(); const b = make({ storage, fetcher: f2 }); assert.equal(b.e.restore(), true); await tick();
+    const s = b.e.snapshot(); assert.equal(s.source.type, 'radio'); assert.equal(s.track.id, 11); assert.equal(s.playing, false); assert.equal(s.hasNext, true);
+    await b.e.next(); assert.equal(f2.calls[0], '/radio/next?exclude=11'); assert.equal(b.e.snapshot().track.id, 11 /* fetcher دوم از اول می‌شمارد */);
 });
 console.log('passed', pass);

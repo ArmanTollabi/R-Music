@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Song;
+use App\Support\PlayerTrack;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,15 +27,6 @@ class RadioController extends Controller
             return response()->json(['message' => __('site.radio.empty')], 404);
         }
 
-        $file = $song->bestFile();
-
-        return response()->json([
-            'id' => $song->id,
-            'title' => $song->title,
-            'artists' => $song->artists->pluck('name')->all(),
-            'url' => route('songs.show', $song),
-            'cover' => $song->coverUrl(),
-            'src' => $song->streamUrl($file),
-        ]);
+        return response()->json(PlayerTrack::fromSong($song));
     }
 }

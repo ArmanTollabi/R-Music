@@ -13,7 +13,7 @@ export const RESTART_AFTER = 3;
 export const STORAGE_KEY = 'rm-player';
 const SAVE_EVERY = 5;
 
-export function createEngine({ audio, storage = null, random = Math.random, mediaSession = null } = {}) {
+export function createEngine({ audio, storage = null, random = Math.random, mediaSession = null, fetcher = (...args) => fetch(...args) } = {}) {
     const listeners = { change: new Set(), time: new Set(), error: new Set(), end: new Set() };
 
     let queue = [];
@@ -59,6 +59,22 @@ export function createEngine({ audio, storage = null, random = Math.random, medi
             source: source ? { key: source.key ?? null, label: source.label ?? '', url: source.url ?? null, type: source.type ?? 'list' } : null,
             hasNext: hasNext(),
             hasPrevious: hasPrevious(),
+            // رادیو: «قبلی» فقط وقتی آهنگ واقعاً قبلی در تاریخچه هست معنا دارد.
+            canGoBack: history.length > 0,
+        };
+    }
+
+    /** تابع گرفتن آهنگ تصادفی بعدی از سرور؛ آهنگ جاری از خود صفحه کنار گذاشته می‌شود. */
+    function radioNext(url) {
+        return async () => {
+            const response = await fetcher(`${url}?exclude=${current ? current.id : 0}`, { headers: { Accept: 'application/json' } });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const error = new Error(data.message || 'failed');
+                error.userMessage = data.message;
+                throw error;
+            }
+            return data;
         };
     }
 
@@ -88,12 +104,19 @@ export function createEngine({ audio, storage = null, random = Math.random, medi
                 storage.removeItem(STORAGE_KEY);
                 return;
             }
-            // رادیو تابع next را نمی‌شود ذخیره کرد؛ فقط آهنگ جاری می‌ماند.
+            // رادیو صف ندارد؛ فقط آهنگ جاری و نشانی گرفتن آهنگ بعدی ذخیره می‌شود.
+            const radio = isRadio() && source.nextUrl;
             const list = isRadio() ? [current] : queue;
             storage.setItem(STORAGE_KEY, JSON.stringify({
                 queue: list,
                 index: isRadio() ? 0 : index,
-                source: { key: source?.key ?? null, label: source?.label ?? '', url: source?.url ?? null, type: 'list' },
+                source: {
+                    key: source?.key ?? null,
+                    label: source?.label ?? '',
+                    url: source?.url ?? null,
+                    type: radio ? 'radio' : 'list',
+                    nextUrl: radio ? source.nextUrl : null,
+                },
                 shuffle,
                 repeat,
                 time: now,
@@ -144,13 +167,18 @@ export function createEngine({ audio, storage = null, random = Math.random, medi
         }
     }
 
-    /** رادیو: آهنگ تصادفی از سرور. next باید Promise<track|null> برگرداند. */
-    async function startRadio(next, src = {}) {
+    /**
+     * رادیو: آهنگ تصادفی از سرور. next یا تابع async برمی‌گرداند آهنگ است، یا نشانی (string) که
+     * موتور خودش با ?exclude= صدا می‌زند؛ حالت نشانی بعد از رفرش هم بازیابی می‌شود.
+     */
+    async function startRadio(nextOrUrl, src = {}) {
+        const nextUrl = typeof nextOrUrl === 'string' ? nextOrUrl : null;
+        const next = nextUrl ? radioNext(nextUrl) : nextOrUrl;
         const track = await next();
         if (!track) return false;
         queue = [];
         index = -1;
-        source = { key: 'radio', type: 'radio', ...src, next };
+        source = { key: 'radio', type: 'radio', ...src, next, nextUrl };
         history.length = 0;
         skips = 0;
         await start(track);
@@ -291,6 +319,20 @@ export function createEngine({ audio, storage = null, random = Math.random, medi
         shuffle = Boolean(saved.shuffle);
         repeat = Boolean(saved.repeat);
         pendingSeek = Number(saved.time) || 0;
+
+        if (saved.source?.type === 'radio' && saved.source.nextUrl) {
+            // رادیوی بازیابی‌شده: همان آهنگ جاری (مکث‌شده) و بعدی‌ها باز از سرور.
+            queue = [];
+            index = -1;
+            history.length = 0;
+            source = { ...saved.source, next: radioNext(saved.source.nextUrl) };
+            current = saved.queue[0];
+            audio.src = current.src;
+            updateMediaSession();
+            changed();
+            return true;
+        }
+
         load(saved.queue, { index: saved.index, source: saved.source ?? {}, autoplay: false });
         return true;
     }

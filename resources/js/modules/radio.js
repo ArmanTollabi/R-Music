@@ -1,9 +1,8 @@
-// رادیو: پخش تصادفی آهنگ‌های سایت.
-// - «بعدی» همیشه یک آهنگ تصادفی جدید از سرور می‌گیرد.
-// - «قبلی» به آهنگی برمی‌گردد که واقعاً قبل از این پخش می‌شد (پشته‌ی تاریخچه).
-// - با پایان آهنگ، خودکار آهنگ تصادفی بعدی.
-
-const MAX_SKIPS = 3;
+// رابط صفحه‌ی رادیو روی موتور پخش سراسری (player/engine.js): پخش تصادفی آهنگ‌های سایت.
+// - «بعدی» همیشه یک آهنگ تصادفی جدید از سرور می‌گیرد (موتور آن را با ?exclude= صدا می‌زند).
+// - «قبلی» به آهنگی برمی‌گردد که واقعاً قبل از این پخش می‌شد (تاریخچه‌ی موتور).
+// - با پایان آهنگ، خودکار آهنگ تصادفی بعدی؛ و چون موتور سراسری است، با عوض شدن صفحه ادامه پیدا می‌کند.
+// - خودش صدا پخش نمی‌کند؛ اگر موتور چیز دیگری (مثلاً پلی‌لیست) پخش کند، این رابط بیکار می‌شود.
 
 export function formatTime(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) return '--:--';
@@ -38,8 +37,13 @@ export function createHistory() {
     };
 }
 
-export function initRadio(root, { fetcher = (...a) => fetch(...a) } = {}) {
-    const audio = root.querySelector('[data-radio-audio]');
+import { getEngine } from './player/engine.js';
+
+const RADIO_KEY = 'radio';
+
+export function initRadio(root, { engine = getEngine() } = {}) {
+    if (!engine) return null;
+
     const toggle = root.querySelector('[data-radio-toggle]');
     const prev = root.querySelector('[data-radio-prev]');
     const next = root.querySelector('[data-radio-next]');
@@ -54,30 +58,42 @@ export function initRadio(root, { fetcher = (...a) => fetch(...a) } = {}) {
     const iconPlay = root.querySelector('[data-icon-play]');
     const iconPause = root.querySelector('[data-icon-pause]');
 
-    const history = createHistory();
     const fmt = new Intl.NumberFormat('fa-IR', { useGrouping: false });
     const fa = (text) => text.replace(/\d/g, (d) => fmt.format(Number(d)));
+    const baseTitle = document.title.split('|').pop().trim();
 
     let busy = false;
-    let skips = 0;
     let dragging = false;
+    let shownId = null;
+    let notice = ''; // پیام خطا؛ تا آهنگ تازه یا تلاش دوباره می‌ماند و رندر بعدی پاکش نمی‌کند
 
-    const setStatus = (text) => {
-        statusEl.textContent = text;
+    const source = {
+        key: RADIO_KEY,
+        label: root.dataset.sourceLabel,
+        url: root.dataset.sourceUrl,
     };
 
-    function syncButtons() {
-        const playing = !audio.paused && !audio.ended;
-        // روی عنصر SVG ویژگی hidden کار نمی‌کند؛ باید خود attribute تنظیم شود.
-        iconPlay.toggleAttribute('hidden', playing);
-        iconPause.toggleAttribute('hidden', !playing);
-        toggle.setAttribute('aria-label', playing ? root.dataset.labelPause : root.dataset.labelPlay);
-        root.classList.toggle('is-playing', playing);
-        prev.disabled = !history.canGoBack || busy;
-        next.disabled = busy;
+    const setStatus = (text) => {
+        statusEl.textContent = text ?? '';
+    };
+
+    const isMine = (state) => state.source?.key === RADIO_KEY && Boolean(state.track);
+
+    const paintSeek = () => {
+        const max = Number(seek.max) || 0;
+        const pct = max > 0 ? (Number(seek.value) / max) * 100 : 0;
+        seek.style.setProperty('--seek', `${pct}%`);
+    };
+
+    function resetTime() {
+        seek.value = '0';
+        seek.disabled = true;
+        currentEl.textContent = fa(formatTime(0));
+        durationEl.textContent = '--:--';
+        paintSeek();
     }
 
-    function render(song) {
+    function renderTrack(song) {
         titleEl.textContent = song.title;
         titleEl.href = song.url;
         titleEl.hidden = false;
@@ -95,167 +111,145 @@ export function initRadio(root, { fetcher = (...a) => fetch(...a) } = {}) {
             cover.classList.remove('has-image');
         }
 
-        document.title = `${song.title} | ${document.title.split('|').pop().trim()}`;
-
-        if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
-            navigator.mediaSession.metadata = new MediaMetadata({
-                title: song.title,
-                artist: song.artists.join('، '),
-                artwork: song.cover ? [{ src: song.cover }] : [],
-            });
-        }
+        document.title = `${song.title} | ${baseTitle}`;
     }
 
-    async function load(song) {
-        render(song);
-        audio.src = song.src;
-        setStatus(root.dataset.msgLoading);
-        try {
-            await audio.play();
-            setStatus('');
-        } catch (error) {
-            // مرورگر پخش خودکار را نپذیرفت؛ کاربر باید دکمه‌ی پخش را بزند.
-            setStatus(root.dataset.msgIdle);
-        }
-        syncButtons();
+    function renderIdle() {
+        shownId = null;
+        titleEl.hidden = true;
+        titleEl.textContent = '';
+        artistsEl.textContent = '';
+        artistsEl.hidden = true;
+        image.removeAttribute('src');
+        image.hidden = true;
+        cover.classList.remove('has-image');
+        resetTime();
+        setStatus(root.dataset.msgIdle);
     }
 
-    async function fetchRandom() {
-        const excludeId = history.current ? history.current.id : 0;
-        const response = await fetcher(`${root.dataset.url}?exclude=${excludeId}`, {
-            headers: { Accept: 'application/json' },
-        });
-        const data = await response.json();
-        if (!response.ok) {
-            const error = new Error(data.message || 'failed');
-            error.userMessage = data.message;
-            throw error;
+    function render(state) {
+        const mine = isMine(state);
+        const playing = mine && state.playing;
+
+        // روی عنصر SVG ویژگی hidden کار نمی‌کند؛ باید خود attribute تنظیم شود.
+        iconPlay.toggleAttribute('hidden', playing);
+        iconPause.toggleAttribute('hidden', !playing);
+        toggle.setAttribute('aria-label', playing ? root.dataset.labelPause : root.dataset.labelPlay);
+        root.classList.toggle('is-playing', playing);
+
+        if (mine) {
+            if (shownId !== state.track.id) {
+                shownId = state.track.id;
+                notice = '';
+                renderTrack(state.track);
+                resetTime();
+            }
+            if (state.loading) setStatus(root.dataset.msgLoading);
+            else setStatus(notice || (playing ? '' : root.dataset.msgIdle));
+        } else if (shownId !== null) {
+            renderIdle();
+        } else if (notice) {
+            setStatus(notice);
         }
-        return data;
+
+        prev.disabled = !mine || !state.canGoBack || busy;
+        next.disabled = busy;
     }
 
-    async function playNext() {
+    function renderTime({ currentTime, duration }) {
+        if (!isMine(engine.snapshot())) return;
+        if (Number.isFinite(duration) && duration > 0) {
+            seek.disabled = false;
+            seek.max = String(Math.floor(duration));
+            durationEl.textContent = fa(formatTime(duration));
+        }
+        currentEl.textContent = dragging ? currentEl.textContent : fa(formatTime(currentTime));
+        if (!dragging) seek.value = String(Math.floor(currentTime));
+        paintSeek();
+    }
+
+    const mine = () => isMine(engine.snapshot());
+
+    /** رادیو را از اول شروع می‌کند، یا (اگر در حال پخش رادیو هستیم) آهنگ تصادفی بعدی را می‌گیرد. */
+    async function advance() {
         if (busy) return;
         busy = true;
-        syncButtons();
+        notice = '';
+        render(engine.snapshot());
         setStatus(root.dataset.msgLoading);
+
         try {
-            const song = await fetchRandom();
-            history.push(song);
-            await load(song);
+            if (mine()) {
+                await engine.next();
+            } else {
+                await engine.startRadio(root.dataset.url, source);
+            }
         } catch (error) {
-            setStatus(error.userMessage || root.dataset.msgFetchError);
+            notice = error.userMessage || root.dataset.msgFetchError;
         } finally {
             busy = false;
-            syncButtons();
+            render(engine.snapshot());
         }
-    }
-
-    function playPrevious() {
-        const song = history.back();
-        if (song) load(song);
     }
 
     toggle.addEventListener('click', () => {
-        if (!history.current) {
-            playNext();
+        if (!mine()) {
+            advance();
             return;
         }
-        if (audio.paused) audio.play().catch(() => {});
-        else audio.pause();
+        engine.toggle();
     });
 
-    next.addEventListener('click', playNext);
-    prev.addEventListener('click', playPrevious);
-
-    audio.addEventListener('play', syncButtons);
-    audio.addEventListener('pause', syncButtons);
-    audio.addEventListener('ended', () => {
-        skips = 0;
-        playNext();
+    next.addEventListener('click', advance);
+    prev.addEventListener('click', () => {
+        if (mine()) engine.previous();
     });
 
-    // فایلی که پخش نشد: آهنگ بعدی، با سقف تلاش تا حلقه‌ی بی‌پایان نشود.
-    audio.addEventListener('error', () => {
-        if (!audio.getAttribute('src')) return;
-        skips += 1;
-        if (skips > MAX_SKIPS) {
-            setStatus(root.dataset.msgFetchError);
-            skips = 0;
-            return;
-        }
-        setStatus(root.dataset.msgError);
-        playNext();
-    });
-
-    audio.addEventListener('playing', () => {
-        skips = 0;
-    });
-
-    const paintSeek = () => {
-        const max = Number(seek.max) || 0;
-        const pct = max > 0 ? (Number(seek.value) / max) * 100 : 0;
-        seek.style.setProperty('--seek', `${pct}%`);
-    };
-
-    const syncDuration = () => {
-        if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-        seek.disabled = false;
-        seek.max = String(Math.floor(audio.duration));
-        durationEl.textContent = fa(formatTime(audio.duration));
-        paintSeek();
-    };
-
-    audio.addEventListener('loadedmetadata', syncDuration);
-    audio.addEventListener('durationchange', syncDuration);
-
-    // آهنگ تازه: نوار از صفر شروع می‌شود تا وقتی متادیتا برسد.
-    audio.addEventListener('emptied', () => {
-        seek.value = '0';
-        seek.disabled = true;
-        currentEl.textContent = fa(formatTime(0));
-        durationEl.textContent = '--:--';
-        paintSeek();
-    });
-
-    audio.addEventListener('timeupdate', () => {
-        currentEl.textContent = fa(formatTime(audio.currentTime));
-        if (!dragging) {
-            seek.value = String(Math.floor(audio.currentTime));
-            paintSeek();
-        }
-    });
-
-    // کشیدن نوار: زمان نمایش داده می‌شود و همان لحظه روی آهنگ هم اعمال می‌شود (جلو و عقب).
     seek.addEventListener('input', () => {
         dragging = true;
         currentEl.textContent = fa(formatTime(Number(seek.value)));
         paintSeek();
     });
     seek.addEventListener('change', () => {
-        audio.currentTime = Number(seek.value);
+        if (mine()) engine.seek(Number(seek.value));
         dragging = false;
     });
 
     // دکمه‌های ۱۰ ثانیه جلو/عقب (کلیدهای ← و → هم روی خود نوار کار می‌کنند).
     const skip = (delta) => {
-        if (!Number.isFinite(audio.duration)) return;
-        audio.currentTime = Math.min(Math.max(0, audio.currentTime + delta), audio.duration);
+        const state = engine.snapshot();
+        if (!isMine(state) || !Number.isFinite(state.duration) || state.duration <= 0) return;
+        engine.seek(Math.min(Math.max(0, state.currentTime + delta), state.duration));
     };
-    root.querySelector('[data-radio-back]')?.addEventListener('click', () => skip(-10));
-    root.querySelector('[data-radio-forward]')?.addEventListener('click', () => skip(10));
+    const backButton = root.querySelector('[data-radio-back]');
+    const forwardButton = root.querySelector('[data-radio-forward]');
+    const onBack = () => skip(-10);
+    const onForward = () => skip(10);
+    backButton?.addEventListener('click', onBack);
+    forwardButton?.addEventListener('click', onForward);
 
-    if ('mediaSession' in navigator) {
-        try {
-            navigator.mediaSession.setActionHandler('nexttrack', playNext);
-            navigator.mediaSession.setActionHandler('previoustrack', () => history.canGoBack && playPrevious());
-        } catch (error) {
-            // بعضی مرورگرها این اکشن‌ها را ندارند؛ مشکلی نیست.
-        }
-    }
+    const offs = [
+        engine.on('change', render),
+        engine.on('time', renderTime),
+        engine.on('error', ({ reason }) => {
+            if (!mine()) return;
+            notice = reason === 'radio' ? root.dataset.msgFetchError : root.dataset.msgError;
+            setStatus(notice);
+        }),
+    ];
 
-    syncButtons();
-    return { history, playNext, playPrevious };
+    resetTime();
+    render(engine.snapshot());
+
+    return {
+        advance,
+        /** رها کردن شنونده‌ها هنگام عوض شدن صفحه. */
+        destroy() {
+            offs.forEach((off) => off());
+            backButton?.removeEventListener('click', onBack);
+            forwardButton?.removeEventListener('click', onForward);
+        },
+    };
 }
 
 if (typeof document !== 'undefined') {
