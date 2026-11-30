@@ -6,6 +6,9 @@
     data-label-play="{{ __('site.radio.play') }}"
     data-label-pause="{{ __('site.radio.pause') }}"
     data-msg-instrumental="{{ __('site.player.instrumental') }}"
+    data-label-mute="{{ __('site.player.mute') }}"
+    data-label-unmute="{{ __('site.player.unmute') }}"
+    data-msg-volume="{{ __('site.player.volume_value', ['percent' => ':percent']) }}"
     data-msg-source="{{ __('site.player.source', ['label' => ':label']) }}"
     hidden
 >
@@ -41,6 +44,15 @@
         </div>
 
         <span class="pbar__time pbar__time--end" data-pbar-duration dir="ltr">{{ __('site.radio.unknown_time') }}</span>
+
+        <div class="pbar__volume">
+            <button type="button" class="pbar__btn pbar__btn--volume" data-pbar-mute aria-label="{{ __('site.player.mute') }}">
+                <svg data-vol-icon="off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+                <svg data-vol-icon="low" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/></svg>
+                <svg data-vol-icon="high" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+            </button>
+            <input type="range" class="pbar__volume-range" min="0" max="100" step="5" value="100" aria-label="{{ __('site.player.volume') }}" data-pbar-volume>
+        </div>
 
         <button type="button" class="pbar__btn pbar__btn--close" data-pbar-close aria-label="{{ __('site.player.close') }}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>

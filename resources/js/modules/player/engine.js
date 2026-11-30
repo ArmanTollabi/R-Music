@@ -11,9 +11,12 @@
 export const MAX_SKIPS = 3;
 export const RESTART_AFTER = 3;
 export const STORAGE_KEY = 'rm-player';
+export const VOLUME_KEY = 'rm-player-volume';
+export const DEFAULT_VOLUME = 1;
+const RESTORE_VOLUME = 0.5; // بعد از «بی‌صدا» با صدای صفر، بی‌صدا که برداشته شود به این مقدار برمی‌گردد
 const SAVE_EVERY = 5;
 
-export function createEngine({ audio, storage = null, random = Math.random, mediaSession = null, fetcher = (...args) => fetch(...args) } = {}) {
+export function createEngine({ audio, storage = null, prefs = null, random = Math.random, mediaSession = null, fetcher = (...args) => fetch(...args) } = {}) {
     const listeners = { change: new Set(), time: new Set(), error: new Set(), end: new Set() };
 
     let queue = [];
@@ -27,6 +30,8 @@ export function createEngine({ audio, storage = null, random = Math.random, medi
     let loading = false;
     let lastSaved = 0;
     let pendingSeek = null;
+    let volume = DEFAULT_VOLUME; // ۰ تا ۱
+    let muted = false;
 
     const emit = (name, detail) => listeners[name].forEach((fn) => fn(detail));
     const isRadio = () => source?.type === 'radio';
@@ -61,6 +66,8 @@ export function createEngine({ audio, storage = null, random = Math.random, medi
             hasPrevious: hasPrevious(),
             // رادیو: «قبلی» فقط وقتی آهنگ واقعاً قبلی در تاریخچه هست معنا دارد.
             canGoBack: history.length > 0,
+            volume,
+            muted,
         };
     }
 
@@ -290,6 +297,41 @@ export function createEngine({ audio, storage = null, random = Math.random, medi
     }
 
     /** پخش را کامل می‌بندد (دکمه‌ی بستن نوار). */
+    const clamp01 = (value) => Math.min(1, Math.max(0, Number(value) || 0));
+
+    function applyVolume() {
+        audio.volume = volume;
+        audio.muted = muted;
+    }
+
+    // ترجیح صدا مال کاربر است نه آهنگ، پس جدا از وضعیت صف و در prefs (localStorage) ذخیره می‌شود.
+    function saveVolume() {
+        if (!prefs) return;
+        try {
+            prefs.setItem(VOLUME_KEY, JSON.stringify({ volume, muted }));
+        } catch (error) {
+            // حافظه پر یا بسته است؛ فقط ماندگار نمی‌شود.
+        }
+    }
+
+    function setVolume(value) {
+        volume = clamp01(value);
+        if (volume > 0) muted = false;
+        applyVolume();
+        saveVolume();
+        emit('change', snapshot());
+    }
+
+    function setMuted(value) {
+        muted = Boolean(value);
+        if (!muted && volume === 0) volume = RESTORE_VOLUME;
+        applyVolume();
+        saveVolume();
+        emit('change', snapshot());
+    }
+
+    const toggleMute = () => setMuted(!(muted || volume === 0));
+
     function stop() {
         audio.pause();
         audio.removeAttribute('src');
@@ -378,6 +420,19 @@ export function createEngine({ audio, storage = null, random = Math.random, medi
         next();
     });
 
+    // صدای ذخیره‌شده‌ی کاربر؛ داده‌ی خراب نادیده گرفته می‌شود.
+    try {
+        const savedVolume = JSON.parse(prefs?.getItem(VOLUME_KEY) || 'null');
+        if (savedVolume && typeof savedVolume === 'object') {
+            volume = clamp01(savedVolume.volume ?? DEFAULT_VOLUME);
+            muted = savedVolume.muted === true;
+        }
+    } catch (error) {
+        volume = DEFAULT_VOLUME;
+        muted = false;
+    }
+    applyVolume();
+
     if (mediaSession) {
         const handlers = {
             play,
@@ -395,7 +450,7 @@ export function createEngine({ audio, storage = null, random = Math.random, medi
         });
     }
 
-    return { on, snapshot, load, startRadio, playIndex, next, previous, play, pause, toggle, seek, setShuffle, setRepeat, stop, restore };
+    return { on, snapshot, load, startRadio, playIndex, next, previous, play, pause, toggle, seek, setShuffle, setRepeat, setVolume, setMuted, toggleMute, stop, restore };
 }
 
 let instance = null;
@@ -415,9 +470,17 @@ export function getEngine() {
         storage = null;
     }
 
+    let prefs = null;
+    try {
+        prefs = window.localStorage;
+    } catch (error) {
+        prefs = null;
+    }
+
     instance = createEngine({
         audio,
         storage,
+        prefs,
         mediaSession: 'mediaSession' in navigator ? navigator.mediaSession : null,
     });
 

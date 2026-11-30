@@ -113,6 +113,10 @@ return [
         'close' => 'بستن پخش‌کننده',
         'source' => 'از :label',
         'instrumental' => 'بی‌کلام',
+        'volume' => 'میزان صدا',
+        'volume_value' => ':percent٪',
+        'mute' => 'قطع صدا',
+        'unmute' => 'وصل صدا',
     ],
 
     'radio' => [

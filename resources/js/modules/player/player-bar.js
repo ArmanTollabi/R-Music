@@ -17,6 +17,9 @@ export function initPlayerBar(root, engine) {
     const cover = q('cover');
     const currentEl = q('current');
     const durationEl = q('duration');
+    const muteBtn = q('mute');
+    const volumeEl = q('volume');
+    const volumeIcons = [...root.querySelectorAll('[data-vol-icon]')];
     const iconPlay = root.querySelector('[data-icon-play]');
     const iconPause = root.querySelector('[data-icon-pause]');
 
@@ -24,12 +27,30 @@ export function initPlayerBar(root, engine) {
     const fa = (text) => text.replace(/\d/g, (d) => fmt.format(Number(d)));
 
     let dragging = false;
+    let draggingVolume = false;
     let shownTrackId = null;
 
     const paintSeek = () => {
         const max = Number(seek.max) || 0;
         seek.style.setProperty('--seek', `${max > 0 ? (Number(seek.value) / max) * 100 : 0}%`);
     };
+
+    // صدا: وقتی بی‌صدا یا صفر است نوار روی صفر می‌رود، بی‌آنکه مقدار ذخیره‌شده عوض شود.
+    function renderVolume({ volume, muted }) {
+        const silent = muted || volume === 0;
+        const percent = silent ? 0 : Math.round(volume * 100);
+        const level = silent ? 'off' : volume < 0.5 ? 'low' : 'high';
+
+        if (!draggingVolume) volumeEl.value = String(percent);
+        const shown = draggingVolume ? Number(volumeEl.value) : percent;
+        volumeEl.style.setProperty('--vol', `${shown}%`);
+        volumeEl.setAttribute('aria-valuetext', fa((root.dataset.msgVolume ?? ':percent').replace(':percent', String(shown))));
+
+        volumeIcons.forEach((icon) => icon.toggleAttribute('hidden', icon.dataset.volIcon !== level));
+        muteBtn.setAttribute('aria-label', silent ? root.dataset.labelUnmute : root.dataset.labelMute);
+        muteBtn.setAttribute('aria-pressed', silent ? 'true' : 'false');
+        root.classList.toggle('is-muted', silent);
+    }
 
     function renderTrack(state) {
         const { track, source } = state;
@@ -60,6 +81,7 @@ export function initPlayerBar(root, engine) {
     }
 
     function render(state) {
+        renderVolume(state);
         const visible = Boolean(state.track);
         root.hidden = !visible;
         document.body.classList.toggle('has-player-bar', visible);
@@ -100,6 +122,16 @@ export function initPlayerBar(root, engine) {
     prev.addEventListener('click', () => engine.previous());
     next.addEventListener('click', () => engine.next());
     close.addEventListener('click', () => engine.stop());
+
+    muteBtn.addEventListener('click', () => engine.toggleMute());
+    volumeEl.addEventListener('input', () => {
+        draggingVolume = true;
+        engine.setVolume(Number(volumeEl.value) / 100);
+    });
+    volumeEl.addEventListener('change', () => {
+        draggingVolume = false;
+        renderVolume(engine.snapshot());
+    });
 
     seek.addEventListener('input', () => {
         dragging = true;

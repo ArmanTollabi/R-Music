@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { createEngine, STORAGE_KEY, MAX_SKIPS } from '../../resources/js/modules/player/engine.js';
+import { createEngine, STORAGE_KEY, MAX_SKIPS, VOLUME_KEY } from '../../resources/js/modules/player/engine.js';
 
 class FakeAudio extends EventTarget {
-    constructor() { super(); this.paused = true; this.ended = false; this.currentTime = 0; this.duration = NaN; this._src = null; this.failPlay = false; }
+    constructor() { super(); this.paused = true; this.ended = false; this.currentTime = 0; this.duration = NaN; this._src = null; this.failPlay = false; this.volume = 1; this.muted = false; }
     get src() { return this._src; }
     set src(v) { this._src = v; this.currentTime = 0; }
     getAttribute(n) { return n === 'src' ? this._src : null; }
@@ -18,7 +18,7 @@ const t = (id) => ({ id, title: 'T' + id, artists: id % 2 ? ['A'] : [], url: '/s
 const tick = () => new Promise((r) => setTimeout(r, 0));
 let pass = 0;
 const test = async (name, fn) => { try { await fn(); pass++; console.log('PASS', name); } catch (e) { console.log('FAIL', name, e.message); process.exitCode = 1; } };
-const make = (opts = {}) => { const audio = new FakeAudio(); const storage = opts.storage ?? null; return { audio, storage, e: createEngine({ audio, storage, random: opts.random, fetcher: opts.fetcher }) }; };
+const make = (opts = {}) => { const audio = new FakeAudio(); const storage = opts.storage ?? null; return { audio, storage, e: createEngine({ audio, storage, prefs: opts.prefs ?? null, random: opts.random, fetcher: opts.fetcher }) }; };
 
 await test('load plays first track and reports snapshot', async () => {
     const { e, audio } = make();
@@ -153,5 +153,40 @@ await test('radio by url persists as radio and restores with working next', asyn
     const f2 = radioFetcher(); const b = make({ storage, fetcher: f2 }); assert.equal(b.e.restore(), true); await tick();
     const s = b.e.snapshot(); assert.equal(s.source.type, 'radio'); assert.equal(s.track.id, 11); assert.equal(s.playing, false); assert.equal(s.hasNext, true);
     await b.e.next(); assert.equal(f2.calls[0], '/radio/next?exclude=11'); assert.equal(b.e.snapshot().track.id, 11 /* fetcher دوم از اول می‌شمارد */);
+});
+
+await test('volume defaults to full and is clamped', async () => {
+    const { e, audio } = make();
+    assert.equal(e.snapshot().volume, 1); assert.equal(e.snapshot().muted, false);
+    e.setVolume(0.4); assert.equal(audio.volume, 0.4); assert.equal(e.snapshot().volume, 0.4);
+    e.setVolume(5); assert.equal(audio.volume, 1);
+    e.setVolume(-2); assert.equal(audio.volume, 0);
+    e.setVolume('abc'); assert.equal(audio.volume, 0);
+});
+await test('volume change emits change and raising it unmutes', async () => {
+    const { e, audio } = make(); let n = 0; let last; e.on('change', (s) => { n++; last = s; });
+    e.setMuted(true); assert.equal(audio.muted, true); assert.equal(last.muted, true);
+    e.setVolume(0.6); assert.equal(audio.muted, false); assert.equal(last.muted, false); assert.equal(last.volume, 0.6); assert.ok(n >= 2);
+});
+await test('toggleMute keeps volume, and from zero restores half', async () => {
+    const { e, audio } = make();
+    e.setVolume(0.7); e.toggleMute(); assert.equal(audio.muted, true); assert.equal(e.snapshot().volume, 0.7);
+    e.toggleMute(); assert.equal(audio.muted, false); assert.equal(audio.volume, 0.7);
+    e.setVolume(0); e.toggleMute(); assert.equal(audio.muted, false); assert.equal(audio.volume, 0.5);
+});
+await test('volume is saved and restored from prefs, separate from queue storage', async () => {
+    const prefs = mem(); const storage = mem();
+    const a = make({ prefs, storage }); a.e.setVolume(0.3); a.e.setMuted(true);
+    assert.deepEqual(JSON.parse(prefs.m.get(VOLUME_KEY)), { volume: 0.3, muted: true });
+    assert.equal(storage.m.has(VOLUME_KEY), false);
+    const b = make({ prefs, storage }); assert.equal(b.audio.volume, 0.3); assert.equal(b.audio.muted, true); assert.equal(b.e.snapshot().volume, 0.3);
+});
+await test('corrupt or out-of-range saved volume falls back safely', async () => {
+    const p1 = mem(); p1.setItem(VOLUME_KEY, '{oops'); const a = make({ prefs: p1 }); assert.equal(a.audio.volume, 1); assert.equal(a.audio.muted, false);
+    const p2 = mem(); p2.setItem(VOLUME_KEY, JSON.stringify({ volume: 9, muted: 'yes' })); const b = make({ prefs: p2 }); assert.equal(b.audio.volume, 1); assert.equal(b.audio.muted, false);
+});
+await test('volume survives stop and new tracks (it is the user preference)', async () => {
+    const { e, audio } = make(); e.setVolume(0.2); e.load([t(1), t(2)]); await tick(); e.next(); await tick(); e.stop();
+    assert.equal(audio.volume, 0.2); assert.equal(e.snapshot().volume, 0.2);
 });
 console.log('passed', pass);

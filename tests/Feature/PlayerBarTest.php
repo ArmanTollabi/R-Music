@@ -27,6 +27,16 @@ class PlayerBarTest extends TestCase
         $this->assertMatchesRegularExpression('/data-player-bar[\s\S]*?\bhidden\b\s*>/', $html);
     }
 
+    public function test_player_bar_has_accessible_volume_controls(): void
+    {
+        $html = $this->get(route('home'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-pbar-mute', $html);
+        $this->assertStringContainsString('data-pbar-volume', $html);
+        $this->assertStringContainsString('aria-label="'.__('site.player.volume').'"', $html);
+        $this->assertStringContainsString('aria-label="'.__('site.player.mute').'"', $html);
+    }
+
     public function test_player_bar_is_present_on_playlists_and_radio_pages(): void
     {
         $this->get(route('playlists.index'))->assertOk()->assertSee('data-player-bar', false);
