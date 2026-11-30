@@ -1,10 +1,12 @@
 // «پلی‌لیست‌های من»: به‌روزرسانی صفحه بعد از ساخت/ویرایش، حذف پلی‌لیست و برداشتن آهنگ؛ همه ایجکسی.
 // حذف‌ها فرم data-confirm هستند: اول مودال تأیید (confirm-modal.js) و بعد این فایل درخواست را می‌فرستد.
+import { onPage } from './page.js';
+
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 const nf = new Intl.NumberFormat('fa-IR', { useGrouping: false });
 const toEnglish = (text) => text.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 
-export function initDashboardPlaylists(root, { fetcher = (...a) => fetch(...a) } = {}) {
+export function initDashboardPlaylists(root, { fetcher = (...a) => fetch(...a), signal } = {}) {
     const page = root.dataset.page;
     const grid = root.querySelector('[data-playlists-grid]');
     const empty = root.querySelector('[data-playlists-empty]');
@@ -89,7 +91,7 @@ export function initDashboardPlaylists(root, { fetcher = (...a) => fetch(...a) }
         }
 
         say(data.message ?? '');
-    });
+    }, { signal });
 
     // --- حذف پلی‌لیست و برداشتن آهنگ ---
     root.addEventListener('submit', async (event) => {
@@ -144,6 +146,4 @@ export function initDashboardPlaylists(root, { fetcher = (...a) => fetch(...a) }
     });
 }
 
-if (typeof document !== 'undefined') {
-    document.querySelectorAll('[data-playlists-root]').forEach((root) => initDashboardPlaylists(root));
-}
+onPage('[data-playlists-root]', (root, { signal }) => initDashboardPlaylists(root, { signal }));

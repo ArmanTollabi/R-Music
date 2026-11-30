@@ -24,12 +24,20 @@ class PjaxMarkerTest extends TestCase
         }
     }
 
-    public function test_dashboard_and_auth_pages_are_not_pjax(): void
+    public function test_dashboard_pages_are_pjax_enabled_and_sidebar_is_inside_main(): void
     {
-        $this->actingAs(User::factory()->create())->get(route('dashboard.playlists.index'))
-            ->assertOk()->assertSee('<meta name="site-pjax" content="0">', false);
+        $this->actingAs(User::factory()->create());
 
-        $this->post(route('logout'));
+        foreach ([route('dashboard.profile'), route('dashboard.likes'), route('dashboard.playlists.index')] as $url) {
+            $html = $this->get($url)->assertOk()->assertSee('<meta name="site-pjax" content="1">', false)->getContent();
+
+            $this->assertGreaterThan(strpos($html, '<main id="main"'), strpos($html, 'dashboard__nav'));
+            $this->assertLessThan(strpos($html, '</main>'), strpos($html, 'dashboard__nav'));
+        }
+    }
+
+    public function test_auth_pages_are_not_pjax(): void
+    {
         $this->get(route('login'))->assertOk()->assertSee('<meta name="site-pjax" content="0">', false);
     }
 

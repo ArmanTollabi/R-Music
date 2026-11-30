@@ -4,13 +4,13 @@
 //
 // هر جا مطمئن نباشیم، ناوبری عادی مرورگر انجام می‌شود (نه خطا، نه صفحه‌ی نیمه‌کاره):
 //   - لینک‌های خارجی، دانلود/استریم، target، کلید Ctrl/⌘/Shift، کلیک غیر چپ، data-no-pjax
-//   - مسیرهای داشبورد، ادمین، ورود/ثبت‌نام/خروج و فرم‌ها (فقط لینک‌ها)
+//   - مسیرهای ادمین، ورود/ثبت‌نام/خروج و فرم‌ها (فقط لینک‌ها)
 //   - پاسخ غیر ۲xx، غیر HTML، یا صفحه‌ای که نشانگر <meta name="site-pjax" content="1"> ندارد
 //   - اگر فایل‌های CSS/JS صفحه‌ی مقصد با صفحه‌ی فعلی فرق دارد (نسخه‌ی تازه‌ی سایت)
 // فعال‌سازی در app.js است (فقط روی صفحه‌هایی که نشانگر site-pjax=1 دارند)؛ خاموش کردن کامل: همان یک بلوک را از app.js بردارید.
 import { mount, unmount } from './page.js';
 
-export const EXCLUDED_PREFIXES = ['/dashboard', '/admin', '/login', '/register', '/logout', '/forgot-password', '/reset-password', '/email', '/storage', '/up'];
+export const EXCLUDED_PREFIXES = ['/admin', '/login', '/register', '/logout', '/forgot-password', '/reset-password', '/email', '/storage', '/up'];
 const EXCLUDED_PATTERN = /\/(download|stream)(\/|$)/;
 const FILE_EXTENSION = /\.[a-z0-9]{2,5}$/i;
 const ASSET_SELECTOR = 'link[rel="stylesheet"][href], script[src]';
