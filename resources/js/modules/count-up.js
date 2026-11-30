@@ -1,4 +1,6 @@
 // شمارش عددها از صفر تا مقدار واقعی. عدد نهایی همیشه داخل HTML هست؛ اگر کاربر «کاهش حرکت» را روشن کرده باشد، انیمیشن اجرا نمی‌شود.
+import { onPage } from './page.js';
+
 const formatter = new Intl.NumberFormat('fa-IR');
 const DURATION = 1400;
 
@@ -29,9 +31,12 @@ const animate = (element) => {
     requestAnimationFrame(frame);
 };
 
-const elements = document.querySelectorAll('[data-count-to]');
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-if (elements.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+// هر عدد وقتی در دید آمد شمارش می‌شود؛ با عوض شدن صفحه (PJAX) observer رها می‌شود.
+onPage('[data-count-to]', (element) => {
+    if (reduceMotion() || typeof IntersectionObserver === 'undefined') return null;
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) {
@@ -41,5 +46,7 @@ if (elements.length && !window.matchMedia('(prefers-reduced-motion: reduce)').ma
         });
     }, { threshold: 0.4 });
 
-    elements.forEach((element) => observer.observe(element));
-}
+    observer.observe(element);
+
+    return { destroy: () => observer.disconnect() };
+});

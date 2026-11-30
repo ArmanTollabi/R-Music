@@ -38,6 +38,7 @@ export function createHistory() {
 }
 
 import { getEngine } from './player/engine.js';
+import { onPage } from './page.js';
 
 const RADIO_KEY = 'radio';
 
@@ -253,5 +254,5 @@ export function initRadio(root, { engine = getEngine() } = {}) {
 }
 
 if (typeof document !== 'undefined') {
-    document.querySelectorAll('[data-radio]').forEach((el) => initRadio(el));
+    onPage('[data-radio]', (el) => initRadio(el));
 }

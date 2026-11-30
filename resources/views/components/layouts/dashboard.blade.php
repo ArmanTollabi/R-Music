@@ -1,6 +1,6 @@
 @props(['title' => null])
 
-<x-layouts.app :title="$title" robots="noindex,nofollow">
+<x-layouts.app :title="$title" robots="noindex,nofollow" :pjax="false">
     <div class="container-page dashboard">
         <aside class="dashboard__side">
             <div class="dashboard__user">

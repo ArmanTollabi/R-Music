@@ -8,6 +8,8 @@
     <meta name="robots" content="{{ $robots }}">
     <link rel="canonical" href="{{ $canonicalUrl }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    {{-- نشانگر ناوبری PJAX (modules/pjax.js): فقط صفحه‌هایی که با 1 نشان داده شوند بدون بارگذاری کامل عوض می‌شوند. --}}
+    <meta name="site-pjax" content="{{ $pjax ? '1' : '0' }}">
 
     <meta property="og:site_name" content="{{ __('site.name') }}">
     <meta property="og:locale" content="fa_IR">

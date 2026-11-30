@@ -1,5 +1,7 @@
 // پیام‌های فلش بالای صفحه. موفقیت بعد از چند ثانیه بسته می‌شود؛ با رفتن موس یا فوکوس کیبورد روی پیام، شمارش متوقف می‌شود.
 // مقدار TIMEOUT باید با طول انیمیشن نوار پیشرفت در components.css (--toast-time) یکی باشد.
+import { onPage } from './page.js';
+
 const TIMEOUT = 5000;
 const LEAVE_MS = 250;
 
@@ -21,7 +23,7 @@ const dismiss = (toast) => {
     setTimeout(() => toast.remove(), LEAVE_MS);
 };
 
-document.querySelectorAll('[data-toast]').forEach((toast) => {
+onPage('[data-toast]', (toast) => {
     toast.querySelector('[data-toast-close]')?.addEventListener('click', () => dismiss(toast));
 
     if (!toast.hasAttribute('data-toast-autohide')) {

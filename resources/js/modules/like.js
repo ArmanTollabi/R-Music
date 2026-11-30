@@ -1,3 +1,4 @@
+import { onPage } from './page.js';
 // پسند و حذف پسند به‌صورت ایجکسی. بدون جاوااسکریپت، فرم‌ها همچنان با ارسال عادی کار می‌کنند.
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 const nf = new Intl.NumberFormat('fa-IR', { useGrouping: false });
@@ -93,5 +94,7 @@ export function initLikeForm(form, { fetcher = (...a) => fetch(...a), onLeave = 
 }
 
 if (typeof document !== 'undefined') {
-    document.querySelectorAll('[data-like-form]').forEach((form) => initLikeForm(form));
+    onPage('[data-like-form]', (form) => {
+        initLikeForm(form);
+    });
 }

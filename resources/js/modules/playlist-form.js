@@ -1,10 +1,11 @@
+import { onPage } from './page.js';
 // مودال مشترک ساخت و ویرایش پلی‌لیست (داشبورد و صفحه‌ی آهنگ).
 // باز کردن: کلیک روی [data-playlist-open] (data-mode = create | edit) یا رویداد document «playlist:open».
 // نتیجه: رویداد document «playlist:saved» با detail = { mode, origin, data }.
 // آپلود و برش کاور را همان image-upload.js انجام می‌دهد؛ اینجا فقط توکن و نشانه‌ی حذف خوانده می‌شود.
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
-export function initPlaylistForm(modal, { fetcher = (...a) => fetch(...a) } = {}) {
+export function initPlaylistForm(modal, { fetcher = (...a) => fetch(...a), signal } = {}) {
     const form = modal.querySelector('[data-playlist-form]');
     const heading = modal.querySelector('[data-playlist-form-title]');
     const save = modal.querySelector('[data-playlist-save]');
@@ -102,9 +103,9 @@ export function initPlaylistForm(modal, { fetcher = (...a) => fetch(...a) } = {}
             visibility: d.visibility,
             coverUrl: d.coverUrl,
         });
-    });
+    }, { signal });
 
-    document.addEventListener('playlist:open', (event) => open(event.detail ?? {}));
+    document.addEventListener('playlist:open', (event) => open(event.detail ?? {}), { signal });
 
     modal.querySelectorAll('[data-playlist-close]').forEach((button) => button.addEventListener('click', close));
 
@@ -166,6 +167,9 @@ export function initPlaylistForm(modal, { fetcher = (...a) => fetch(...a) } = {}
 }
 
 if (typeof document !== 'undefined') {
-    const modal = document.getElementById('playlist-form-modal');
-    if (modal) initPlaylistForm(modal);
+    onPage('#playlist-form-modal', (modal, { signal }) => {
+        initPlaylistForm(modal, { signal });
+
+        return { destroy: () => modal.open && modal.close() };
+    });
 }

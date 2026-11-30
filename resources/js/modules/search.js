@@ -141,6 +141,9 @@ export function initSearch(form, { debounce = DEBOUNCE_MS, fetcher = (...a) => f
         }
     });
 
+    // بعد از ناوبری PJAX: نتایج باز بسته شود.
+    document.addEventListener('site:navigated', () => open(false));
+
     return { cancel };
 }
 

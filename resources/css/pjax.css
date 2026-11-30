@@ -1,0 +1,29 @@
+/* ناوبری PJAX: نوار باریک بالای صفحه هنگام بارگذاری، و فوکوس بی‌حاشیه روی <main> بعد از عوض شدن صفحه. */
+#main:focus {
+    outline: none;
+}
+
+html.pjax-loading::before {
+    content: '';
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 70;
+    height: 3px;
+    background: var(--primary);
+    transform-origin: right center;
+    animation: pjax-bar 1.1s ease-in-out infinite;
+}
+
+@keyframes pjax-bar {
+    0% { transform: scaleX(0.05); }
+    60% { transform: scaleX(0.8); }
+    100% { transform: scaleX(0.95); opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.pjax-loading::before {
+        animation: none;
+        transform: scaleX(0.5);
+    }
+}

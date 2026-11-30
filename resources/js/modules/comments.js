@@ -1,3 +1,4 @@
+import { onPage } from './page.js';
 // ارسال، ویرایش و حذف کامنت به‌صورت ایجکسی. فرم پاسخ و فرم ویرایش زیر/جای کامنتِ انتخاب‌شده باز می‌شود.
 // دسترسی واقعی سمت سرور با CommentPolicy بررسی می‌شود؛ این فایل فقط تجربه‌ی کاربری است.
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
@@ -329,5 +330,7 @@ export function initComments(section, { fetcher = (...a) => fetch(...a) } = {}) 
 }
 
 if (typeof document !== 'undefined') {
-    document.querySelectorAll('[data-comment-section]').forEach((section) => initComments(section));
+    onPage('[data-comment-section]', (section) => {
+        initComments(section);
+    });
 }

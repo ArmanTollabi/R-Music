@@ -1,8 +1,10 @@
 // کاروسل: با موس کشیده می‌شود (لمس، اسکرول طبیعی مرورگر)، دکمه‌های قبلی/بعدی، RTL-aware.
 
+import { onPage } from './page.js';
+
 const DRAG_THRESHOLD = 5;
 
-function init(root) {
+function init(root, { signal } = {}) {
     const track = root.querySelector('[data-carousel-track]');
     const prev = root.querySelector('[data-carousel-prev]');
     const next = root.querySelector('[data-carousel-next]');
@@ -27,7 +29,7 @@ function init(root) {
     next?.addEventListener('click', () => track.scrollBy({ left: dir() * step(), behavior: 'smooth' }));
 
     track.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', update, { signal });
     update();
 
     // کشیدن با موس
@@ -52,15 +54,15 @@ function init(root) {
             track.classList.add('is-dragging');
         }
         if (moved) track.scrollLeft = startScroll - delta;
-    });
+    }, { signal });
 
     const stop = () => {
         if (!dragging) return;
         dragging = false;
         track.classList.remove('is-dragging');
     };
-    window.addEventListener('pointerup', stop);
-    window.addEventListener('pointercancel', stop);
+    window.addEventListener('pointerup', stop, { signal });
+    window.addEventListener('pointercancel', stop, { signal });
 
     // بعد از کشیدن، کلیک روی کارت (لینک) نباید باز شود.
     track.addEventListener('click', (event) => {
@@ -79,4 +81,4 @@ function init(root) {
     });
 }
 
-document.querySelectorAll('[data-carousel]').forEach(init);
+onPage('[data-carousel]', (root, options) => init(root, options));

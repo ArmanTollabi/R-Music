@@ -3,6 +3,7 @@
 // «مال این صفحه» بودن با شناسه‌ی آهنگ تشخیص داده می‌شود؛ اگر همین آهنگ از پلی‌لیست یا رادیو هم پخش شود، همین دکمه آن را کنترل می‌کند.
 import { formatTime } from './radio.js';
 import { getEngine } from './player/engine.js';
+import { onPage } from './page.js';
 
 export function initSongPlay(root, { engine = getEngine() } = {}) {
     const track = JSON.parse(root.dataset.track || 'null');
@@ -95,5 +96,5 @@ export function initSongPlay(root, { engine = getEngine() } = {}) {
 }
 
 if (typeof document !== 'undefined') {
-    document.querySelectorAll('[data-song-play]').forEach((el) => initSongPlay(el));
+    onPage('[data-song-play]', (el) => initSongPlay(el));
 }

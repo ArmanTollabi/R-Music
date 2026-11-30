@@ -15,6 +15,7 @@ class App extends Component
 
     /**
      * @param  bool  $chrome  false یعنی بدون هدر و فوتر (مثل صفحه‌های ورود و ثبت‌نام)
+     * @param  bool  $pjax  false یعنی صفحه با ناوبری PJAX عوض نشود (مثل داشبورد)؛ فقط صفحه‌های عمومی کامل true هستند
      */
     public function __construct(
         public ?string $title = null,
@@ -24,12 +25,15 @@ class App extends Component
         public ?string $ogImage = null,
         public string $ogType = 'website',
         public bool $chrome = true,
+        public bool $pjax = true,
     ) {
         $siteName = __('site.name');
 
         $this->pageTitle = $title ? $title.' | '.$siteName : $siteName;
         $this->pageDescription = $description ?? __('site.description');
         $this->canonicalUrl = $canonical ?? url()->current();
+        // بدون هدر و فوتر (ورود/ثبت‌نام/ادمین) هیچ‌وقت PJAX نیست.
+        $this->pjax = $pjax && $chrome;
     }
 
     public function render(): View

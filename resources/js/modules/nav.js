@@ -64,5 +64,16 @@ if (header) {
             toggle?.focus();
         }
     });
+
+    // بعد از ناوبری PJAX: منوهای باز و پنل موبایل بسته شوند.
+    document.addEventListener('site:navigated', () => {
+        closeDropdowns();
+        const panel = header.querySelector('[data-nav-panel]');
+        const toggle = header.querySelector('[data-nav-toggle]');
+        if (panel?.classList.contains('is-open')) {
+            panel.classList.remove('is-open');
+            toggle?.setAttribute('aria-expanded', 'false');
+        }
+    });
 }
 

@@ -1,12 +1,15 @@
 // انتخاب تصویر، برش توسط کاربر (Cropper.js) و آپلود ایجکسی.
 // سرور فقط یک توکن برمی‌گرداند؛ فایل هنگام ذخیره‌ی فرم اصلی نهایی می‌شود.
+import { onPage } from './page.js';
+
 const MAX_BYTES = 2 * 1024 * 1024;
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-const fields = document.querySelectorAll('[data-image-upload]');
-const modal = document.getElementById('image-crop-modal');
+// راه‌اندازی فیلدهای انتخاب تصویر و مودال برش. هر صفحه یک مودال برش دارد؛ با PJAX برای مودال هر صفحه دوباره اجرا می‌شود.
+function initImageUploads(modal) {
+    const fields = document.querySelectorAll('[data-image-upload]');
+    if (!fields.length) return;
 
-if (fields.length && modal) {
     const stage = modal.querySelector('[data-crop-image]');
     const accept = modal.querySelector('[data-crop-accept]');
     const cancel = modal.querySelector('[data-crop-cancel]');
@@ -256,3 +259,7 @@ if (fields.length && modal) {
         }
     });
 }
+
+onPage('#image-crop-modal', (modal) => {
+    initImageUploads(modal);
+});

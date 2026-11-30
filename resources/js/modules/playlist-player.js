@@ -4,6 +4,7 @@
 // «مال این صفحه» بودن با source.key (مثل playlist:12) تشخیص داده می‌شود؛ اگر موتور چیز دیگری پخش کند، این رابط بیکار است.
 import { formatTime } from './radio.js';
 import { getEngine } from './player/engine.js';
+import { onPage } from './page.js';
 
 export function initPlaylistPlayer(root, { engine = getEngine(), rows = null } = {}) {
     const tracks = JSON.parse(root.dataset.tracks || '[]');
@@ -234,5 +235,5 @@ export function initPlaylistPlayer(root, { engine = getEngine(), rows = null } =
 }
 
 if (typeof document !== 'undefined') {
-    document.querySelectorAll('[data-playlist-player]').forEach((el) => initPlaylistPlayer(el));
+    onPage('[data-playlist-player]', (el) => initPlaylistPlayer(el));
 }

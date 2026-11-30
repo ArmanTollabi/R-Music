@@ -1,9 +1,10 @@
+import { onPage } from './page.js';
 // مودال «افزودن به پلی‌لیست» در صفحه‌ی آهنگ: فهرست پلی‌لیست‌های کاربر، افزودن/برداشتن با یک کلیک و
 // ساخت پلی‌لیست تازه در همان لحظه (مودال دوم از playlist-form.js؛ بعد از ساخت آهنگ خودکار اضافه می‌شود).
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 const nf = new Intl.NumberFormat('fa-IR', { useGrouping: false });
 
-export function initPlaylistPicker(modal, { fetcher = (...a) => fetch(...a) } = {}) {
+export function initPlaylistPicker(modal, { fetcher = (...a) => fetch(...a), signal } = {}) {
     const list = modal.querySelector('[data-picker-list]');
     const loading = modal.querySelector('[data-picker-loading]');
     const empty = modal.querySelector('[data-picker-empty]');
@@ -59,7 +60,7 @@ export function initPlaylistPicker(modal, { fetcher = (...a) => fetch(...a) } = 
 
     document.addEventListener('click', (event) => {
         if (event.target.closest?.('[data-picker-open]')) open();
-    });
+    }, { signal });
 
     modal.querySelectorAll('[data-picker-close]').forEach((button) => button.addEventListener('click', close));
 
@@ -126,12 +127,16 @@ export function initPlaylistPicker(modal, { fetcher = (...a) => fetch(...a) } = 
         }
 
         await load({ quiet: true });
-    });
+    }, { signal });
 
     return { open, close, load };
 }
 
 if (typeof document !== 'undefined') {
-    const modal = document.getElementById('playlist-picker');
-    if (modal) initPlaylistPicker(modal);
+    onPage('#playlist-picker', (modal, { signal }) => {
+        initPlaylistPicker(modal, { signal });
+
+        // صفحه‌ی بعدی عوض می‌شود: مودال باز (اگر باشد) بسته می‌شود.
+        return { destroy: () => modal.open && modal.close() };
+    });
 }
