@@ -128,8 +128,8 @@ if (typeof document !== 'undefined') {
 
     if (root && engine) {
         initPlayerBar(root, engine);
-        // برای امتحان و عیب‌یابی در کنسول: rmPlayer.snapshot()
-        window.rmPlayer = engine;
+        // فقط در حالت توسعه (npm run dev) برای عیب‌یابی در کنسول: rmPlayer.snapshot(). در نسخه‌ی ساخته‌شده وجود ندارد.
+        if (import.meta.env?.DEV) window.rmPlayer = engine;
         engine.restore();
     }
 }

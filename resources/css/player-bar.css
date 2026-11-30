@@ -213,7 +213,7 @@ body.has-player-bar {
     }
 }
 
-/* موبایل: اجزا کمی جمع‌تر تا عنوان جا داشته باشد. */
+/* موبایل: اجزا کمی جمع‌تر تا عنوان جا داشته باشد (دکمه‌ها همچنان حداقل ۴۰ پیکسل). */
 @media (max-width: 26rem) {
     .pbar__inner {
         gap: 0.5rem;
@@ -227,47 +227,11 @@ body.has-player-bar {
     .pbar__controls {
         gap: 0;
     }
+}
 
-    .pbar__btn {
-        width: 2.25rem;
-        height: 2.25rem;
+/* صفحه‌ی خیلی باریک: جلد آلبوم حذف می‌شود تا عنوان و دکمه‌ها جا شوند. */
+@media (max-width: 22rem) {
+    .pbar__cover {
+        display: none;
     }
-
-    .pbar__btn--main {
-        width: 2.75rem;
-        height: 2.75rem;
-    }
-}
-
-/* دکمه‌ی پخش صفحه‌ی آهنگ (جای <audio controls> قبلی). */
-.song-play {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    width: 100%;
-}
-
-.song-play__seek {
-    flex: 1;
-    min-width: 0;
-}
-
-.song-play .radio__btn--main {
-    flex: none;
-}
-
-.song-play.is-playing .radio__btn--main {
-    box-shadow: 0 0 0 6px var(--secondary-border);
-}
-
-.song-play .radio__range {
-    min-width: 3rem;
-}
-
-.song-play .radio__time {
-    min-width: 2.5rem;
-}
-
-.song-play .radio__seek {
-    gap: 0.5rem;
 }
