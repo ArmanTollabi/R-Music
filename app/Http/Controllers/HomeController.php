@@ -38,7 +38,7 @@ class HomeController extends Controller
             });
 
         return view('home', [
-            'suggestions' => Song::query()->randomPick($count)->with('artists')->get(),
+            'suggestions' => Song::query()->dailyPick($count)->with('artists')->get(),
             'sections' => $sections,
             // جدیدترین پلی‌لیست‌های عمومی که آهنگ منتشرشده دارند.
             'playlists' => Playlist::query()

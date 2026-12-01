@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AudioQuality;
 use App\Enums\PublicationState;
 use App\Models\Concerns\HasSlug;
+use App\Support\Persian;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -96,10 +97,22 @@ class Song extends Model
         return $query->orderByDesc('published_at')->orderByDesc('id');
     }
 
-    /** انتخاب تصادفی برای «پیشنهادات امروز» و رادیو. */
-    public function scopeRandomPick(Builder $query, int $count): Builder
+    /**
+     * «پیشنهادات امروز»: انتخاب شبه‌تصادفی که تا آخر همان روز (به وقت تهران) ثابت می‌ماند و فردا عوض می‌شود.
+     * ترتیب با (id × ضریب روز) mod عدد اول مرتب می‌شود؛ ضریب از تاریخ روز می‌آید، پس بدون کش و روی هر دیتابیسی یکسان کار می‌کند.
+     * اگر در همان روز آهنگ تازه‌ای منتشر یا مخفی شود، ممکن است انتخاب‌ها کمی جابه‌جا شوند.
+     */
+    public function scopeDailyPick(Builder $query, int $count, ?string $day = null): Builder
     {
-        return $query->published()->inRandomOrder()->limit($count);
+        $prime = 2147483647;
+        $day ??= now(Persian::TIMEZONE)->format('Ymd');
+        $multiplier = crc32($day) % ($prime - 1) + 1;
+
+        $key = $query->getModel()->qualifyColumn('id');
+
+        return $query->published()
+            ->orderByRaw("({$key} * ?) % ?", [$multiplier, $prime])
+            ->limit($count);
     }
 
     /** آهنگ‌های هم‌دسته با آهنگ داده‌شده (برای کاروسل زیر آهنگ). */
