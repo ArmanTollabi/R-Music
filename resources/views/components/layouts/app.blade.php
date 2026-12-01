@@ -48,5 +48,6 @@
     @endif
 
     <x-confirm-modal />
+    <x-notice-modal />
 </body>
 </html>

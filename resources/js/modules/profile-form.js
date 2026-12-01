@@ -1,4 +1,4 @@
-// اطلاعات کاربری در داشبورد: ذخیره‌ی ایجکسی نام. خطای اعتبارسنجی کنار فیلد می‌آید و بعد از ذخیره، نام در منوی بالا،
+// اطلاعات کاربری در داشبورد: ذخیره‌ی ایجکسی نام. خطای اعتبارسنجی کنار فیلد می‌آید و بعد از ذخیره مودال «ذخیره شد» باز می‌شود و نام در منوی بالا،
 // کنار آواتار و حرف اول آواتار همین‌جا عوض می‌شود. بدون JS همان فرم عادی و ریدایرکت کار می‌کند.
 import { onPage } from './page.js';
 
@@ -88,7 +88,9 @@ export function initProfileForm(form, { fetcher = (...args) => fetch(...args), s
                 const input = form.querySelector('[name="name"]');
                 if (input && data.name) input.value = data.name;
                 syncName(data.name ?? '', data.initial ?? '');
-                say(data.message ?? '');
+                // موفقیت: مودال اطلاعیه؛ پیام وضعیت کنار دکمه فقط برای «در حال ذخیره» و خطاهاست.
+                say('');
+                document.dispatchEvent(new CustomEvent('site:notice', { detail: { title: form.dataset.msgSavedTitle ?? '', message: data.message ?? '' } }));
             } catch (error) {
                 say(form.dataset.msgError ?? '', true);
             } finally {

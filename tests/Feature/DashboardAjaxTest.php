@@ -43,7 +43,7 @@ class DashboardAjaxTest extends TestCase
     public function test_profile_page_marks_the_form_for_ajax(): void
     {
         $this->actingAs(User::factory()->create())->get(route('dashboard.profile'))
-            ->assertOk()->assertSee('data-profile-form', false)->assertSee('data-profile-status', false);
+            ->assertOk()->assertSee('id="notice-modal"', false)->assertSee('data-profile-form', false)->assertSee('data-profile-status', false);
     }
 
     public function test_playlist_delete_json_flashes_message_for_the_next_page(): void

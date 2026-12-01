@@ -4,7 +4,7 @@
 
         <x-account.avatar :user="$user" />
 
-        <form method="POST" action="{{ route('dashboard.profile.update') }}" class="dash-form" novalidate data-profile-form data-msg-error="{{ __('site.account.save_error') }}" data-msg-saving="{{ __('site.account.saving') }}">
+        <form method="POST" action="{{ route('dashboard.profile.update') }}" class="dash-form" novalidate data-profile-form data-msg-error="{{ __('site.account.save_error') }}" data-msg-saving="{{ __('site.account.saving') }}" data-msg-saved-title="{{ __('site.account.saved_title') }}">
             @csrf
             @method('PUT')
 
