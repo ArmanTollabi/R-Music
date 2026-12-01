@@ -29,6 +29,15 @@ export function isEligibleUrl(url, origin) {
 
 const assetSignature = (doc) => [...doc.querySelectorAll(ASSET_SELECTOR)].map((el) => el.getAttribute('href') ?? el.getAttribute('src')).sort().join('|');
 
+let active = null;
+
+/** رفتن به یک آدرس بدون بارگذاری کامل (برای کدهایی که بعد از یک درخواست ایجکسی صفحه را عوض می‌کنند). بدون PJAX، ناوبری عادی. */
+export function visit(href) {
+    const url = new URL(href, window.location.href);
+    if (active && isEligibleUrl(url, window.location.origin)) return active.navigate(url);
+    window.location.assign(url.href);
+}
+
 export function initPjax({ win = window, doc = document, fetcher = (...args) => fetch(...args) } = {}) {
     if (!win.history?.pushState || typeof win.DOMParser === 'undefined' || typeof win.AbortController === 'undefined') return null;
 
@@ -213,12 +222,16 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
     doc.addEventListener('click', onClick);
     win.addEventListener('popstate', onPopState);
 
-    return {
+    const api = {
         navigate,
         destroy() {
+            if (active === api) active = null;
             doc.removeEventListener('click', onClick);
             win.removeEventListener('popstate', onPopState);
             controller?.abort();
         },
     };
+
+    active = api;
+    return api;
 }

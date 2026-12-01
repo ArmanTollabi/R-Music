@@ -1,6 +1,7 @@
 // «پلی‌لیست‌های من»: به‌روزرسانی صفحه بعد از ساخت/ویرایش، حذف پلی‌لیست و برداشتن آهنگ؛ همه ایجکسی.
 // حذف‌ها فرم data-confirm هستند: اول مودال تأیید (confirm-modal.js) و بعد این فایل درخواست را می‌فرستد.
 import { onPage } from './page.js';
+import { visit } from './pjax.js';
 
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 const nf = new Intl.NumberFormat('fa-IR', { useGrouping: false });
@@ -132,7 +133,7 @@ export function initDashboardPlaylists(root, { fetcher = (...a) => fetch(...a), 
                     el.textContent = el.textContent.replace(/[۰-۹]+/, nf.format(Number(data.count ?? left)));
                 });
             } else if (page === 'show' && data.redirect) {
-                window.location.href = data.redirect;
+                visit(data.redirect);
                 return;
             } else {
                 form.closest('[data-playlist-card]')?.remove();

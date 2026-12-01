@@ -4,7 +4,7 @@
 
         <x-account.avatar :user="$user" />
 
-        <form method="POST" action="{{ route('dashboard.profile.update') }}" class="dash-form" novalidate>
+        <form method="POST" action="{{ route('dashboard.profile.update') }}" class="dash-form" novalidate data-profile-form data-msg-error="{{ __('site.account.save_error') }}" data-msg-saving="{{ __('site.account.saving') }}">
             @csrf
             @method('PUT')
 
@@ -16,8 +16,9 @@
                 <p id="account-email-hint" class="field-hint">{{ __('site.account.email_hint') }}</p>
             </div>
 
-            <div>
-                <button type="submit" class="btn btn-primary">{{ __('site.account.save') }}</button>
+            <div class="dash-form__actions">
+                <button type="submit" class="btn btn-primary" data-profile-save>{{ __('site.account.save') }}</button>
+                <p class="field-hint" role="status" data-profile-status></p>
             </div>
         </form>
     </section>
