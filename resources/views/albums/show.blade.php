@@ -1,6 +1,4 @@
-@php
-    $digits = fn ($value) => \App\Support\Persian::digits($value);
-@endphp
+@use('App\Support\Persian')
 <x-layouts.app
     :title="$album->title.($album->artists->isNotEmpty() ? ' - '.$album->artistNames() : '')"
     :description="__('site.album.meta', ['title' => $album->title])"
@@ -38,7 +36,7 @@
                     {{ __('site.song.published_at') }}: {{ \App\Support\Persian::date($album->published_at, 'j F Y') }}،
                     {{ __('site.song.at_time', ['time' => \App\Support\Persian::date($album->published_at, 'H:i')]) }}
                     @if ($album->tracks->isNotEmpty())
-                        · {{ __('site.album.tracks_count', ['count' => $digits($album->tracks->count())]) }}
+                        · {{ __('site.album.tracks_count', ['count' => Persian::digits($album->tracks->count())]) }}
                     @endif
                 </p>
 
@@ -73,7 +71,7 @@
                     @foreach ($album->tracks as $track)
                         <li class="track-item">
                             <span class="track-item__name">
-                                <span class="track-item__no">{{ __('site.album.track_n', ['n' => $digits($loop->iteration)]) }}</span>
+                                <span class="track-item__no">{{ __('site.album.track_n', ['n' => Persian::digits($loop->iteration)]) }}</span>
                                 <span class="track-item__title">{{ $track->title }}</span>
                             </span>
 

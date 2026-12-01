@@ -1,7 +1,4 @@
-@php
-    $digits = fn ($value) => \App\Support\Persian::digits($value);
-    $isOwner = auth()->check() && $playlist->isOwnedBy(auth()->user());
-@endphp
+@use('App\Support\Persian')
 <x-layouts.app
     :title="$playlist->title"
     :description="$playlist->description ?: __('site.playlists.show_meta', ['title' => $playlist->title, 'name' => $playlist->user->name])"
@@ -32,7 +29,7 @@
 
                 <p class="song-hero__meta">
                     {{ __('site.playlists.created_at') }}: {{ \App\Support\Persian::date($playlist->created_at, 'j F Y') }}
-                    · {{ __('site.playlists.songs_count', ['count' => $digits($songs->count())]) }}
+                    · {{ __('site.playlists.songs_count', ['count' => Persian::digits($songs->count())]) }}
                     @if (! $playlist->isPublic())
                         · <span class="badge-pill">{{ $playlist->visibility->label() }}</span>
                     @endif
@@ -64,7 +61,7 @@
                         @else
                             <a href="{{ route('login') }}" class="btn btn-secondary btn-compact like-btn">{{ __('site.like.login') }}</a>
                         @endauth
-                        <span class="song-hero__likes" data-like-count data-template="{{ __('site.like.count', ['count' => ':count']) }}">{{ __('site.like.count', ['count' => $digits($playlist->liked_by_count)]) }}</span>
+                        <span class="song-hero__likes" data-like-count data-template="{{ __('site.like.count', ['count' => ':count']) }}">{{ __('site.like.count', ['count' => Persian::digits($playlist->liked_by_count)]) }}</span>
                         <p class="like-status" role="status" aria-live="polite" data-like-status></p>
                     </div>
                 @endif
@@ -115,7 +112,7 @@
                                         <svg class="track-play__pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
                                     </button>
                                 @endif
-                                <span class="track-item__no">{{ $digits($loop->iteration) }}</span>
+                                <span class="track-item__no">{{ Persian::digits($loop->iteration) }}</span>
                                 <a href="{{ route('songs.show', $song) }}" class="track-item__title">{{ $song->title }}</a>
                                 <span class="track-item__artists">{{ $song->artists->isNotEmpty() ? $song->artistNames() : __('site.song.instrumental') }}</span>
                             </span>
