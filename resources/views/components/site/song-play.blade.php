@@ -1,15 +1,8 @@
-@props(['song'])
-
-{{-- دکمه‌ی پخش صفحه‌ی آهنگ: صدا را موتور پخش سراسری پخش می‌کند، پس هنگام گشتن در سایت قطع نمی‌شود. منطق: modules/song-play.js --}}
-@php
-    $file = $song->fileFor(\App\Enums\AudioQuality::Kbps128) ?? $song->files->first();
-    $track = \App\Support\PlayerTrack::fromSong($song, $file);
-@endphp
-
+{{-- دکمه‌ی پخش صفحه‌ی آهنگ: صدا را موتور پخش سراسری پخش می‌کند، پس هنگام گشتن در سایت قطع نمی‌شود. داده: App\View\Components\Site\SongPlay ، رفتار: modules/song-play.js --}}
 <div
     class="song-play"
     data-song-play
-    data-track="{{ json_encode($track, JSON_UNESCAPED_UNICODE) }}"
+    data-track="{{ $track }}"
     data-label-play="{{ __('site.radio.play') }}"
     data-label-pause="{{ __('site.radio.pause') }}"
 >
