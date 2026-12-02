@@ -111,14 +111,14 @@ class PublicSiteTest extends TestCase
         $this->get('/')->assertSee('دسته-08')->assertDontSee('دسته-09')->assertSee(__('site.nav.all_categories'));
     }
 
-    public function test_header_has_no_show_all_when_eight_or_fewer(): void
+    public function test_header_always_has_show_all_even_when_eight_or_fewer(): void
     {
         foreach (range(1, 8) as $i) {
             Category::factory()->create();
             Artist::factory()->create();
         }
 
-        $this->get('/')->assertDontSee(__('site.nav.all_categories'))->assertDontSee(__('site.nav.all_artists'));
+        $this->get('/')->assertSee(__('site.nav.all_categories'))->assertSee(__('site.nav.all_artists'));
     }
 
     public function test_header_lists_artists_and_show_all(): void
