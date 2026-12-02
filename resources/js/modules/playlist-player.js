@@ -106,6 +106,8 @@ export function initPlaylistPlayer(root, { engine = getEngine(), rows = null } =
             const current = mine && track?.id === state.track.id;
             row.classList.toggle('is-current', current);
             row.classList.toggle('is-playing', current && state.playing);
+            if (current) row.setAttribute('aria-current', 'true');
+            else row.removeAttribute('aria-current');
             row.querySelector('[data-track-play]')?.setAttribute('aria-pressed', current && state.playing ? 'true' : 'false');
         });
     }

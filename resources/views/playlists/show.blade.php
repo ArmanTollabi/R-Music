@@ -95,26 +95,48 @@
             <x-playlist.player :tracks="$tracks" :playlist="$playlist" />
         @endif
 
-        <section class="card prose-block" aria-labelledby="sec-tracks">
-            <h2 id="sec-tracks" class="section__title">{{ __('site.playlists.songs_title') }}</h2>
+        <section class="card pl-tracks" aria-labelledby="sec-tracks">
+            <header class="pl-tracks__head">
+                <h2 id="sec-tracks" class="section__title">{{ __('site.playlists.songs_title') }}</h2>
+                @if ($songs->isNotEmpty())
+                    <span class="pl-tracks__count">{{ __('site.playlists.songs_count_chip', ['count' => Persian::digits($songs->count())]) }}</span>
+                @endif
+            </header>
 
             @if ($songs->isEmpty())
                 <p class="empty-note">{{ __('site.playlists.show_empty') }}</p>
             @else
-                <ol class="track-list" role="list">
+                <ol class="pl-tracks__list" role="list">
                     @foreach ($songs as $song)
                         @php($index = $indexById[$song->id] ?? null)
-                        <li class="track-item" data-playlist-track @if ($index !== null) data-index="{{ $index }}" @endif>
-                            <span class="track-item__name">
-                                @if ($index !== null)
-                                    <button type="button" class="track-play" data-track-play aria-label="{{ __('site.playlists.play_song', ['title' => $song->title]) }}">
-                                        <svg class="track-play__play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                                        <svg class="track-play__pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
-                                    </button>
+                        <li class="pl-track" data-playlist-track @if ($index !== null) data-index="{{ $index }}" @endif>
+                            @if ($index !== null)
+                                <button type="button" class="pl-track__control" data-track-play aria-pressed="false" aria-label="{{ __('site.playlists.play_song', ['title' => $song->title]) }}">
+                                    <span class="pl-track__no">{{ Persian::digits($loop->iteration) }}</span>
+                                    <svg class="pl-track__icon pl-track__icon--play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                                    <svg class="pl-track__icon pl-track__icon--pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+                                    <span class="pl-track__eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                                </button>
+                            @else
+                                <span class="pl-track__control pl-track__control--static"><span class="pl-track__no">{{ Persian::digits($loop->iteration) }}</span></span>
+                            @endif
+
+                            <span class="pl-track__cover" aria-hidden="true">
+                                @if ($song->coverUrl())
+                                    <img src="{{ $song->coverUrl() }}" alt="" width="48" height="48" loading="lazy">
+                                @else
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                                 @endif
-                                <span class="track-item__no">{{ Persian::digits($loop->iteration) }}</span>
-                                <a href="{{ route('songs.show', $song) }}" class="track-item__title">{{ $song->title }}</a>
-                                <span class="track-item__artists">{{ $song->artists->isNotEmpty() ? $song->artistNames() : __('site.song.instrumental') }}</span>
+                            </span>
+
+                            <span class="pl-track__text">
+                                <a href="{{ route('songs.show', $song) }}" class="pl-track__title">{{ $song->title }}</a>
+                                <span class="pl-track__artists">{{ $song->artists->isNotEmpty() ? $song->artistNames() : __('site.song.instrumental') }}</span>
+                            </span>
+
+                            <span class="pl-track__status">
+                                <span class="pl-track__status-playing">{{ __('site.playlists.status_playing') }}</span>
+                                <span class="pl-track__status-paused">{{ __('site.playlists.status_paused') }}</span>
                             </span>
                         </li>
                     @endforeach
