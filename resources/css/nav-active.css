@@ -1,0 +1,29 @@
+/* حالت «فعال» منوی هدر: بخش (دسته‌بندی‌ها / خواننده‌ها)، والد و مورد انتخاب‌شده. */
+.site-nav__link[aria-current='true'] {
+    background: var(--secondary);
+    color: var(--accent-text);
+}
+
+.nav-list__link {
+    border-inline-start: 3px solid transparent;
+}
+
+/* مورد انتخاب‌شده: رنگ تأکید، پس‌زمینه و نوار کنار */
+.nav-list__link[aria-current='page'] {
+    border-inline-start-color: var(--primary);
+    background: var(--secondary);
+    color: var(--accent-text);
+    font-weight: 700;
+}
+
+/* والدِ زیردسته‌ی انتخاب‌شده: رنگ تأکید و نوار کمرنگ‌تر */
+.nav-list__link[aria-current='true'] {
+    border-inline-start-color: color-mix(in srgb, var(--primary) 55%, transparent);
+    color: var(--accent-text);
+    font-weight: 700;
+}
+
+.nav-dropdown__all[aria-current='page'] {
+    background: var(--secondary);
+    border-radius: var(--radius-sm);
+}

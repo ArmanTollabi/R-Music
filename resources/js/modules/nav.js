@@ -13,29 +13,32 @@ function closeDropdowns(except = null) {
 }
 
 if (header) {
-    // دراپ‌داون‌های اصلی
-    document.querySelectorAll('[data-dropdown]').forEach((dropdown) => {
-        const button = dropdown.querySelector('[data-dropdown-button]');
-        button.addEventListener('click', () => {
+    // دراپ‌داون‌ها و زیردسته‌ها با delegation کار می‌کنند، چون بعد از ناوبری PJAX محتوای منو جایگزین می‌شود.
+    document.addEventListener('click', (event) => {
+        const dropdownButton = event.target.closest('[data-dropdown-button]');
+        if (dropdownButton && header.contains(dropdownButton)) {
+            const dropdown = dropdownButton.closest('[data-dropdown]');
             const open = !dropdown.classList.contains('is-open');
             closeDropdowns(dropdown);
             dropdown.classList.toggle('is-open', open);
-            button.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-    });
+            dropdownButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+            return;
+        }
 
-    // زیردسته‌ها (داخل دسته‌بندی‌ها)
-    document.querySelectorAll('[data-subgroup]').forEach((group) => {
-        const button = group.querySelector('[data-subgroup-button]');
-        const menu = group.querySelector('[data-subgroup-menu]');
-        if (!button || !menu) return;
+        const subgroupButton = event.target.closest('[data-subgroup-button]');
+        if (subgroupButton) {
+            const group = subgroupButton.closest('[data-subgroup]');
+            const menu = group?.querySelector('[data-subgroup-menu]');
+            if (menu) {
+                const open = menu.hidden;
+                menu.hidden = !open;
+                subgroupButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+                group.classList.toggle('is-open', open);
+            }
+            return;
+        }
 
-        button.addEventListener('click', () => {
-            const open = menu.hidden;
-            menu.hidden = !open;
-            button.setAttribute('aria-expanded', open ? 'true' : 'false');
-            group.classList.toggle('is-open', open);
-        });
+        if (!event.target.closest('[data-dropdown]')) closeDropdowns();
     });
 
     // پنل موبایل
@@ -48,10 +51,6 @@ if (header) {
             toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
     }
-
-    document.addEventListener('click', (event) => {
-        if (!event.target.closest('[data-dropdown]')) closeDropdowns();
-    });
 
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;

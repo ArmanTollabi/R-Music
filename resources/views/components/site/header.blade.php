@@ -77,7 +77,7 @@
 
                 {{-- دسته‌بندی‌ها --}}
                 <div class="nav-dropdown" data-dropdown>
-                    <button type="button" class="site-nav__link nav-dropdown__button" aria-expanded="false" data-dropdown-button>
+                    <button type="button" class="site-nav__link nav-dropdown__button" aria-expanded="false" @if ($inCategories) aria-current="true" @endif data-dropdown-button>
                         {{ __('site.nav.categories') }}
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
@@ -85,14 +85,18 @@
                     <div class="nav-dropdown__menu" data-dropdown-menu>
                         <ul class="nav-list">
                             @forelse ($categories as $category)
-                                <li class="nav-list__item" data-subgroup>
+                                <li @class(['nav-list__item', 'is-open' => $isExpanded($category)]) data-subgroup>
                                     <div class="nav-list__row">
-                                        <a href="{{ route('categories.show', $category) }}" class="nav-list__link">{{ $category->name }}</a>
+                                        <a
+                                            href="{{ route('categories.show', $category) }}"
+                                            class="nav-list__link"
+                                            @if ($category->getKey() === $activeCategoryId) aria-current="page" @elseif ($category->getKey() === $activeRootId) aria-current="true" @endif
+                                        >{{ $category->name }}</a>
                                         @if ($category->children->isNotEmpty())
                                             <button
                                                 type="button"
                                                 class="nav-list__toggle"
-                                                aria-expanded="false"
+                                                aria-expanded="{{ $isExpanded($category) ? 'true' : 'false' }}"
                                                 aria-label="{{ __('site.nav.subcategories_of', ['name' => $category->name]) }}"
                                                 data-subgroup-button
                                             >
@@ -102,9 +106,9 @@
                                     </div>
 
                                     @if ($category->children->isNotEmpty())
-                                        <ul class="nav-list nav-list--nested" data-subgroup-menu hidden>
+                                        <ul class="nav-list nav-list--nested" data-subgroup-menu @unless ($isExpanded($category)) hidden @endunless>
                                             @foreach ($category->children as $child)
-                                                <li><a href="{{ route('categories.show', $child) }}" class="nav-list__link">{{ $child->name }}</a></li>
+                                                <li><a href="{{ route('categories.show', $child) }}" class="nav-list__link" @if ($child->getKey() === $activeCategoryId) aria-current="page" @endif>{{ $child->name }}</a></li>
                                             @endforeach
                                         </ul>
                                     @endif
@@ -114,15 +118,13 @@
                             @endforelse
                         </ul>
 
-                        @if ($moreCategories)
-                            <a href="{{ route('categories.index') }}" class="nav-dropdown__all">{{ __('site.nav.all_categories') }}</a>
-                        @endif
+                        <a href="{{ route('categories.index') }}" class="nav-dropdown__all" @if (request()->routeIs('categories.index')) aria-current="page" @endif>{{ __('site.nav.all_categories') }}</a>
                     </div>
                 </div>
 
                 {{-- خواننده‌ها --}}
                 <div class="nav-dropdown" data-dropdown>
-                    <button type="button" class="site-nav__link nav-dropdown__button" aria-expanded="false" data-dropdown-button>
+                    <button type="button" class="site-nav__link nav-dropdown__button" aria-expanded="false" @if ($inArtists) aria-current="true" @endif data-dropdown-button>
                         {{ __('site.nav.artists') }}
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
@@ -130,15 +132,13 @@
                     <div class="nav-dropdown__menu" data-dropdown-menu>
                         <ul class="nav-list">
                             @forelse ($artists as $artist)
-                                <li><a href="{{ route('artists.show', $artist) }}" class="nav-list__link">{{ $artist->name }}</a></li>
+                                <li><a href="{{ route('artists.show', $artist) }}" class="nav-list__link" @if ($artist->getKey() === $activeArtistId) aria-current="page" @endif>{{ $artist->name }}</a></li>
                             @empty
                                 <li class="nav-list__empty">{{ __('site.nav.no_artists') }}</li>
                             @endforelse
                         </ul>
 
-                        @if ($moreArtists)
-                            <a href="{{ route('artists.index') }}" class="nav-dropdown__all">{{ __('site.nav.all_artists') }}</a>
-                        @endif
+                        <a href="{{ route('artists.index') }}" class="nav-dropdown__all" @if (request()->routeIs('artists.index')) aria-current="page" @endif>{{ __('site.nav.all_artists') }}</a>
                     </div>
                 </div>
 

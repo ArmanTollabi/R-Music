@@ -10,6 +10,7 @@
 @import './pjax.css';
 @import './profile-form.css';
 @import './notice-modal.css';
+@import './nav-active.css';
 @import './admin-mobile.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
