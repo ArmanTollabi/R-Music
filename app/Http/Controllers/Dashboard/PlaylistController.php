@@ -37,10 +37,13 @@ class PlaylistController extends Controller
 
         $songs = $playlist->songs()->published()->with(['artists', 'files'])->get();
 
+        $queue = PlaylistQueue::build($songs);
+
         return view('dashboard.playlists.show', [
             'playlist' => $playlist->loadCount(['songs as songs_count' => fn ($query) => $query->published()]),
             'songs' => $songs,
-            'tracks' => PlaylistQueue::build($songs)['tracks'],
+            'tracks' => $queue['tracks'],
+            'indexById' => $queue['indexById'],
         ]);
     }
 
@@ -82,9 +85,6 @@ class PlaylistController extends Controller
         if (! $request->expectsJson()) {
             return redirect()->route('dashboard.playlists.index')->with('success', $message);
         }
-
-        // صفحه‌ی بعد (فهرست پلی‌لیست‌ها) بدون بارگذاری کامل باز می‌شود و پیام را از فلش سشن به شکل toast نشان می‌دهد.
-        $request->session()->flash('success', $message);
 
         return response()->json(['message' => $message, 'redirect' => route('dashboard.playlists.index')]);
     }

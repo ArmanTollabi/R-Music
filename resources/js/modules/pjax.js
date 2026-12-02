@@ -32,9 +32,9 @@ const assetSignature = (doc) => [...doc.querySelectorAll(ASSET_SELECTOR)].map((e
 let active = null;
 
 /** رفتن به یک آدرس بدون بارگذاری کامل (برای کدهایی که بعد از یک درخواست ایجکسی صفحه را عوض می‌کنند). بدون PJAX، ناوبری عادی. */
-export function visit(href) {
+export function visit(href, options = {}) {
     const url = new URL(href, window.location.href);
-    if (active && isEligibleUrl(url, window.location.origin)) return active.navigate(url);
+    if (active && isEligibleUrl(url, window.location.origin)) return active.navigate(url, options);
     window.location.assign(url.href);
 }
 
@@ -92,12 +92,18 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
         mount(node);
     }
 
-    // منوی هدر کامل از صفحه‌ی تازه جایگزین می‌شود: حالت فعال (خانه، دسته و زیردسته، خواننده) و حتی مورد فعالی که در
-    // فهرست کشویی فعلی نبود درست می‌آید. رفتار منوها در nav.js با delegation است، پس با جایگزینی از کار نمی‌افتد.
+    // لینک فعال منو (aria-current) از صفحه‌ی تازه کپی می‌شود.
     function syncNav(next) {
-        const nav = doc.querySelector('.site-header .site-nav');
-        const nextNav = next.querySelector('.site-header .site-nav');
-        if (nav && nextNav) nav.innerHTML = nextNav.innerHTML;
+        const header = doc.querySelector('.site-header');
+        const nextHeader = next.querySelector('.site-header');
+        if (!header || !nextHeader) return;
+
+        header.querySelectorAll('[aria-current]').forEach((el) => el.removeAttribute('aria-current'));
+        nextHeader.querySelectorAll('[aria-current]').forEach((el) => {
+            const href = el.getAttribute('href');
+            const live = [...header.querySelectorAll('a[href]')].find((a) => a.getAttribute('href') === href);
+            live?.setAttribute('aria-current', el.getAttribute('aria-current'));
+        });
     }
 
     function scrollAfter(url, { push, scrollY }) {

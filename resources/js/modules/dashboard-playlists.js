@@ -122,7 +122,7 @@ export function initDashboardPlaylists(root, { fetcher = (...a) => fetch(...a), 
             if (isSong) {
                 // صف پلی‌لیست‌خوان از روی صفحه ساخته شده؛ با برداشتن آهنگ، صفحه تازه می‌شود تا آهنگ حذف‌شده پخش نشود.
                 if (root.querySelector('[data-playlist-player]')) {
-                    window.location.reload();
+                    visit(window.location.href, { push: false, scrollY: window.scrollY });
                     return;
                 }
 

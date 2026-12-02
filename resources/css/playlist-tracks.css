@@ -316,3 +316,52 @@
         transform: scaleY(0.7);
     }
 }
+
+/* ---------- نسخه‌ی مدیریت (داشبورد): دکمه‌ی برداشتن در انتهای ردیف ---------- */
+.pl-tracks--manage {
+    padding: 0;
+}
+
+.pl-tracks--manage .pl-track {
+    grid-template-columns: 2.75rem 3rem minmax(0, 1fr) auto auto;
+}
+
+.pl-track__remove {
+    grid-column: 5;
+    margin: 0;
+}
+
+.pl-tracks--manage .pl-track__status {
+    grid-column: 4;
+}
+
+.pl-track__remove-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding-inline: 0.625rem;
+    font-size: 0.875rem;
+}
+
+.pl-track__remove-text {
+    display: none;
+}
+
+@media (min-width: 34rem) {
+    .pl-track__remove-text {
+        display: inline;
+    }
+}
+
+@media (max-width: 26rem) {
+    .pl-tracks--manage .pl-track {
+        grid-template-columns: 2.75rem 2.5rem minmax(0, 1fr) auto;
+    }
+
+    .pl-track__remove {
+        grid-column: 4;
+    }
+}
