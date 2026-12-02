@@ -92,18 +92,12 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
         mount(node);
     }
 
-    // لینک فعال منو (aria-current) از صفحه‌ی تازه کپی می‌شود.
+    // منوی هدر کامل از صفحه‌ی تازه جایگزین می‌شود: حالت فعال (خانه، دسته و زیردسته، خواننده) و حتی مورد فعالی که در
+    // فهرست کشویی فعلی نبود درست می‌آید. رفتار منوها در nav.js با delegation است، پس با جایگزینی از کار نمی‌افتد.
     function syncNav(next) {
-        const header = doc.querySelector('.site-header');
-        const nextHeader = next.querySelector('.site-header');
-        if (!header || !nextHeader) return;
-
-        header.querySelectorAll('[aria-current]').forEach((el) => el.removeAttribute('aria-current'));
-        nextHeader.querySelectorAll('[aria-current]').forEach((el) => {
-            const href = el.getAttribute('href');
-            const live = [...header.querySelectorAll('a[href]')].find((a) => a.getAttribute('href') === href);
-            live?.setAttribute('aria-current', el.getAttribute('aria-current'));
-        });
+        const nav = doc.querySelector('.site-header .site-nav');
+        const nextNav = next.querySelector('.site-header .site-nav');
+        if (nav && nextNav) nav.innerHTML = nextNav.innerHTML;
     }
 
     function scrollAfter(url, { push, scrollY }) {

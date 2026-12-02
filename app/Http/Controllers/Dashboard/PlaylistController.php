@@ -86,6 +86,9 @@ class PlaylistController extends Controller
             return redirect()->route('dashboard.playlists.index')->with('success', $message);
         }
 
+        // صفحه‌ی بعد (فهرست پلی‌لیست‌ها) بدون بارگذاری کامل باز می‌شود و پیام را از فلش سشن به شکل toast نشان می‌دهد.
+        $request->session()->flash('success', $message);
+
         return response()->json(['message' => $message, 'redirect' => route('dashboard.playlists.index')]);
     }
 
