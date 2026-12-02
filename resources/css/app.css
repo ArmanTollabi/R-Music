@@ -12,6 +12,7 @@
 @import './notice-modal.css';
 @import './nav-active.css';
 @import './playlist-tracks.css';
+@import './songs-index.css';
 @import './admin-mobile.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

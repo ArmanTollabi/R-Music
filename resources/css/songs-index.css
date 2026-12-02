@@ -1,0 +1,53 @@
+/* صفحه‌ی «همه‌ی آهنگ‌ها»: تب‌های مرتب‌سازی (لینک‌های GET؛ با PJAX هم کار می‌کنند). */
+.sort-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.sort-tabs__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h);
+    padding-inline: 1rem;
+    border: 1px solid var(--secondary-border);
+    border-radius: 999px;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.sort-tabs__link:hover {
+    background: var(--secondary);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.sort-tabs__link:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.sort-tabs__link[aria-current='page'] {
+    border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+    background: color-mix(in srgb, var(--primary) 16%, transparent);
+    color: var(--accent-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sort-tabs__link {
+        transition: none;
+    }
+}
+
+/* چیپ شمار آهنگ‌ها کنار عنوان صفحه */
+.page-count {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--secondary-border);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}

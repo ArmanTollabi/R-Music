@@ -18,6 +18,7 @@
             <h2 class="site-footer__title">{{ __('site.footer.quick_links') }}</h2>
             <ul class="site-footer__list">
                 <li><a href="{{ route('home') }}">{{ __('site.nav.home') }}</a></li>
+                <li><a href="{{ route('songs.index') }}">{{ __('site.nav.songs') }}</a></li>
                 <li><a href="{{ route('categories.index') }}">{{ __('site.nav.categories') }}</a></li>
                 <li><a href="{{ route('artists.index') }}">{{ __('site.nav.artists') }}</a></li>
                 <li><a href="{{ route('albums.index') }}">{{ __('site.nav.albums') }}</a></li>

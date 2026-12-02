@@ -14,6 +14,7 @@ return [
         'artists' => 'خواننده‌ها',
         'radio' => 'رادیو',
         'albums' => 'آلبوم‌ها',
+        'songs' => 'آهنگ‌ها',
         'playlists' => 'پلی‌لیست‌ها',
         'all_categories' => 'نمایش همه‌ی دسته‌بندی‌ها',
         'all_artists' => 'نمایش همه‌ی خواننده‌ها',
@@ -50,6 +51,16 @@ return [
     ],
 
     'song' => [
+        'index_title' => 'همه‌ی آهنگ‌ها',
+        'index_lead' => 'تمام آهنگ‌های R Music را یک‌جا ببینید، بشنوید و دانلود کنید.',
+        'index_empty' => 'هنوز آهنگی منتشر نشده است.',
+        'index_count' => ':count آهنگ',
+        'sort_label' => 'مرتب‌سازی آهنگ‌ها',
+        'sort' => [
+            'latest' => 'جدیدترین',
+            'oldest' => 'قدیمی‌ترین',
+            'title' => 'الفبایی',
+        ],
         'instrumental' => 'بی‌کلام',
         'artists_label_one' => 'خواننده',
         'artists_label_many' => 'خواننده‌ها',

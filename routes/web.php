@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // آهنگ‌ها: دانلود برای مهمان هم آزاد است، با محدودیت تعداد.
+Route::get('/songs', [SongController::class, 'index'])->name('songs.index');
 Route::get('/songs/{song}', [SongController::class, 'show'])->name('songs.show');
 Route::get('/songs/{song}/download/{quality}', [SongController::class, 'download'])
     ->whereIn('quality', ['128', '320'])

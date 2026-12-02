@@ -6,6 +6,7 @@ use App\Enums\AudioQuality;
 use App\Models\Song;
 use App\Services\CommentThread;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -14,6 +15,20 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class SongController extends Controller
 {
     private const RELATED_LIMIT = 12;
+
+    private const PER_PAGE = 24;
+
+    /** همه‌ی آهنگ‌های منتشرشده، صفحه‌بندی‌شده و با مرتب‌سازی (?sort=latest|oldest|title). */
+    public function index(Request $request): View
+    {
+        $sort = in_array($request->query('sort'), Song::SORTS, true) ? $request->query('sort') : 'latest';
+
+        return view('songs.index', [
+            'songs' => Song::query()->published()->sorted($sort)->with('artists')->paginate(self::PER_PAGE)->withQueryString(),
+            'sort' => $sort,
+            'sorts' => Song::SORTS,
+        ]);
+    }
 
     public function show(Song $song, CommentThread $thread): View
     {

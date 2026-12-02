@@ -92,9 +92,28 @@ class Song extends Model
         return $query->where('title', 'like', '%'.addcslashes($term, '\\%_').'%');
     }
 
+    /** گزینه‌های مرتب‌سازی صفحه‌ی «همه‌ی آهنگ‌ها»؛ کلید در آدرس (?sort=) می‌آید. */
+    public const SORTS = ['latest', 'oldest', 'title'];
+
+    /** مرتب‌سازی با فهرست مجاز؛ مقدار ناشناخته مثل «جدیدترین» رفتار می‌کند. */
+    public function scopeSorted(Builder $query, ?string $sort): Builder
+    {
+        return match ($sort) {
+            'oldest' => $query->orderBy('published_at')->orderBy('id'),
+            'title' => $query->orderBy('title')->orderBy('id'),
+            default => $query->latestPublished(),
+        };
+    }
+
     public function scopeLatestPublished(Builder $query): Builder
     {
         return $query->orderByDesc('published_at')->orderByDesc('id');
+    }
+
+    /** انتخاب تصادفی در هر درخواست (پیشنهادات روزانه از dailyPick استفاده می‌کند). */
+    public function scopeRandomPick(Builder $query, int $count): Builder
+    {
+        return $query->published()->inRandomOrder()->limit($count);
     }
 
     /**

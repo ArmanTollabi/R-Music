@@ -75,6 +75,10 @@
                     {{ __('site.nav.home') }}
                 </a>
 
+                <a href="{{ route('songs.index') }}" class="site-nav__link" @if (request()->routeIs('songs.index')) aria-current="page" @endif>
+                    {{ __('site.nav.songs') }}
+                </a>
+
                 {{-- دسته‌بندی‌ها --}}
                 <div class="nav-dropdown" data-dropdown>
                     <button type="button" class="site-nav__link nav-dropdown__button" aria-expanded="false" @if ($inCategories) aria-current="true" @endif data-dropdown-button>
