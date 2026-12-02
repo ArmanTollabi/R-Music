@@ -1,0 +1,52 @@
+/* مودال اطلاعیه: آیکن تیک وسط، عنوان، پیام و یک دکمه. */
+.notice-modal {
+    max-width: 22rem;
+    animation: notice-in 180ms ease-out;
+}
+
+.notice-modal::backdrop {
+    animation: notice-fade 180ms ease-out;
+}
+
+.notice-modal__body {
+    align-items: center;
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+}
+
+.notice-modal__icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 0.25rem;
+    border-radius: 999px;
+    background: var(--primary);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 22%, transparent);
+    color: var(--on-primary);
+}
+
+.notice-modal .modal__actions {
+    align-self: stretch;
+    margin-top: 0.75rem;
+}
+
+@keyframes notice-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+    }
+}
+
+@keyframes notice-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notice-modal,
+    .notice-modal::backdrop {
+        animation: none;
+    }
+}

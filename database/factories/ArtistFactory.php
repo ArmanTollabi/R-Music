@@ -10,6 +10,18 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class ArtistFactory extends Factory
 {
+    /** Faker fa_IR realText حافظه‌ی زیادی می‌گیرد؛ متن‌های سبک جایگزین شد. */
+    private const LINES = [
+            'در این آهنگ حال و هوای شب‌های بارانی جریان دارد',
+            'صدایی آرام که تا دیروقت همراه آدم می‌ماند',
+            'ملودی ساده‌ای که بارها شنیده می‌شود',
+            'خاطره‌ی روزهای دور در هر نت زنده می‌شود',
+            'لحظه‌های خوب همیشه زود می‌گذرند',
+            'با هر شنیدن حس تازه‌ای به آدم می‌دهد',
+            'کلمات ساده و احساسی که به دل می‌نشینند',
+            'ریتمی آرام برای آخر یک روز شلوغ',
+        ];
+
     public function definition(): array
     {
         $persian = fake('fa_IR');
@@ -18,7 +30,7 @@ class ArtistFactory extends Factory
             'name' => $persian->name(),
             'birth_date' => fake()->dateTimeBetween('-70 years', '-20 years')->format('Y-m-d'),
             'death_date' => null,
-            'bio' => $persian->realText(300),
+            'bio' => implode(' ', fake()->randomElements(self::LINES, 3)),
         ];
     }
 

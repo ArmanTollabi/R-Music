@@ -1,0 +1,231 @@
+// ناوبری PJAX سبک برای صفحه‌های عمومی: با کلیک روی لینک داخلی، صفحه از نو بارگذاری نمی‌شود؛
+// فقط <main> (و عنوان، متاها، پیام‌های فلش و لینک فعال منو) عوض می‌شود. نوار پخش و <audio> بیرون از <main> می‌مانند،
+// پس موسیقی هنگام گشتن در سایت قطع نمی‌شود.
+//
+// هر جا مطمئن نباشیم، ناوبری عادی مرورگر انجام می‌شود (نه خطا، نه صفحه‌ی نیمه‌کاره):
+//   - لینک‌های خارجی، دانلود/استریم، target، کلید Ctrl/⌘/Shift، کلیک غیر چپ، data-no-pjax
+//   - مسیرهای ادمین، ورود/ثبت‌نام/خروج و فرم‌ها (فقط لینک‌ها)
+//   - پاسخ غیر ۲xx، غیر HTML، یا صفحه‌ای که نشانگر <meta name="site-pjax" content="1"> ندارد
+//   - اگر فایل‌های CSS/JS صفحه‌ی مقصد با صفحه‌ی فعلی فرق دارد (نسخه‌ی تازه‌ی سایت)
+// فعال‌سازی در app.js است (فقط روی صفحه‌هایی که نشانگر site-pjax=1 دارند)؛ خاموش کردن کامل: همان یک بلوک را از app.js بردارید.
+import { mount, unmount } from './page.js';
+
+export const EXCLUDED_PREFIXES = ['/admin', '/login', '/register', '/logout', '/forgot-password', '/reset-password', '/email', '/storage', '/up'];
+const EXCLUDED_PATTERN = /\/(download|stream)(\/|$)/;
+const FILE_EXTENSION = /\.[a-z0-9]{2,5}$/i;
+const ASSET_SELECTOR = 'link[rel="stylesheet"][href], script[src]';
+
+export function isEligibleUrl(url, origin) {
+    if (url.origin !== origin) return false;
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+
+    const path = url.pathname;
+    if (EXCLUDED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) return false;
+    if (EXCLUDED_PATTERN.test(path)) return false;
+    if (FILE_EXTENSION.test(path)) return false;
+
+    return true;
+}
+
+const assetSignature = (doc) => [...doc.querySelectorAll(ASSET_SELECTOR)].map((el) => el.getAttribute('href') ?? el.getAttribute('src')).sort().join('|');
+
+let active = null;
+
+/** رفتن به یک آدرس بدون بارگذاری کامل (برای کدهایی که بعد از یک درخواست ایجکسی صفحه را عوض می‌کنند). بدون PJAX، ناوبری عادی. */
+export function visit(href, options = {}) {
+    const url = new URL(href, window.location.href);
+    if (active && isEligibleUrl(url, window.location.origin)) return active.navigate(url, options);
+    window.location.assign(url.href);
+}
+
+export function initPjax({ win = window, doc = document, fetcher = (...args) => fetch(...args) } = {}) {
+    if (!win.history?.pushState || typeof win.DOMParser === 'undefined' || typeof win.AbortController === 'undefined') return null;
+
+    const root = doc.documentElement;
+    const key = (url) => url.pathname + url.search;
+
+    let currentKey = key(new URL(win.location.href));
+    let controller = null;
+
+    const enabled = (document_ = doc) => document_.querySelector('meta[name="site-pjax"]')?.getAttribute('content') === '1';
+    const mainOf = (document_ = doc) => document_.getElementById('main');
+
+    if ('scrollRestoration' in win.history) win.history.scrollRestoration = 'manual';
+    win.history.replaceState({ ...(win.history.state ?? {}), pjax: true }, '');
+
+    const hardNavigate = (url) => {
+        win.location.assign(url.href ?? url);
+    };
+
+    function syncHead(next) {
+        doc.title = next.title;
+
+        const copyContent = (selector) => {
+            const from = next.querySelector(selector);
+            const to = doc.querySelector(selector);
+            if (from && to) to.setAttribute('content', from.getAttribute('content') ?? '');
+        };
+        copyContent('meta[name="description"]');
+        copyContent('meta[name="robots"]');
+        copyContent('meta[name="csrf-token"]');
+
+        const canonical = next.querySelector('link[rel="canonical"]');
+        const liveCanonical = doc.querySelector('link[rel="canonical"]');
+        if (canonical && liveCanonical) liveCanonical.setAttribute('href', canonical.getAttribute('href') ?? '');
+
+        // og:* و داده‌ی ساخت‌یافته هر صفحه فرق دارد؛ کامل جایگزین می‌شوند.
+        doc.head.querySelectorAll('meta[property^="og:"], script[type="application/ld+json"]').forEach((el) => el.remove());
+        next.head.querySelectorAll('meta[property^="og:"], script[type="application/ld+json"]').forEach((el) => doc.head.appendChild(doc.importNode(el, true)));
+    }
+
+    function syncToasts(next) {
+        doc.querySelectorAll('.toasts').forEach((el) => {
+            unmount(el);
+            el.remove();
+        });
+
+        const toasts = next.querySelector('.toasts');
+        if (!toasts) return;
+
+        const node = doc.importNode(toasts, true);
+        doc.body.insertBefore(node, doc.querySelector('.site-header') ?? mainOf());
+        mount(node);
+    }
+
+    // منوی هدر کامل از صفحه‌ی تازه جایگزین می‌شود: حالت فعال (خانه، دسته و زیردسته، خواننده) و حتی مورد فعالی که در
+    // فهرست کشویی فعلی نبود درست می‌آید. رفتار منوها در nav.js با delegation است، پس با جایگزینی از کار نمی‌افتد.
+    function syncNav(next) {
+        const nav = doc.querySelector('.site-header .site-nav');
+        const nextNav = next.querySelector('.site-header .site-nav');
+        if (nav && nextNav) nav.innerHTML = nextNav.innerHTML;
+    }
+
+    function scrollAfter(url, { push, scrollY }) {
+        if (!push) {
+            win.scrollTo(0, scrollY ?? 0);
+            return;
+        }
+
+        const target = url.hash ? doc.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
+        if (target) target.scrollIntoView();
+        else win.scrollTo(0, 0);
+    }
+
+    async function navigate(url, { push = true, scrollY = 0 } = {}) {
+        controller?.abort();
+        controller = new win.AbortController();
+        const { signal } = controller;
+
+        root.classList.add('pjax-loading');
+
+        try {
+            const response = await fetcher(url.href, {
+                headers: { Accept: 'text/html', 'X-Requested-With': 'pjax' },
+                credentials: 'same-origin',
+                signal,
+            });
+
+            const finalUrl = new URL(response.url || url.href, win.location.href);
+            const type = response.headers?.get?.('content-type') ?? '';
+
+            if (!response.ok || !type.includes('text/html') || !isEligibleUrl(finalUrl, win.location.origin)) {
+                hardNavigate(url);
+                return;
+            }
+
+            const next = new win.DOMParser().parseFromString(await response.text(), 'text/html');
+            const nextMain = mainOf(next);
+
+            if (!enabled(next) || !nextMain || assetSignature(next) !== assetSignature(doc)) {
+                hardNavigate(url);
+                return;
+            }
+
+            const main = mainOf();
+
+            // جای اسکرول صفحه‌ی فعلی برای دکمه‌ی «بازگشت».
+            win.history.replaceState({ ...(win.history.state ?? {}), pjax: true, scrollY: win.scrollY }, '');
+
+            doc.dispatchEvent(new win.CustomEvent('site:before-swap', { detail: { url: finalUrl.href } }));
+            unmount(main);
+
+            if (push) win.history.pushState({ pjax: true }, '', finalUrl.href);
+            currentKey = key(finalUrl);
+
+            syncHead(next);
+            main.innerHTML = nextMain.innerHTML;
+            syncToasts(next);
+            syncNav(next);
+            mount(main);
+
+            scrollAfter(finalUrl, { push, scrollY });
+
+            main.setAttribute('tabindex', '-1');
+            main.focus({ preventScroll: true });
+
+            doc.dispatchEvent(new win.CustomEvent('site:navigated', { detail: { url: finalUrl.href } }));
+        } catch (error) {
+            if (error?.name === 'AbortError') return;
+            hardNavigate(url);
+        } finally {
+            if (controller?.signal === signal) {
+                controller = null;
+                root.classList.remove('pjax-loading');
+            }
+        }
+    }
+
+    function onClick(event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (!enabled()) return;
+
+        const anchor = event.target.closest?.('a[href]');
+        if (!anchor) return;
+        if ((anchor.target && anchor.target !== '_self') || anchor.hasAttribute('download') || anchor.hasAttribute('data-no-pjax')) return;
+        if ((anchor.getAttribute('rel') ?? '').split(/\s+/).includes('external')) return;
+
+        let url;
+        try {
+            url = new URL(anchor.href, win.location.href);
+        } catch {
+            return;
+        }
+
+        if (!isEligibleUrl(url, win.location.origin)) return;
+
+        // فقط پرش به # در همین صفحه: کار خود مرورگر است.
+        if (key(url) === currentKey && url.hash) return;
+
+        event.preventDefault();
+        navigate(url);
+    }
+
+    function onPopState(event) {
+        const url = new URL(win.location.href);
+        // تغییر فقط در hash را مرورگر خودش انجام می‌دهد.
+        if (key(url) === currentKey) return;
+
+        if (!enabled() || !isEligibleUrl(url, win.location.origin)) {
+            hardNavigate(url);
+            return;
+        }
+
+        navigate(url, { push: false, scrollY: event.state?.scrollY ?? 0 });
+    }
+
+    doc.addEventListener('click', onClick);
+    win.addEventListener('popstate', onPopState);
+
+    const api = {
+        navigate,
+        destroy() {
+            if (active === api) active = null;
+            doc.removeEventListener('click', onClick);
+            win.removeEventListener('popstate', onPopState);
+            controller?.abort();
+        },
+    };
+
+    active = api;
+    return api;
+}

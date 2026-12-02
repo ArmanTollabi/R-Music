@@ -11,4 +11,15 @@ return [
         'pending' => 'در انتظار تأیید',
         'approved' => 'تأیید شده',
     ],
+
+    'playlist_visibility' => [
+        'private' => 'خصوصی',
+        'public' => 'عمومی',
+    ],
+
+    'publication_state' => [
+        'draft' => 'پیش‌نویس',
+        'scheduled' => 'زمان‌بندی‌شده',
+        'published' => 'منتشرشده',
+    ],
 ];

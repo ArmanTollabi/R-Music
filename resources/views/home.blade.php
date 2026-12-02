@@ -1,30 +1,42 @@
-<x-layouts.app>
-    <div class="container-page">
-        <section class="card style-check" aria-labelledby="style-check-title">
-            <h1 id="style-check-title">{{ __('site.style_check.heading') }}</h1>
-            <p>{{ __('site.style_check.intro') }}</p>
+<x-layouts.app :title="__('site.home.title')" :description="__('site.description')">
+    <div class="container-page page-stack">
+        <h1 class="sr-only">{{ __('site.name') }} — {{ __('site.home.title') }}</h1>
 
-            <p>
-                {{ __('site.style_check.today') }}:
-                {{ \App\Support\Persian::date($today, 'l j F Y') }}
-            </p>
-            <p>
-                {{ __('site.style_check.digits') }}:
-                {{ \App\Support\Persian::digits(1234567890) }}
-            </p>
+        @if ($suggestions->isEmpty() && $sections->isEmpty() && $playlists->isEmpty())
+            <p class="empty-note">{{ __('site.home.no_songs') }}</p>
+        @endif
 
-            <div class="style-check__row">
-                <button type="button" class="btn btn-primary">{{ __('site.style_check.primary') }}</button>
-                <button type="button" class="btn btn-secondary">{{ __('site.style_check.secondary') }}</button>
-                <button type="button" class="btn btn-danger">{{ __('site.style_check.danger') }}</button>
-            </div>
+        @if ($suggestions->isNotEmpty())
+            <section class="section" aria-labelledby="sec-suggest">
+                <div class="section__head">
+                    <h2 id="sec-suggest" class="section__title">{{ __('site.home.suggestions') }}</h2>
+                </div>
+                <x-song-carousel :songs="$suggestions" :label="__('site.home.suggestions')" />
+            </section>
+        @endif
 
-            <div>
-                <label for="sample" class="field-label">{{ __('site.style_check.field_label') }}</label>
-                <input id="sample" type="text" class="field" placeholder="{{ __('site.style_check.field_placeholder') }}">
-            </div>
+        @if ($playlists->isNotEmpty())
+            <section class="section" aria-labelledby="sec-playlists">
+                <div class="section__head">
+                    <h2 id="sec-playlists" class="section__title">
+                        <a href="{{ route('playlists.index') }}">{{ __('site.playlists.home_title') }}</a>
+                    </h2>
+                    <a href="{{ route('playlists.index') }}" class="section__all">{{ __('site.home.view_all') }}</a>
+                </div>
+                <x-playlist.carousel :playlists="$playlists" :label="__('site.playlists.home_title')" />
+            </section>
+        @endif
 
-            <p><a href="{{ route('home') }}">{{ __('site.style_check.link') }}</a></p>
-        </section>
+        @foreach ($sections as $category)
+            <section class="section" aria-labelledby="sec-cat-{{ $category->id }}">
+                <div class="section__head">
+                    <h2 id="sec-cat-{{ $category->id }}" class="section__title">
+                        <a href="{{ route('categories.show', $category) }}">{{ $category->name }}</a>
+                    </h2>
+                    <a href="{{ route('categories.show', $category) }}" class="section__all">{{ __('site.home.view_all') }}</a>
+                </div>
+                <x-song-carousel :songs="$category->latestSongs" :label="$category->name" />
+            </section>
+        @endforeach
     </div>
 </x-layouts.app>

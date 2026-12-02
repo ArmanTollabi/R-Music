@@ -1,0 +1,15 @@
+/* فرم اطلاعات کاربری در داشبورد: دکمه‌ی ذخیره و پیام وضعیت کنار هم. */
+.dash-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.dash-form__actions .field-hint {
+    margin: 0;
+}
+
+.dash-form__actions .field-hint.is-error {
+    color: var(--accent-text);
+}

@@ -1,0 +1,76 @@
+/*
+    چیدمان دسکتاپ هدر: برند، منو، جستجو و منوی کاربر همیشه در «یک ردیف».
+    با ۷ تب، جستجو و منوی کاربر، عرض ۷۵rem کافی نبود و منوی کاربر به ردیف دوم می‌رفت.
+    راه‌حل: کانتینر هدر پهن‌تر، بدون شکستن ردیف، و فشرده‌شدن تدریجی در عرض‌های کم.
+*/
+@layer components {
+    @media (min-width: 64rem) {
+        .container-page.site-header__inner {
+            max-width: 90rem;
+            flex-wrap: nowrap;
+            gap: 1rem;
+        }
+
+        .site-header__panel {
+            min-width: 0;
+        }
+
+        .site-nav {
+            flex-shrink: 0;
+            gap: 0.125rem;
+        }
+
+        .site-nav__link {
+            padding-inline: 0.5rem;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        .brand,
+        .site-header__actions {
+            flex-shrink: 0;
+        }
+
+        /* عرض‌های کم: فقط آواتار و فلش؛ نام برای صفحه‌خوان می‌ماند. */
+        .user-menu__name {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        .site-search {
+            flex: 0 1 15rem;
+            min-width: 9rem;
+        }
+    }
+
+    /* عرض متوسط: نام کاربر دیده می‌شود، کوتاه و با سه‌نقطه. */
+    @media (min-width: 80rem) {
+        .site-nav__link {
+            padding-inline: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .site-nav {
+            gap: 0.25rem;
+        }
+
+        .user-menu__name {
+            position: static;
+            width: auto;
+            height: auto;
+            overflow: hidden;
+            clip: auto;
+            max-width: 9rem;
+            text-overflow: ellipsis;
+        }
+
+        .site-search {
+            flex-basis: 18rem;
+            min-width: 12rem;
+        }
+    }
+}

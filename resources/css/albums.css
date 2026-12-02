@@ -1,0 +1,96 @@
+/* ---------- آلبوم: پنل ادمین ---------- */
+.album-tracks {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.track-rows {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.track-row {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.track-row__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.track-row__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.track-row__files {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (min-width: 48rem) {
+    .track-row__files {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.archive-upload [data-archive-detail] {
+    margin: 0;
+}
+
+/* ---------- آلبوم: صفحه‌ی عمومی (فهرست آهنگ‌ها) ---------- */
+.track-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.track-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--border);
+}
+
+.track-item:first-child {
+    border-top: 0;
+}
+
+.track-item__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    min-width: 0;
+}
+
+.track-item__no {
+    color: var(--accent-text);
+    font-size: 0.9rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.track-item__title {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.track-item__downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}

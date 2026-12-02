@@ -25,3 +25,9 @@
 
     color-scheme: dark;
 }
+
+/* پوشش پشت مودال. ::backdrop از :root ارث نمی‌برد، پس جدا تعریف می‌شود. */
+:root,
+::backdrop {
+    --overlay: rgb(0 0 0 / 0.7);
+}
