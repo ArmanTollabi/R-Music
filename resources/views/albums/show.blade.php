@@ -7,6 +7,8 @@
     ogType="music.album"
 >
     <div class="container-page page-stack">
+        <x-site.breadcrumbs :for="$album" />
+
         <section class="song-hero card">
             <div class="song-hero__cover">
                 @if ($album->coverUrl())

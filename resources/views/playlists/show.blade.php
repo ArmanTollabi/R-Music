@@ -3,10 +3,13 @@
     :title="$playlist->title"
     :description="$playlist->description ?: __('site.playlists.show_meta', ['title' => $playlist->title, 'name' => $playlist->user->name])"
     :ogImage="$playlist->coverUrl()"
+    :robots="$robots"
     :schema="$schema"
     ogType="music.playlist"
 >
     <div class="container-page page-stack">
+        <x-site.breadcrumbs :for="$playlist" />
+
         <section class="song-hero card">
             <div class="song-hero__cover">
                 @if ($playlist->coverUrl())

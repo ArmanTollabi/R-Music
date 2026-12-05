@@ -1,11 +1,13 @@
 <x-layouts.app
     :title="$song->title.($song->artists->isNotEmpty() ? ' - '.$song->artistNames() : '')"
-    :description="\Illuminate\Support\Str::limit(strip_tags((string) $song->lyrics), 150) ?: $song->title"
+    :description="$song->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $song->lyrics), 150) ?: $song->title"
     :ogImage="$song->coverUrl()"
     :schema="$schema"
     ogType="music.song"
 >
     <div class="container-page page-stack">
+        <x-site.breadcrumbs :for="$song" />
+
         <section class="song-hero card">
             <div class="song-hero__cover">
                 @if ($song->coverUrl())

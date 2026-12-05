@@ -2,4 +2,5 @@
 
 return [
     'page' => 'صفحه :number',
+    'breadcrumbs' => 'مسیر صفحه',
 ];

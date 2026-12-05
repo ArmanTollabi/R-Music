@@ -1,0 +1,77 @@
+/* مسیر صفحه: یک خط، آخرین مورد با سه‌نقطه کوتاه می‌شود. جداکننده فقط با CSS است (سایت راست‌به‌چپ است). */
+@layer components {
+    .breadcrumbs {
+        min-width: 0;
+        font-size: 0.9rem;
+    }
+
+    .breadcrumbs__list {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .breadcrumbs__item {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        min-width: 0;
+        color: var(--muted);
+    }
+
+    .breadcrumbs__item + .breadcrumbs__item::before {
+        content: '';
+        flex-shrink: 0;
+        width: 0.875rem;
+        height: 0.875rem;
+        margin-inline: 0.25rem;
+        background-color: var(--muted);
+        opacity: 0.7;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    .breadcrumbs__item:last-child {
+        flex-shrink: 1;
+    }
+
+    .breadcrumbs__link,
+    .breadcrumbs__current {
+        padding-inline: 0.25rem;
+        border-radius: var(--radius-sm);
+        line-height: 2.5rem;
+    }
+
+    .breadcrumbs__link {
+        display: inline-block;
+    }
+
+    .breadcrumbs__link {
+        color: var(--muted);
+        text-decoration: none;
+    }
+
+    .breadcrumbs__link:hover {
+        color: var(--text);
+        text-decoration: underline;
+    }
+
+    .breadcrumbs__current {
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        color: var(--text);
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* موبایل: بخش‌های میانی جمع می‌شوند تا نام صفحه جا داشته باشد. */
+    @media (max-width: 39.99rem) {
+        .breadcrumbs__item:not(:first-child):not(:last-child) {
+            display: none;
+        }
+    }
+}

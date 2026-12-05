@@ -6,6 +6,8 @@
     ogType="profile"
 >
     <div class="container-page page-stack">
+        <x-site.breadcrumbs :for="$artist" />
+
         <section class="profile card">
             <div class="profile__photo">
                 @if ($artist->photoUrl())

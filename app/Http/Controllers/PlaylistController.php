@@ -55,6 +55,7 @@ class PlaylistController extends Controller
         return view('playlists.show', [
             'playlist' => $playlist,
             'schema' => Schema::forPlaylist($playlist, $songs),
+            'robots' => $interactive ? 'index,follow' : 'noindex,nofollow',
             'isOwner' => $user !== null && $playlist->isOwnedBy($user),
             'liked' => $user !== null && $playlist->likedBy()->whereKey($user->getKey())->exists(),
             // کامنت فقط زیر پلی‌لیست عمومی است؛ برای خصوصی (فقط صاحب می‌بیند) نمایش داده نمی‌شود.
