@@ -18,10 +18,12 @@ use App\Http\Controllers\PlaylistCommentController;
 use App\Http\Controllers\PlaylistController;
 use App\Http\Controllers\PlaylistLikeController;
 use App\Http\Controllers\RadioController;
+use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SearchResultsController;
 use App\Http\Controllers\SongCommentController;
 use App\Http\Controllers\SongController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -65,6 +67,14 @@ Route::get('/playlists/{playlist}', [PlaylistController::class, 'show'])->name('
 
 Route::get('/radio', [RadioController::class, 'show'])->name('radio');
 Route::get('/radio/next', [RadioController::class, 'next'])->middleware('throttle:60,1')->name('radio.next');
+
+// سئو: robots.txt و نقشه‌ی سایت. فایل ثابت public/robots.txt نباید وجود داشته باشد، وگرنه جلوی این مسیر را می‌گیرد.
+Route::get('/robots.txt', RobotsController::class)->name('robots');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->middleware('throttle:60,1')->name('sitemap.index');
+Route::get('/sitemap-{section}-{page}.xml', [SitemapController::class, 'section'])
+    ->where(['section' => '[a-z]+', 'page' => '[0-9]+'])
+    ->middleware('throttle:60,1')
+    ->name('sitemap.section');
 
 Route::get('/search', SearchController::class)->middleware('throttle:60,1')->name('search');
 Route::get('/search/results', SearchResultsController::class)->name('search.results');
