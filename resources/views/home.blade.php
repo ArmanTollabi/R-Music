@@ -1,4 +1,4 @@
-<x-layouts.app :title="__('site.home.title')" :description="__('site.description')">
+<x-layouts.app :title="__('site.home.title')" :description="__('site.description')" :schema="$schema">
     <div class="container-page page-stack">
         <h1 class="sr-only">{{ __('site.name') }} — {{ __('site.home.title') }}</h1>
 

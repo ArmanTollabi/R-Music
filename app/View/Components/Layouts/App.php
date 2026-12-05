@@ -3,8 +3,8 @@
 namespace App\View\Components\Layouts;
 
 use App\Support\Persian;
+use App\Support\Seo\Meta;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Str;
 use Illuminate\View\Component;
 
 class App extends Component
@@ -57,9 +57,9 @@ class App extends Component
         $suffix = $title && $page > 1 ? ' - '.__('seo.page', ['number' => Persian::digits($page)]) : '';
 
         $this->pageTitle = $title ? $title.$suffix.' | '.$siteName : $siteName;
-        $this->pageDescription = $this->cleanDescription($description ?? __('site.description'));
+        $this->pageDescription = Meta::excerpt($description ?? __('site.description'), self::DESCRIPTION_LIMIT);
         $this->canonicalUrl = $canonical ?? $this->selfCanonical($page);
-        $this->ogImageUrl = $this->absoluteImage($ogImage);
+        $this->ogImageUrl = Meta::absoluteUrl($ogImage) ?? asset('images/og-default.png');
         $this->twitterCard = $ogImage ? 'summary' : 'summary_large_image';
         $this->jsonLd = array_map(
             fn (array $block): string => (string) json_encode(
@@ -95,21 +95,5 @@ class App extends Component
         $url = url()->current();
 
         return $page > 1 ? $url.'?page='.$page : $url;
-    }
-
-    private function cleanDescription(string $text): string
-    {
-        $plain = trim((string) preg_replace('/\s+/u', ' ', strip_tags($text)));
-
-        return Str::limit($plain, self::DESCRIPTION_LIMIT);
-    }
-
-    private function absoluteImage(?string $image): string
-    {
-        if ($image === null || $image === '') {
-            return asset('images/og-default.png');
-        }
-
-        return Str::startsWith($image, ['http://', 'https://']) ? $image : url($image);
     }
 }

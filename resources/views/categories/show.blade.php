@@ -2,6 +2,7 @@
     :title="$category->name"
     :description="$category->meta_description ?: $category->name"
     :ogImage="$category->coverUrl()"
+    :schema="$schema"
 >
     <div class="container-page page-stack">
         <header class="cat-hero">

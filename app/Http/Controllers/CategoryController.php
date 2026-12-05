@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Song;
+use App\Support\Seo\Schema;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -32,12 +33,14 @@ class CategoryController extends Controller
     public function show(Category $category): View
     {
         // دسته‌ی اصلی، آهنگ‌های زیردسته‌هایش را هم نشان می‌دهد.
+        $category->load('parent');
         $ids = $category->children()->pluck('id')->push($category->getKey());
 
         $published = fn (Builder $query) => $query->published();
 
         return view('categories.show', [
-            'category' => $category->load('parent'),
+            'category' => $category,
+            'schema' => Schema::forCategory($category),
             'children' => $category->children()->withCount(['songs as songs_count' => $published])->get(),
             'songs' => Song::query()
                 ->published()

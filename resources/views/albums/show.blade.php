@@ -3,6 +3,7 @@
     :title="$album->title.($album->artists->isNotEmpty() ? ' - '.$album->artistNames() : '')"
     :description="__('site.album.meta', ['title' => $album->title])"
     :ogImage="$album->coverUrl()"
+    :schema="$schema"
     ogType="music.album"
 >
     <div class="container-page page-stack">

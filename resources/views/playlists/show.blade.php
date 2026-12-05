@@ -3,6 +3,7 @@
     :title="$playlist->title"
     :description="$playlist->description ?: __('site.playlists.show_meta', ['title' => $playlist->title, 'name' => $playlist->user->name])"
     :ogImage="$playlist->coverUrl()"
+    :schema="$schema"
     ogType="music.playlist"
 >
     <div class="container-page page-stack">

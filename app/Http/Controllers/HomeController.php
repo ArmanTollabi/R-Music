@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Playlist;
 use App\Models\Setting;
 use App\Models\Song;
+use App\Support\Seo\Schema;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
@@ -38,6 +39,7 @@ class HomeController extends Controller
             });
 
         return view('home', [
+            'schema' => Schema::forHome(),
             'suggestions' => Song::query()->dailyPick($count)->with('artists')->get(),
             'sections' => $sections,
             // جدیدترین پلی‌لیست‌های عمومی که آهنگ منتشرشده دارند.

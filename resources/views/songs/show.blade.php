@@ -2,6 +2,7 @@
     :title="$song->title.($song->artists->isNotEmpty() ? ' - '.$song->artistNames() : '')"
     :description="\Illuminate\Support\Str::limit(strip_tags((string) $song->lyrics), 150) ?: $song->title"
     :ogImage="$song->coverUrl()"
+    :schema="$schema"
     ogType="music.song"
 >
     <div class="container-page page-stack">
