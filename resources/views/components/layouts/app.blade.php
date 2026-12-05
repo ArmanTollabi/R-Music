@@ -17,9 +17,18 @@
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $pageDescription }}">
     <meta property="og:url" content="{{ $canonicalUrl }}">
-    @if ($ogImage)
-        <meta property="og:image" content="{{ $ogImage }}">
-    @endif
+    <meta property="og:image" content="{{ $ogImageUrl }}">
+    <meta property="og:image:alt" content="{{ $pageTitle }}">
+
+    <meta name="twitter:card" content="{{ $twitterCard }}">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $ogImageUrl }}">
+    <meta name="theme-color" content="{{ $themeColor }}">
+
+    @foreach ($jsonLd as $block)
+        <script type="application/ld+json">{!! $block !!}</script>
+    @endforeach
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
