@@ -1,5 +1,5 @@
 @if ($url)
-    <img src="{{ $url }}" alt="{{ $alt }}" width="{{ $size }}" height="{{ $size }}" @if ($lazy) loading="lazy" @endif decoding="async" draggable="false">
+    <img src="{{ $url }}" @if ($srcset) srcset="{{ $srcset }}" sizes="{{ $sizes }}" @endif alt="{{ $alt }}" width="{{ $size }}" height="{{ $size }}" @if ($lazy) loading="lazy" @endif decoding="async" draggable="false">
 @else
     <span class="cover-art cover-art--{{ $kind }} cover-tone-{{ $tone }}" aria-hidden="true">
         <svg class="cover-art__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">

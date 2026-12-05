@@ -10,7 +10,7 @@
 
         <section class="profile card">
             <div class="profile__photo">
-                <x-site.cover :model="$artist" :alt="$artist->name" :lazy="false" />
+                <x-site.cover :model="$artist" :alt="$artist->name" :lazy="false" sizes="288px" />
             </div>
 
             <div class="profile__body">

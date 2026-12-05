@@ -19,7 +19,11 @@ class CoverComponentTest extends TestCase
         $song = Song::factory()->create(['cover_path' => 'songs/covers/a.jpg']);
 
         $this->blade('<x-site.cover :model="$m" />', ['m' => $song])
-            ->assertSee('<img src="'.$song->coverUrl().'" alt="" width="320" height="320" loading="lazy" decoding="async" draggable="false">', false)
+            ->assertSee('<img src="'.$song->coverUrl().'"', false)
+            ->assertSee('width="320" height="320"', false)
+            ->assertSee('loading="lazy"', false)
+            ->assertSee('decoding="async"', false)
+            ->assertDontSee('srcset', false)
             ->assertDontSee('cover-art', false);
     }
 

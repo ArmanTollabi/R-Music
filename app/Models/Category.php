@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class Category extends Model
@@ -70,6 +72,40 @@ class Category extends Model
             ->selectSub($latest, 'latest_published_at')
             ->whereHas('songs', fn (Builder $q) => $q->published())
             ->orderByDesc('latest_published_at');
+    }
+
+    /**
+     * تازه‌ترین آهنگ‌های منتشرشده‌ی هر دسته را روی رابطه‌ی «latestSongs» می‌گذارد.
+     * به‌جای دو کوئری برای هر دسته، کل کار با سه کوئری انجام می‌شود (رتبه‌بندی با ROW_NUMBER، آهنگ‌ها، خواننده‌ها).
+     *
+     * @param  Collection<int, Category>  $categories
+     */
+    public static function loadLatestSongs(Collection $categories, int $limit): void
+    {
+        if ($categories->isEmpty()) {
+            return;
+        }
+
+        $ranked = Song::query()
+            ->published()
+            ->join('category_song', 'category_song.song_id', '=', 'songs.id')
+            ->whereIn('category_song.category_id', $categories->modelKeys())
+            ->selectRaw('category_song.category_id as category_id, songs.id as song_id, ROW_NUMBER() OVER (PARTITION BY category_song.category_id ORDER BY songs.published_at DESC, songs.id DESC) as rn');
+
+        $rows = DB::query()
+            ->fromSub($ranked, 'ranked')
+            ->where('rn', '<=', $limit)
+            ->orderBy('category_id')
+            ->orderBy('rn')
+            ->get(['category_id', 'song_id']);
+
+        $songs = Song::query()->whereIn('id', $rows->pluck('song_id')->unique()->all())->with('artists')->get()->keyBy('id');
+
+        foreach ($categories as $category) {
+            $category->setRelation('latestSongs', new Collection(
+                $rows->where('category_id', $category->getKey())->map(fn ($row) => $songs->get($row->song_id))->filter()->values()->all(),
+            ));
+        }
     }
 
     public function isRoot(): bool

@@ -30,13 +30,10 @@ class HomeController extends Controller
         $sections = Category::query()
             ->withPublishedSongsByRecent()
             ->limit(self::CATEGORY_SECTIONS)
-            ->get()
-            ->each(function (Category $category) {
-                $category->setRelation(
-                    'latestSongs',
-                    $category->songs()->published()->latestPublished()->with('artists')->limit(self::SONGS_PER_CATEGORY)->get(),
-                );
-            });
+            ->get();
+
+        // آهنگ‌های همه‌ی این دسته‌ها یک‌جا (نه یک کوئری برای هر دسته).
+        Category::loadLatestSongs($sections, self::SONGS_PER_CATEGORY);
 
         return view('home', [
             'schema' => Schema::forHome(),

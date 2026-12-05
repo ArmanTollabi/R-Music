@@ -11,7 +11,7 @@
 
         <section class="song-hero card">
             <div class="song-hero__cover">
-                <x-site.cover :model="$album" :alt="$album->title" :lazy="false" />
+                <x-site.cover :model="$album" :alt="$album->title" :lazy="false" sizes="288px" />
             </div>
 
             <div class="song-hero__body">
