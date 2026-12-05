@@ -10,11 +10,7 @@
 
         <section class="song-hero card">
             <div class="song-hero__cover">
-                @if ($song->coverUrl())
-                    <img src="{{ $song->coverUrl() }}" alt="{{ $song->title }}" width="320" height="320">
-                @else
-                    <span class="profile__empty">{{ __('site.song.cover_empty') }}</span>
-                @endif
+                <x-site.cover :model="$song" :alt="$song->title" :lazy="false" />
             </div>
 
             <div class="song-hero__body">

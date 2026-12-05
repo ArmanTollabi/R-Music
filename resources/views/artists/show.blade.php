@@ -10,11 +10,7 @@
 
         <section class="profile card">
             <div class="profile__photo">
-                @if ($artist->photoUrl())
-                    <img src="{{ $artist->photoUrl() }}" alt="{{ $artist->name }}" width="320" height="320">
-                @else
-                    <span class="profile__empty">{{ __('site.artist.photo_empty') }}</span>
-                @endif
+                <x-site.cover :model="$artist" :alt="$artist->name" :lazy="false" />
             </div>
 
             <div class="profile__body">
