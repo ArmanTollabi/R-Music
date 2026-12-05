@@ -57,6 +57,7 @@
     {{-- نوار پخش ثابت پایین؛ بیرون از <main> تا هنگام عوض شدن صفحه باقی بماند. فقط وقتی چیزی پخش شده دیده می‌شود. --}}
     @if ($chrome)
         <x-site.player-bar />
+        <x-site.skeleton />
     @endif
 
     <x-confirm-modal />

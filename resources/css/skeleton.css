@@ -1,0 +1,117 @@
+/*
+    اسکلت بارگذاری (هنگام کندی ناوبری PJAX). رنگ‌ها از توکن‌های تم؛ بدون تصویر و فونت اضافه.
+    شکل‌ها (کارت، ردیف) با اندازه‌ی کارت‌ها و ردیف‌های واقعی سایت هم‌خوانی دارند تا پرش چیدمان کم شود.
+*/
+@layer components {
+    .skeleton {
+        --skeleton-base: var(--surface);
+        --skeleton-shine: var(--secondary);
+
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .skeleton__bar,
+    .skeleton__cover,
+    .skeleton__thumb {
+        display: block;
+        border-radius: var(--radius-sm);
+        background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.4s ease-in-out infinite;
+    }
+
+    .skeleton__bar {
+        height: 0.875rem;
+        width: 100%;
+    }
+
+    .skeleton__bar--title {
+        height: 1.5rem;
+        width: min(14rem, 60%);
+    }
+
+    .skeleton__bar--lead {
+        width: min(24rem, 85%);
+    }
+
+    .skeleton__bar--short {
+        width: 55%;
+    }
+
+    .skeleton__head {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .skeleton__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+        gap: 1rem;
+    }
+
+    .skeleton__card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg);
+    }
+
+    .skeleton__cover {
+        aspect-ratio: 1;
+        width: 100%;
+        border-radius: var(--radius-sm);
+    }
+
+    .skeleton__rows {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .skeleton__row {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        padding: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+    }
+
+    .skeleton__thumb {
+        flex-shrink: 0;
+        width: 3rem;
+        height: 3rem;
+    }
+
+    .skeleton__lines {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+    }
+
+    .skeleton--panel {
+        padding-block: 0.25rem;
+    }
+
+    @keyframes skeleton-shimmer {
+        0% { background-position: 100% 0; }
+        100% { background-position: -100% 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .skeleton__bar,
+        .skeleton__cover,
+        .skeleton__thumb {
+            animation: none;
+            background: var(--skeleton-shine);
+        }
+    }
+}

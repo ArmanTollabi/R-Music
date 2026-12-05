@@ -7,6 +7,8 @@
 //   - مسیرهای ادمین، ورود/ثبت‌نام/خروج و فرم‌ها (فقط لینک‌ها)
 //   - پاسخ غیر ۲xx، غیر HTML، یا صفحه‌ای که نشانگر <meta name="site-pjax" content="1"> ندارد
 //   - اگر فایل‌های CSS/JS صفحه‌ی مقصد با صفحه‌ی فعلی فرق دارد (نسخه‌ی تازه‌ی سایت)
+//
+// اگر پاسخ دیر برسد (بیشتر از skeletonDelay)، محتوا با اسکلت (قالب‌های #skeleton-grid و #skeleton-panel در layout) جایگزین می‌شود.
 // فعال‌سازی در app.js است (فقط روی صفحه‌هایی که نشانگر site-pjax=1 دارند)؛ خاموش کردن کامل: همان یک بلوک را از app.js بردارید.
 import { mount, unmount } from './page.js';
 
@@ -38,7 +40,10 @@ export function visit(href, options = {}) {
     window.location.assign(url.href);
 }
 
-export function initPjax({ win = window, doc = document, fetcher = (...args) => fetch(...args) } = {}) {
+/** مدت انتظار پیش از نمایش اسکلت (میلی‌ثانیه)؛ بارگذاری‌های سریع اصلاً اسکلت نمی‌بینند. */
+export const SKELETON_DELAY = 180;
+
+export function initPjax({ win = window, doc = document, fetcher = (...args) => fetch(...args), skeletonDelay = SKELETON_DELAY } = {}) {
     if (!win.history?.pushState || typeof win.DOMParser === 'undefined' || typeof win.AbortController === 'undefined') return null;
 
     const root = doc.documentElement;
@@ -46,6 +51,10 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
 
     let currentKey = key(new URL(win.location.href));
     let controller = null;
+    let skeletonTimer = null;
+    let skeletonShown = false;
+    // جای اسکرول صفحه‌ای که ترکش می‌کنیم؛ پیش از نمایش اسکلت (که اسکرول را بالا می‌برد) ذخیره می‌شود.
+    let leftScrollY = null;
 
     const enabled = (document_ = doc) => document_.querySelector('meta[name="site-pjax"]')?.getAttribute('content') === '1';
     const mainOf = (document_ = doc) => document_.getElementById('main');
@@ -100,6 +109,30 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
         if (nav && nextNav) nav.innerHTML = nextNav.innerHTML;
     }
 
+    /**
+     * اسکلت را نشان می‌دهد. داخل داشبورد فقط بخش محتوا اسکلت می‌شود تا منوی کناری نپرد؛ جاهای دیگر کل <main>.
+     */
+    function showSkeleton(url) {
+        const main = mainOf();
+        if (!main || skeletonShown) return;
+
+        const panel = url.pathname.startsWith('/dashboard') ? main.querySelector('.dashboard__main') : null;
+        const template = doc.getElementById(panel ? 'skeleton-panel' : 'skeleton-grid');
+        if (!template) return;
+
+        const host = panel ?? main;
+        unmount(host);
+        host.replaceChildren(template.content.cloneNode(true));
+        host.setAttribute('aria-busy', 'true');
+        skeletonShown = true;
+        win.scrollTo(0, 0);
+    }
+
+    function clearSkeletonTimer() {
+        if (skeletonTimer !== null) win.clearTimeout(skeletonTimer);
+        skeletonTimer = null;
+    }
+
     function scrollAfter(url, { push, scrollY }) {
         if (!push) {
             win.scrollTo(0, scrollY ?? 0);
@@ -117,6 +150,10 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
         const { signal } = controller;
 
         root.classList.add('pjax-loading');
+
+        if (!skeletonShown) leftScrollY = win.scrollY;
+        clearSkeletonTimer();
+        skeletonTimer = win.setTimeout(() => showSkeleton(url), skeletonDelay);
 
         try {
             const response = await fetcher(url.href, {
@@ -142,9 +179,10 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
             }
 
             const main = mainOf();
+            clearSkeletonTimer();
 
-            // جای اسکرول صفحه‌ی فعلی برای دکمه‌ی «بازگشت».
-            win.history.replaceState({ ...(win.history.state ?? {}), pjax: true, scrollY: win.scrollY }, '');
+            // جای اسکرول صفحه‌ی فعلی برای دکمه‌ی «بازگشت» (نه جایی که اسکلت ما را به آن برده).
+            win.history.replaceState({ ...(win.history.state ?? {}), pjax: true, scrollY: leftScrollY ?? win.scrollY }, '');
 
             doc.dispatchEvent(new win.CustomEvent('site:before-swap', { detail: { url: finalUrl.href } }));
             unmount(main);
@@ -154,6 +192,9 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
 
             syncHead(next);
             main.innerHTML = nextMain.innerHTML;
+            main.removeAttribute('aria-busy');
+            skeletonShown = false;
+            leftScrollY = null;
             syncToasts(next);
             syncNav(next);
             mount(main);
@@ -170,6 +211,7 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
         } finally {
             if (controller?.signal === signal) {
                 controller = null;
+                clearSkeletonTimer();
                 root.classList.remove('pjax-loading');
             }
         }
