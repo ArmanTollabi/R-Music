@@ -9,6 +9,13 @@ class RadioPageTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+    }
+
     public function test_radio_page_keeps_every_hook_the_script_needs(): void
     {
         $response = $this->get(route('radio'))->assertOk();
@@ -17,7 +24,8 @@ class RadioPageTest extends TestCase
             'data-radio', 'data-radio-cover', 'data-radio-image', 'data-radio-title', 'data-radio-artists',
             'data-radio-status', 'data-radio-seek', 'data-radio-current', 'data-radio-duration',
             'data-radio-toggle', 'data-radio-prev', 'data-radio-next', 'data-radio-back', 'data-radio-forward',
-            'data-icon-play', 'data-icon-pause',
+            'data-icon-play', 'data-icon-pause', 'data-radio-upnext', 'data-radio-upnext-title', 'data-radio-upnext-artists',
+            'data-radio-upnext-image', 'data-radio-recent', 'data-radio-recent-empty', 'data-msg-upnext-hint', 'data-msg-upnext-loading',
         ] as $hook) {
             $response->assertSee($hook, false);
         }
@@ -35,6 +43,16 @@ class RadioPageTest extends TestCase
             ->assertSee('onair__dial', false)
             ->assertSeeInOrder(['۸۸', '۹۲', '۹۶', '۱۰۰', '۱۰۴', '۱۰۸'])
             ->assertSee(__('site.radio.on_air'));
+    }
+
+    public function test_up_next_and_recent_blocks_start_in_their_idle_state(): void
+    {
+        $this->get(route('radio'))->assertOk()
+            ->assertSee(__('site.radio.up_next'))
+            ->assertSee(__('site.radio.recent'))
+            ->assertSee(__('site.radio.up_next_hint'))
+            ->assertSee(__('site.radio.recent_empty'))
+            ->assertSee('data-radio-upnext aria-label="'.__('site.radio.play_up_next').'" disabled', false);
     }
 
     public function test_equalizer_has_32_decorative_bars_hidden_from_screen_readers(): void

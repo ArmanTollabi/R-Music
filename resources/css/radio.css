@@ -505,6 +505,162 @@
         to { opacity: 0; transform: scale(1.7); }
     }
 
+    /* ---------- بعدی در صف و تازه پخش‌شده‌ها ---------- */
+    .onair__lists {
+        display: grid;
+        gap: 1.25rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .onair__heading {
+        margin: 0 0 0.6rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+    }
+
+    .onair__mini {
+        position: relative;
+        display: block;
+        flex: none;
+        width: 3.25rem;
+        height: 3.25rem;
+        overflow: hidden;
+        border-radius: 0.65rem;
+        background:
+            radial-gradient(90% 90% at 30% 20%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 70%),
+            var(--secondary);
+    }
+
+    .onair__mini--small {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.5rem;
+    }
+
+    .onair__mini img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .onair__mini img[hidden] {
+        display: none;
+    }
+
+    .onair__next,
+    .onair__recent-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        min-height: 3.5rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--secondary-border);
+        border-radius: 0.9rem;
+        background: color-mix(in srgb, var(--secondary) 55%, transparent);
+        color: var(--text);
+        text-align: start;
+        text-decoration: none;
+        backdrop-filter: blur(0.5rem);
+        transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .onair__next {
+        cursor: pointer;
+    }
+
+    .onair__next:hover:not(:disabled),
+    .onair__recent-item:hover {
+        border-color: var(--primary);
+        background: var(--secondary);
+    }
+
+    .onair__next:focus-visible,
+    .onair__recent-item:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    .onair__next:disabled {
+        cursor: default;
+    }
+
+    .onair__next-text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.1rem;
+        min-width: 0;
+    }
+
+    .onair__next-text strong {
+        overflow: hidden;
+        font-size: 0.95rem;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .onair__next-text small {
+        overflow: hidden;
+        color: var(--accent-text);
+        font-size: 0.8rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .onair__next-text small:empty {
+        display: none;
+    }
+
+    .onair__next-icon {
+        flex: none;
+        color: var(--muted);
+        transition: color 0.2s ease;
+    }
+
+    .onair__next:hover:not(:disabled) .onair__next-icon {
+        color: var(--primary);
+    }
+
+    /* انتخاب آهنگ بعدی در جریان است: درخشش ملایم روی کارت */
+    .onair__next.is-loading .onair__mini {
+        animation: onair-pulse 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes onair-pulse {
+        from { opacity: 0.45; }
+        to { opacity: 1; }
+    }
+
+    .onair__recent {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .onair__recent-item {
+        min-height: 3.25rem;
+    }
+
+    .onair__empty {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    .onair__empty[hidden] {
+        display: none;
+    }
+
     /* ---------- صفحه‌ی بزرگ‌تر ---------- */
     @media (min-width: 48rem) {
         .onair {
@@ -531,6 +687,11 @@
             text-align: start;
         }
 
+        .onair__lists {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 2rem;
+        }
+
         .onair__controls {
             justify-content: flex-start;
         }
@@ -541,6 +702,7 @@
         .onair__needle,
         .onair__btn--main::before,
         .onair__btn--main::after,
+        .onair__next.is-loading .onair__mini,
         .onair__eq span {
             animation: none !important;
         }

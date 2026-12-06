@@ -60,6 +60,12 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
     const iconPlay = root.querySelector('[data-icon-play]');
     const iconPause = root.querySelector('[data-icon-pause]');
     const eq = root.querySelector('[data-radio-eq]');
+    const upnext = root.querySelector('[data-radio-upnext]');
+    const upnextTitle = root.querySelector('[data-radio-upnext-title]');
+    const upnextArtists = root.querySelector('[data-radio-upnext-artists]');
+    const upnextImage = root.querySelector('[data-radio-upnext-image]');
+    const recentList = root.querySelector('[data-radio-recent]');
+    const recentEmpty = root.querySelector('[data-radio-recent-empty]');
     const visualizer = eq && engine.audio ? visualizerFactory({ audio: engine.audio, eq }) : null;
 
     const fmt = new Intl.NumberFormat('fa-IR', { useGrouping: false });
@@ -138,6 +144,60 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
         setStatus(root.dataset.msgIdle);
     }
 
+    /** «بعدی در صف»: آهنگی که با دکمه‌ی بعدی دقیقاً همان پخش می‌شود. */
+    function renderUpcoming(state, mine) {
+        if (!upnext) return;
+        const song = mine ? state.upcoming : null;
+        upnext.disabled = !song || busy;
+        upnext.classList.toggle('is-loading', mine && !song);
+        upnextTitle.textContent = song ? song.title : (mine ? root.dataset.msgUpnextLoading : root.dataset.msgUpnextHint);
+        upnextArtists.textContent = song ? (song.artists ?? []).join('، ') : '';
+        if (song?.cover) {
+            upnextImage.src = song.cover;
+            upnextImage.hidden = false;
+        } else {
+            upnextImage.removeAttribute('src');
+            upnextImage.hidden = true;
+        }
+    }
+
+    /** «تازه پخش‌شده‌ها»: حداکثر ۵ آهنگ آخر (جدیدترین اول)، هرکدام لینک به صفحه‌ی آهنگ. با textContent ساخته می‌شود. */
+    function renderRecent(state, mine) {
+        if (!recentList) return;
+        const songs = mine ? state.recent ?? [] : [];
+        const key = songs.map((song) => song.id).join(',');
+        if (recentList.dataset.key === key) return;
+        recentList.dataset.key = key;
+        recentList.replaceChildren(...songs.map((song) => {
+            const item = document.createElement('li');
+            const link = document.createElement('a');
+            link.className = 'onair__recent-item';
+            link.href = song.url;
+            const art = document.createElement('span');
+            art.className = 'onair__mini onair__mini--small';
+            if (song.cover) {
+                const img = document.createElement('img');
+                img.alt = '';
+                img.width = 64;
+                img.height = 64;
+                img.loading = 'lazy';
+                img.src = song.cover;
+                art.append(img);
+            }
+            const text = document.createElement('span');
+            text.className = 'onair__next-text';
+            const title = document.createElement('strong');
+            title.textContent = song.title;
+            const artists = document.createElement('small');
+            artists.textContent = (song.artists ?? []).join('، ');
+            text.append(title, artists);
+            link.append(art, text);
+            item.append(link);
+            return item;
+        }));
+        recentEmpty.hidden = songs.length > 0;
+    }
+
     function render(state) {
         const mine = isMine(state);
         const playing = mine && state.playing;
@@ -166,6 +226,8 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
             setStatus(notice);
         }
 
+        renderUpcoming(state, mine);
+        renderRecent(state, mine);
         prev.disabled = !mine || !state.canGoBack || busy;
         next.disabled = busy;
     }
@@ -215,6 +277,7 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
     });
 
     next.addEventListener('click', advance);
+    upnext?.addEventListener('click', advance);
     prev.addEventListener('click', () => {
         if (mine()) engine.previous();
     });
@@ -261,6 +324,7 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
         destroy() {
             offs.forEach((off) => off());
             visualizer?.destroy();
+            upnext?.removeEventListener('click', advance);
             backButton?.removeEventListener('click', onBack);
             forwardButton?.removeEventListener('click', onForward);
         },

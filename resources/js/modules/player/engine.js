@@ -32,6 +32,8 @@ export function createEngine({ audio, storage = null, prefs = null, random = Mat
     let pendingSeek = null;
     let volume = DEFAULT_VOLUME; // ۰ تا ۱
     let muted = false;
+    let upcoming = null; // رادیو: آهنگ بعدی که از قبل از سرور گرفته شده (پیش‌نمایش «بعدی»)
+    let prefetchToken = 0;
 
     const emit = (name, detail) => listeners[name].forEach((fn) => fn(detail));
     const isRadio = () => source?.type === 'radio';
@@ -66,6 +68,9 @@ export function createEngine({ audio, storage = null, prefs = null, random = Mat
             hasPrevious: hasPrevious(),
             // رادیو: «قبلی» فقط وقتی آهنگ واقعاً قبلی در تاریخچه هست معنا دارد.
             canGoBack: history.length > 0,
+            // رادیو: آهنگ بعدیِ از پیش‌انتخاب‌شده و ۵ آهنگ آخر (جدیدترین اول). «بعدی» دقیقاً همین آهنگ را پخش می‌کند.
+            upcoming: isRadio() ? upcoming : null,
+            recent: isRadio() ? history.slice(-5).reverse() : [],
             volume,
             muted,
         };
@@ -138,12 +143,34 @@ export function createEngine({ audio, storage = null, prefs = null, random = Mat
         emit('change', snapshot());
     }
 
+    /** رادیو: آهنگ بعدی را همین حالا از سرور می‌گیرد؛ اگر در این بین آهنگ جاری عوض شد، نتیجه دور ریخته می‌شود. */
+    function prefetchUpcoming() {
+        const token = ++prefetchToken;
+        const forId = current?.id;
+        upcoming = null;
+        Promise.resolve()
+            .then(() => source.next())
+            .then((track) => {
+                if (token !== prefetchToken || !track || !isRadio() || current?.id !== forId) return;
+                upcoming = track;
+                emit('change', snapshot());
+            })
+            .catch(() => {
+                // پیش‌نمایش اختیاری است؛ «بعدی» در این حالت مثل قبل خودش از سرور می‌گیرد.
+            });
+    }
+
     async function start(track) {
         current = track;
         loading = true;
         audio.src = track.src;
         updateMediaSession();
         changed();
+        if (isRadio()) prefetchUpcoming();
+        else {
+            prefetchToken += 1;
+            upcoming = null;
+        }
 
         try {
             await audio.play();
@@ -219,8 +246,9 @@ export function createEngine({ audio, storage = null, prefs = null, random = Mat
 
         if (isRadio()) {
             try {
-                const track = await source.next();
+                const track = upcoming ?? (await source.next());
                 if (!track) throw new Error('empty');
+                upcoming = null;
                 history.push(current);
                 await start(track);
             } catch (error) {
@@ -340,6 +368,8 @@ export function createEngine({ audio, storage = null, prefs = null, random = Mat
         index = -1;
         current = null;
         source = null;
+        upcoming = null;
+        prefetchToken += 1;
         history.length = 0;
         skips = 0;
         loading = false;

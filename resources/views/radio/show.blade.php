@@ -12,6 +12,8 @@
             data-msg-fetch-error="{{ __('site.radio.fetch_error') }}"
             data-label-play="{{ __('site.radio.play') }}"
             data-label-pause="{{ __('site.radio.pause') }}"
+            data-msg-upnext-hint="{{ __('site.radio.up_next_hint') }}"
+            data-msg-upnext-loading="{{ __('site.radio.up_next_loading') }}"
         >
             <div class="onair__backdrop" aria-hidden="true"></div>
 
@@ -77,6 +79,28 @@
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M10.5 15.5v-5l-1.5 1" stroke-width="1.6"/></svg>
                         </button>
                     </div>
+                </div>
+            </div>
+
+            <div class="onair__lists">
+                <div class="onair__block">
+                    <h2 class="onair__heading">{{ __('site.radio.up_next') }}</h2>
+                    <button type="button" class="onair__next" data-radio-upnext aria-label="{{ __('site.radio.play_up_next') }}" disabled>
+                        <span class="onair__mini" data-radio-upnext-cover>
+                            <img alt="" width="96" height="96" loading="lazy" hidden data-radio-upnext-image>
+                        </span>
+                        <span class="onair__next-text">
+                            <strong data-radio-upnext-title>{{ __('site.radio.up_next_hint') }}</strong>
+                            <small data-radio-upnext-artists></small>
+                        </span>
+                        <svg class="onair__next-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                    </button>
+                </div>
+
+                <div class="onair__block">
+                    <h2 class="onair__heading">{{ __('site.radio.recent') }}</h2>
+                    <ol class="onair__recent" data-radio-recent></ol>
+                    <p class="onair__empty" data-radio-recent-empty>{{ __('site.radio.recent_empty') }}</p>
                 </div>
             </div>
         </section>
