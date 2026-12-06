@@ -94,6 +94,14 @@ export function initRadio(root, { engine = getEngine() } = {}) {
         paintSeek();
     }
 
+    function clearCover() {
+        image.removeAttribute('src');
+        image.hidden = true;
+        cover.classList.remove('has-image');
+        root.style.removeProperty('--onair-cover');
+        root.classList.remove('has-cover');
+    }
+
     function renderTrack(song) {
         titleEl.textContent = song.title;
         titleEl.href = song.url;
@@ -106,10 +114,11 @@ export function initRadio(root, { engine = getEngine() } = {}) {
             image.src = song.cover;
             image.hidden = false;
             cover.classList.add('has-image');
+            // کاور برای پس‌زمینه‌ی تار و برچسب صفحه‌ی گرامافون (فقط CSS از آن استفاده می‌کند).
+            root.style.setProperty('--onair-cover', `url(${JSON.stringify(song.cover)})`);
+            root.classList.add('has-cover');
         } else {
-            image.removeAttribute('src');
-            image.hidden = true;
-            cover.classList.remove('has-image');
+            clearCover();
         }
 
         document.title = `${song.title} | ${baseTitle}`;
@@ -121,9 +130,7 @@ export function initRadio(root, { engine = getEngine() } = {}) {
         titleEl.textContent = '';
         artistsEl.textContent = '';
         artistsEl.hidden = true;
-        image.removeAttribute('src');
-        image.hidden = true;
-        cover.classList.remove('has-image');
+        clearCover();
         resetTime();
         setStatus(root.dataset.msgIdle);
     }
@@ -137,6 +144,7 @@ export function initRadio(root, { engine = getEngine() } = {}) {
         iconPause.toggleAttribute('hidden', !playing);
         toggle.setAttribute('aria-label', playing ? root.dataset.labelPause : root.dataset.labelPlay);
         root.classList.toggle('is-playing', playing);
+        root.classList.toggle('has-track', mine);
 
         if (mine) {
             if (shownId !== state.track.id) {

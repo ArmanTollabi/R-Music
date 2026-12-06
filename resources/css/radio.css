@@ -1,0 +1,555 @@
+/* صفحه‌ی رادیو: «ایستگاه زنده». فقط از توکن‌های tokens.css استفاده می‌شود (رنگ ثابت ننویسید).
+   JS فقط این کلاس‌ها را روی .onair می‌گذارد: is-playing، has-track، has-cover؛ و متغیر --onair-cover را. */
+@layer components {
+    .onair {
+        --onair-glow: color-mix(in srgb, var(--primary) 26%, transparent);
+
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        max-width: 62rem;
+        margin-inline: auto;
+        padding: 1.5rem 1rem 1.75rem;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 1.5rem;
+        background: var(--surface);
+    }
+
+    .onair.is-playing {
+        --onair-glow: color-mix(in srgb, var(--primary) 46%, transparent);
+    }
+
+    /* پس‌زمینه: کاور آهنگ جاری، بزرگ و تار. بدون کاور فقط درخشش قرمز دیده می‌شود. */
+    .onair__backdrop {
+        position: absolute;
+        inset: -3rem;
+        z-index: -2;
+        background-image: var(--onair-cover, none);
+        background-position: center;
+        background-size: cover;
+        filter: blur(3rem) saturate(1.6);
+        opacity: 0;
+        transition: opacity 0.8s ease;
+    }
+
+    .onair.has-cover .onair__backdrop {
+        opacity: 0.5;
+    }
+
+    .onair::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background:
+            radial-gradient(70% 50% at 50% 0%, var(--onair-glow), transparent 72%),
+            linear-gradient(to bottom, transparent 35%, color-mix(in srgb, var(--bg) 88%, transparent));
+        transition: background 0.8s ease;
+    }
+
+    /* ---------- سربرگ ---------- */
+    .onair__head {
+        text-align: center;
+    }
+
+    .onair__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.3rem 0.9rem;
+        border-radius: 999px;
+        background: var(--primary);
+        color: var(--on-primary);
+        font-size: 0.85rem;
+        font-weight: 800;
+        transition: box-shadow 0.5s ease;
+    }
+
+    .onair.is-playing .onair__badge {
+        box-shadow: 0 0 1.5rem color-mix(in srgb, var(--primary) 70%, transparent);
+    }
+
+    .onair__title {
+        margin: 0.75rem 0 0.25rem;
+        font-size: clamp(2.25rem, 7vw, 3.5rem);
+        font-weight: 900;
+        line-height: 1.2;
+        transition: text-shadow 0.5s ease;
+    }
+
+    .onair.is-playing .onair__title {
+        text-shadow: 0 0 2rem color-mix(in srgb, var(--primary) 65%, transparent);
+    }
+
+    .onair__tagline {
+        margin: 0;
+        color: var(--muted);
+    }
+
+    /* ---------- صفحه‌ی فرکانس (تزئینی) ---------- */
+    .onair__dial {
+        position: relative;
+        direction: ltr;
+        max-width: 28rem;
+        width: 100%;
+        margin-inline: auto;
+    }
+
+    .onair__dial-scale {
+        display: flex;
+        justify-content: space-between;
+        margin: 0 0 0.35rem;
+        padding: 0;
+        color: var(--muted);
+        font-size: 0.75rem;
+        list-style: none;
+    }
+
+    .onair__dial-ticks {
+        position: relative;
+        height: 0.9rem;
+        border-bottom: 1px solid var(--secondary-border);
+        background: repeating-linear-gradient(to right, var(--secondary-border) 0 1px, transparent 1px 0.6rem);
+    }
+
+    .onair__needle {
+        position: absolute;
+        inset-block: -0.35rem 0;
+        left: 30%;
+        width: 3px;
+        border-radius: 3px;
+        background: var(--primary);
+        box-shadow: 0 0 0.75rem var(--primary);
+    }
+
+    .onair.is-playing .onair__needle {
+        animation: onair-tune 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes onair-tune {
+        0% { left: 10%; }
+        45% { left: 62%; }
+        100% { left: 88%; }
+    }
+
+    /* ---------- صحنه ---------- */
+    .onair__stage {
+        display: grid;
+        gap: 1.75rem;
+        align-items: center;
+    }
+
+    .onair__art {
+        position: relative;
+        width: min(13.5rem, 62%);
+        margin-inline: auto;
+        aspect-ratio: 1;
+        translate: 2rem 0; /* جا برای صفحه‌ی گرامافونِ بیرون‌آمده؛ در RTL به راست می‌رود */
+    }
+
+    .onair__cover {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 1.25rem;
+        background:
+            radial-gradient(80% 80% at 30% 20%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%),
+            var(--secondary);
+        box-shadow:
+            0 0 0 1px var(--secondary-border),
+            0 1.5rem 3rem color-mix(in srgb, var(--bg) 75%, transparent);
+        color: var(--muted);
+        transition: box-shadow 0.6s ease, transform 0.6s ease;
+    }
+
+    .onair__cover img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .onair__cover img[hidden] {
+        display: none;
+    }
+
+    .onair__cover.has-image .onair__cover-icon {
+        display: none;
+    }
+
+    .onair.is-playing .onair__cover {
+        transform: scale(1.02);
+        box-shadow:
+            0 0 0 1px var(--primary),
+            0 1.5rem 4rem color-mix(in srgb, var(--primary) 38%, transparent);
+    }
+
+    /* صفحه‌ی گرامافون: پشت کاور پنهان است و با شروع پخش بیرون می‌لغزد و می‌چرخد. جهت لغزش به سمت پنل (چپ در RTL). */
+    .onair__vinyl {
+        position: absolute;
+        inset: 4%;
+        z-index: 1;
+        border: 1px solid var(--secondary-border);
+        border-radius: 50%;
+        background-color: var(--bg);
+        background-image:
+            conic-gradient(from 20deg, transparent 0 18%, color-mix(in srgb, var(--text) 22%, transparent) 25%, transparent 32% 68%, color-mix(in srgb, var(--text) 22%, transparent) 75%, transparent 82%),
+            repeating-radial-gradient(circle at center, transparent 0 0.2rem, color-mix(in srgb, var(--text) 11%, transparent) 0.2rem 0.24rem);
+        box-shadow: 0 1rem 2rem color-mix(in srgb, var(--bg) 70%, transparent);
+        translate: 0 0;
+        transition: translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+        animation: onair-spin 6s linear infinite;
+        animation-play-state: paused;
+    }
+
+    .onair__vinyl::before {
+        content: '';
+        position: absolute;
+        inset: 33%;
+        border-radius: 50%;
+        background-color: var(--primary);
+        background-image: var(--onair-cover, none);
+        background-position: center;
+        background-size: cover;
+        box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--bg) 60%, transparent);
+    }
+
+    .onair__vinyl::after {
+        content: '';
+        position: absolute;
+        inset: 47%;
+        border-radius: 50%;
+        background: var(--bg);
+    }
+
+    .onair.has-track .onair__vinyl {
+        translate: -32% 0;
+    }
+
+    .onair.is-playing .onair__vinyl {
+        animation-play-state: running;
+    }
+
+    @keyframes onair-spin {
+        to { rotate: 360deg; }
+    }
+
+    /* ---------- پنل ---------- */
+    .onair__panel {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        min-width: 0;
+        text-align: center;
+    }
+
+    .onair__label {
+        margin: 0;
+        color: var(--accent-text);
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+    }
+
+    .onair__song {
+        display: -webkit-box;
+        margin-top: 0.35rem;
+        overflow: hidden;
+        color: var(--text);
+        font-size: clamp(1.5rem, 5vw, 2.25rem);
+        font-weight: 900;
+        line-height: 1.35;
+        text-decoration: none;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .onair__song:hover {
+        color: var(--accent-text);
+    }
+
+    .onair__song[hidden],
+    .onair__artists[hidden] {
+        display: none;
+    }
+
+    .onair__artists {
+        margin: 0.25rem 0 0;
+        color: var(--accent-text);
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .onair__status {
+        min-height: 1.5rem;
+        margin: 0.6rem 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    /* موج صوتی: تا زمانی که JS واقعی (radio2) فعال نشده، حرکت CSS دارد. هر میله با --level هم قابل کنترل است. */
+    .onair__eq {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 3px;
+        height: 3.5rem;
+        direction: ltr;
+    }
+
+    .onair__eq span {
+        flex: 1 1 0;
+        max-width: 0.5rem;
+        height: 100%;
+        border-radius: 3px;
+        background: linear-gradient(to top, var(--primary), var(--accent-text));
+        opacity: 0.35;
+        transform: scaleY(var(--level, 0.2));
+        transform-origin: bottom;
+        transition: opacity 0.4s ease;
+    }
+
+    .onair.is-playing .onair__eq span {
+        opacity: 0.95;
+    }
+
+    .onair.is-playing .onair__eq:not(.is-live) span {
+        animation: onair-eq 1s ease-in-out infinite alternate;
+    }
+
+    /* حالت ایستا: خط افق شهر! هر میله ارتفاع خودش را دارد. */
+    .onair__eq span:nth-child(5n + 1) { --level: 0.28; }
+    .onair__eq span:nth-child(5n + 2) { --level: 0.5; }
+    .onair__eq span:nth-child(5n + 3) { --level: 0.34; }
+    .onair__eq span:nth-child(5n + 4) { --level: 0.66; }
+    .onair__eq span:nth-child(5n) { --level: 0.2; }
+
+    .onair__eq span:nth-child(4n + 1) { animation-duration: 0.85s; animation-delay: -0.2s; }
+    .onair__eq span:nth-child(4n + 2) { animation-duration: 1.15s; animation-delay: -0.55s; }
+    .onair__eq span:nth-child(4n + 3) { animation-duration: 0.95s; animation-delay: -0.9s; }
+    .onair__eq span:nth-child(4n) { animation-duration: 1.3s; animation-delay: -0.1s; }
+    .onair__eq span:nth-child(3n) { animation-name: onair-eq-low; }
+
+    @keyframes onair-eq {
+        from { transform: scaleY(0.12); }
+        to { transform: scaleY(1); }
+    }
+
+    @keyframes onair-eq-low {
+        from { transform: scaleY(0.1); }
+        to { transform: scaleY(0.6); }
+    }
+
+    /* ---------- نوار زمان ---------- */
+    .onair__seek {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        direction: ltr;
+    }
+
+    .onair__time {
+        min-width: 3rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    .onair__range {
+        flex: 1;
+        height: 2.5rem;
+        margin: 0;
+        background: transparent;
+        cursor: pointer;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .onair__range:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+        border-radius: 999px;
+    }
+
+    .onair__range::-webkit-slider-runnable-track {
+        height: 0.4rem;
+        border-radius: 999px;
+        background: linear-gradient(to right, var(--primary) var(--seek, 0%), var(--secondary-border) var(--seek, 0%));
+    }
+
+    .onair__range::-moz-range-track {
+        height: 0.4rem;
+        border-radius: 999px;
+        background: linear-gradient(to right, var(--primary) var(--seek, 0%), var(--secondary-border) var(--seek, 0%));
+    }
+
+    .onair__range::-webkit-slider-thumb {
+        width: 1.125rem;
+        height: 1.125rem;
+        margin-top: -0.3625rem;
+        border: 2px solid var(--on-primary);
+        border-radius: 999px;
+        background: var(--primary);
+        box-shadow: 0 0 0.75rem color-mix(in srgb, var(--primary) 70%, transparent);
+        -webkit-appearance: none;
+    }
+
+    .onair__range::-moz-range-thumb {
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid var(--on-primary);
+        border-radius: 999px;
+        background: var(--primary);
+        box-shadow: 0 0 0.75rem color-mix(in srgb, var(--primary) 70%, transparent);
+    }
+
+    .onair__range:disabled {
+        cursor: default;
+        opacity: 0.45;
+    }
+
+    /* ---------- دکمه‌ها ---------- */
+    .onair__controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.9rem;
+    }
+
+    .onair__btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        border: 1px solid var(--secondary-border);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--secondary) 70%, transparent);
+        color: var(--text);
+        cursor: pointer;
+        backdrop-filter: blur(0.5rem);
+        transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .onair__btn:hover:not(:disabled) {
+        border-color: var(--muted);
+        background: var(--secondary);
+    }
+
+    .onair__btn:active:not(:disabled) {
+        transform: scale(0.94);
+    }
+
+    .onair__btn:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 3px;
+    }
+
+    .onair__btn:disabled {
+        cursor: default;
+        opacity: 0.4;
+    }
+
+    .onair__btn--small {
+        width: 2.75rem;
+        height: 2.75rem;
+        color: var(--muted);
+    }
+
+    .onair__btn--main {
+        width: 4.75rem;
+        height: 4.75rem;
+        border-color: transparent;
+        background: var(--primary);
+        color: var(--on-primary);
+        box-shadow: 0 0.5rem 2rem color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+
+    .onair__btn--main:hover:not(:disabled) {
+        border-color: transparent;
+        background: var(--primary-hover);
+    }
+
+    .onair__btn svg[hidden] {
+        display: none;
+    }
+
+    /* هنگام پخش، دو موج از دکمه‌ی اصلی بیرون می‌رود. */
+    .onair.is-playing .onair__btn--main::before,
+    .onair.is-playing .onair__btn--main::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 2px solid var(--primary);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: onair-ripple 2.4s ease-out infinite;
+    }
+
+    .onair.is-playing .onair__btn--main::after {
+        animation-delay: 1.2s;
+    }
+
+    @keyframes onair-ripple {
+        from { opacity: 0.7; transform: scale(1); }
+        to { opacity: 0; transform: scale(1.7); }
+    }
+
+    /* ---------- صفحه‌ی بزرگ‌تر ---------- */
+    @media (min-width: 48rem) {
+        .onair {
+            padding: 2.25rem 2.5rem 2.5rem;
+        }
+
+        .onair__stage {
+            grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+            gap: 2rem;
+        }
+
+        .onair__art {
+            width: min(20rem, 100%);
+            margin-inline: 0;
+            justify-self: start;
+            translate: none;
+        }
+
+        .onair.has-track .onair__vinyl {
+            translate: -50% 0;
+        }
+
+        .onair__panel {
+            text-align: start;
+        }
+
+        .onair__controls {
+            justify-content: flex-start;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .onair__vinyl,
+        .onair__needle,
+        .onair__btn--main::before,
+        .onair__btn--main::after,
+        .onair__eq span {
+            animation: none !important;
+        }
+
+        .onair__vinyl,
+        .onair__cover,
+        .onair__backdrop {
+            transition: none;
+        }
+
+    }
+}
