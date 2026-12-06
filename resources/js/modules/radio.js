@@ -39,10 +39,11 @@ export function createHistory() {
 
 import { getEngine } from './player/engine.js';
 import { onPage } from './page.js';
+import { createVisualizer } from './radio-visualizer.js';
 
 const RADIO_KEY = 'radio';
 
-export function initRadio(root, { engine = getEngine() } = {}) {
+export function initRadio(root, { engine = getEngine(), visualizerFactory = createVisualizer } = {}) {
     if (!engine) return null;
 
     const toggle = root.querySelector('[data-radio-toggle]');
@@ -58,6 +59,8 @@ export function initRadio(root, { engine = getEngine() } = {}) {
     const cover = root.querySelector('[data-radio-cover]');
     const iconPlay = root.querySelector('[data-icon-play]');
     const iconPause = root.querySelector('[data-icon-pause]');
+    const eq = root.querySelector('[data-radio-eq]');
+    const visualizer = eq && engine.audio ? visualizerFactory({ audio: engine.audio, eq }) : null;
 
     const fmt = new Intl.NumberFormat('fa-IR', { useGrouping: false });
     const fa = (text) => text.replace(/\d/g, (d) => fmt.format(Number(d)));
@@ -145,6 +148,8 @@ export function initRadio(root, { engine = getEngine() } = {}) {
         toggle.setAttribute('aria-label', playing ? root.dataset.labelPause : root.dataset.labelPlay);
         root.classList.toggle('is-playing', playing);
         root.classList.toggle('has-track', mine);
+        if (playing) visualizer?.start();
+        else visualizer?.stop();
 
         if (mine) {
             if (shownId !== state.track.id) {
@@ -255,6 +260,7 @@ export function initRadio(root, { engine = getEngine() } = {}) {
         /** رها کردن شنونده‌ها هنگام عوض شدن صفحه. */
         destroy() {
             offs.forEach((off) => off());
+            visualizer?.destroy();
             backButton?.removeEventListener('click', onBack);
             forwardButton?.removeEventListener('click', onForward);
         },

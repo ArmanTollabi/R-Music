@@ -94,9 +94,9 @@
                                     class="inline-form"
                                     data-confirm
                                     data-confirm-variant="danger"
-                                    data-confirm-title="{{ __('ui.delete.title') }}: {{ $comment->user->name }}"
+                                    data-confirm-title="{{ __('ui.comments.delete.title') }}: {{ $comment->user->name }}"
                                     data-confirm-message="{{ __('admin.comments.delete_message') }}"
-                                    data-confirm-button="{{ __('ui.delete.button') }}"
+                                    data-confirm-button="{{ __('ui.comments.delete.button') }}"
                                 >
                                     @csrf
                                     @method('DELETE')

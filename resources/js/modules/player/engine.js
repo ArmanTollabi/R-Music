@@ -450,7 +450,8 @@ export function createEngine({ audio, storage = null, prefs = null, random = Mat
         });
     }
 
-    return { on, snapshot, load, startRadio, playIndex, next, previous, play, pause, toggle, seek, setShuffle, setRepeat, setVolume, setMuted, toggleMute, stop, restore };
+    // عنصر <audio> فقط برای خواندن (مثلاً موج صوتی)؛ کنترل پخش فقط از راه همین موتور است.
+    return { audio, on, snapshot, load, startRadio, playIndex, next, previous, play, pause, toggle, seek, setShuffle, setRepeat, setVolume, setMuted, toggleMute, stop, restore };
 }
 
 let instance = null;
