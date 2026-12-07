@@ -695,6 +695,130 @@
         .onair__controls {
             justify-content: flex-start;
         }
+
+    }
+
+    /* ---------- تعداد آهنگ، لایک و میانبرها (radio4) ---------- */
+    .onair__count {
+        margin: 0.5rem 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    .onair__like {
+        display: inline-flex;
+        align-items: center;
+        align-self: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        padding: 0 1.25rem;
+        border: 1px solid var(--secondary-border);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--secondary) 70%, transparent);
+        color: var(--text);
+        font: inherit;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .onair__like[hidden] {
+        display: none;
+    }
+
+    .onair__like:hover:not(:disabled) {
+        border-color: var(--muted);
+        background: var(--secondary);
+    }
+
+    .onair__like:active:not(:disabled) {
+        transform: scale(0.96);
+    }
+
+    .onair__like:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 3px;
+    }
+
+    .onair__like:disabled {
+        cursor: default;
+        opacity: 0.6;
+    }
+
+    .onair__like.is-liked {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: var(--on-primary);
+    }
+
+    .onair__like.is-liked svg {
+        fill: currentColor;
+    }
+
+    .onair__like.is-pop svg {
+        animation: onair-pop 0.35s ease;
+    }
+
+    @keyframes onair-pop {
+        40% { scale: 1.35; }
+    }
+
+    /* راهنمای میانبرها فقط روی دستگاه‌هایی که ماوس و صفحه‌کلید دارند. */
+    .onair__keys {
+        display: none;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        justify-content: center;
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+
+    .onair__keys > div {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .onair__keys dt {
+        display: inline-flex;
+        gap: 0.25rem;
+    }
+
+    .onair__keys dd {
+        margin: 0;
+    }
+
+    .onair__keys kbd {
+        min-width: 1.75rem;
+        padding: 0.1rem 0.45rem;
+        border: 1px solid var(--secondary-border);
+        border-radius: 0.4rem;
+        background: var(--secondary);
+        color: var(--text);
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .onair__keys {
+            display: flex;
+        }
+    }
+
+    @media (min-width: 48rem) {
+        .onair__like {
+            align-self: flex-start;
+        }
+
+        .onair__keys {
+            justify-content: flex-start;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -702,6 +826,7 @@
         .onair__needle,
         .onair__btn--main::before,
         .onair__btn--main::after,
+        .onair__like.is-pop svg,
         .onair__next.is-loading .onair__mini,
         .onair__eq span {
             animation: none !important;

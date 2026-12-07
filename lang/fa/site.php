@@ -160,6 +160,14 @@ return [
         'play_up_next' => 'پخش آهنگ بعدی',
         'recent' => 'تازه پخش‌شده‌ها',
         'recent_empty' => 'هنوز آهنگی پخش نشده است.',
+        'song_count' => ':count آهنگ در انتظار شماست',
+        'like' => 'پسندیدن این آهنگ',
+        'unlike' => 'حذف از پسندها',
+        'shortcuts' => 'میانبرهای صفحه‌کلید',
+        'shortcut_play' => 'پخش / توقف',
+        'shortcut_seek' => '۱۰ ثانیه عقب / جلو',
+        'shortcut_next' => 'آهنگ بعدی',
+        'shortcut_like' => 'پسندیدن',
     ],
 
     'account' => [

@@ -43,7 +43,20 @@ import { createVisualizer } from './radio-visualizer.js';
 
 const RADIO_KEY = 'radio';
 
-export function initRadio(root, { engine = getEngine(), visualizerFactory = createVisualizer } = {}) {
+const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+
+/** کلیدهای میانبر وقتی نادیده گرفته می‌شوند که کاربر در حال تایپ یا روی کنترلی است که خودش آن کلید را مصرف می‌کند. */
+export function shouldIgnoreKey(event) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return true;
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return false;
+    if (target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"]')) return true;
+    // روی دکمه یا لینک، Space/Enter کار خودشان را می‌کنند؛ دوباره پردازش نمی‌شوند.
+    if (event.code === 'Space' && target.closest('button, a, summary, [role="button"]')) return true;
+    return false;
+}
+
+export function initRadio(root, { engine = getEngine(), visualizerFactory = createVisualizer, likeFetcher = (...a) => fetch(...a), navigate = (url) => { window.location.href = url; } } = {}) {
     if (!engine) return null;
 
     const toggle = root.querySelector('[data-radio-toggle]');
@@ -66,6 +79,9 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
     const upnextImage = root.querySelector('[data-radio-upnext-image]');
     const recentList = root.querySelector('[data-radio-recent]');
     const recentEmpty = root.querySelector('[data-radio-recent-empty]');
+    const likeButton = root.querySelector('[data-radio-like]');
+    const likeIcon = root.querySelector('[data-radio-like-icon]');
+    const likeLabel = root.querySelector('[data-radio-like-label]');
     const visualizer = eq && engine.audio ? visualizerFactory({ audio: engine.audio, eq }) : null;
 
     const fmt = new Intl.NumberFormat('fa-IR', { useGrouping: false });
@@ -76,6 +92,8 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
     let dragging = false;
     let shownId = null;
     let notice = ''; // پیام خطا؛ تا آهنگ تازه یا تلاش دوباره می‌ماند و رندر بعدی پاکش نمی‌کند
+    let liking = false;
+    const likes = new Map(); // وضعیت پسند آهنگ‌هایی که در همین صفحه تغییر داده‌ایم (از liked سرور جدیدتر است)
 
     const source = {
         key: RADIO_KEY,
@@ -152,8 +170,9 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
         upnext.classList.toggle('is-loading', mine && !song);
         upnextTitle.textContent = song ? song.title : (mine ? root.dataset.msgUpnextLoading : root.dataset.msgUpnextHint);
         upnextArtists.textContent = song ? (song.artists ?? []).join('، ') : '';
-        if (song?.cover) {
-            upnextImage.src = song.cover;
+        const upnextThumb = song ? (song.thumb ?? song.cover) : null;
+        if (upnextThumb) {
+            upnextImage.src = upnextThumb;
             upnextImage.hidden = false;
         } else {
             upnextImage.removeAttribute('src');
@@ -175,13 +194,14 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
             link.href = song.url;
             const art = document.createElement('span');
             art.className = 'onair__mini onair__mini--small';
-            if (song.cover) {
+            const thumb = song.thumb ?? song.cover;
+            if (thumb) {
                 const img = document.createElement('img');
                 img.alt = '';
                 img.width = 64;
                 img.height = 64;
                 img.loading = 'lazy';
-                img.src = song.cover;
+                img.src = thumb;
                 art.append(img);
             }
             const text = document.createElement('span');
@@ -196,6 +216,65 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
             return item;
         }));
         recentEmpty.hidden = songs.length > 0;
+    }
+
+    const isLiked = (track) => (likes.has(track.id) ? likes.get(track.id) : Boolean(track.liked));
+
+    function renderLike(state, mine) {
+        if (!likeButton) return;
+        likeButton.hidden = !mine;
+        if (!mine) return;
+        const liked = isLiked(state.track);
+        likeButton.classList.toggle('is-liked', liked);
+        likeButton.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        likeButton.setAttribute('aria-label', liked ? root.dataset.labelUnlike : root.dataset.labelLike);
+        likeButton.disabled = liking;
+        if (likeLabel) likeLabel.textContent = liked ? root.dataset.labelUnlike : root.dataset.labelLike;
+        likeIcon?.setAttribute('fill', liked ? 'currentColor' : 'none');
+    }
+
+    /** پسندیدن/برداشتن پسند آهنگ جاری با همان مسیرهای ایجکسی سایت. مهمان به صفحه‌ی ورود می‌رود. */
+    async function toggleLike() {
+        const state = engine.snapshot();
+        if (!isMine(state) || liking || !likeButton) return;
+        if (root.dataset.loginUrl) {
+            navigate(root.dataset.loginUrl);
+            return;
+        }
+
+        const track = state.track;
+        const liked = isLiked(track);
+        const template = liked ? root.dataset.unlikeUrl : root.dataset.likeUrl;
+        liking = true;
+        renderLike(state, true);
+
+        try {
+            const response = await likeFetcher(template.replace('__ID__', encodeURIComponent(track.id)), {
+                method: liked ? 'DELETE' : 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+
+            if (response.status === 401 || response.status === 419) {
+                if (root.dataset.loginUrl) navigate(root.dataset.loginUrl);
+                else navigate(window.location.href);
+                return;
+            }
+            if (!response.ok) throw new Error('failed');
+
+            const data = await response.json().catch(() => ({}));
+            likes.set(track.id, typeof data.liked === 'boolean' ? data.liked : !liked);
+            notice = '';
+            likeButton.classList.remove('is-pop');
+            void likeButton.offsetWidth; // شروع دوباره‌ی انیمیشن
+            if (likes.get(track.id)) likeButton.classList.add('is-pop');
+        } catch (error) {
+            notice = root.dataset.msgLikeError;
+            setStatus(notice);
+        } finally {
+            liking = false;
+            renderLike(engine.snapshot(), isMine(engine.snapshot()));
+        }
     }
 
     function render(state) {
@@ -228,6 +307,7 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
 
         renderUpcoming(state, mine);
         renderRecent(state, mine);
+        renderLike(state, mine);
         prev.disabled = !mine || !state.canGoBack || busy;
         next.disabled = busy;
     }
@@ -305,6 +385,41 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
     backButton?.addEventListener('click', onBack);
     forwardButton?.addEventListener('click', onForward);
 
+    likeButton?.addEventListener('click', toggleLike);
+
+    /** میانبرها با event.code کار می‌کنند تا با صفحه‌کلید فارسی هم همان کلیدها باشند. */
+    const onKey = (event) => {
+        if (shouldIgnoreKey(event)) return;
+        switch (event.code) {
+            case 'Space':
+                event.preventDefault();
+                if (mine()) engine.toggle();
+                else advance();
+                break;
+            case 'ArrowLeft':
+                if (!mine()) return;
+                event.preventDefault();
+                skip(-10);
+                break;
+            case 'ArrowRight':
+                if (!mine()) return;
+                event.preventDefault();
+                skip(10);
+                break;
+            case 'KeyN':
+                event.preventDefault();
+                advance();
+                break;
+            case 'KeyL':
+                if (!mine()) return;
+                event.preventDefault();
+                toggleLike();
+                break;
+            default:
+        }
+    };
+    document.addEventListener('keydown', onKey);
+
     const offs = [
         engine.on('change', render),
         engine.on('time', renderTime),
@@ -320,6 +435,7 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
 
     return {
         advance,
+        toggleLike,
         /** رها کردن شنونده‌ها هنگام عوض شدن صفحه. */
         destroy() {
             offs.forEach((off) => off());
@@ -327,6 +443,8 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
             upnext?.removeEventListener('click', advance);
             backButton?.removeEventListener('click', onBack);
             forwardButton?.removeEventListener('click', onForward);
+            likeButton?.removeEventListener('click', toggleLike);
+            document.removeEventListener('keydown', onKey);
         },
     };
 }

@@ -14,6 +14,12 @@
             data-label-pause="{{ __('site.radio.pause') }}"
             data-msg-upnext-hint="{{ __('site.radio.up_next_hint') }}"
             data-msg-upnext-loading="{{ __('site.radio.up_next_loading') }}"
+            data-like-url="{{ route('songs.like', '__ID__') }}"
+            data-unlike-url="{{ route('songs.unlike', '__ID__') }}"
+            data-label-like="{{ __('site.radio.like') }}"
+            data-label-unlike="{{ __('site.radio.unlike') }}"
+            data-msg-like-error="{{ __('site.like.error') }}"
+            @guest data-login-url="{{ route('login') }}" @endguest
         >
             <div class="onair__backdrop" aria-hidden="true"></div>
 
@@ -21,6 +27,7 @@
                 <span class="onair__badge"><span class="live-dot live-dot--light" aria-hidden="true"></span>{{ __('site.radio.on_air') }}</span>
                 <h1 class="onair__title">{{ __('site.radio.title') }}</h1>
                 <p class="onair__tagline">{{ __('site.radio.tagline') }}</p>
+                <p class="onair__count">{{ __('site.radio.song_count', ['count' => $songCount]) }}</p>
             </header>
 
             <div class="onair__dial" aria-hidden="true">
@@ -48,6 +55,11 @@
                         <p class="onair__artists" data-radio-artists></p>
                         <p class="onair__status" data-radio-status role="status">{{ __('site.radio.idle') }}</p>
                     </div>
+
+                    <button type="button" class="onair__like" data-radio-like aria-pressed="false" aria-label="{{ __('site.radio.like') }}" hidden>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-radio-like-icon><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                        <span data-radio-like-label>{{ __('site.radio.like') }}</span>
+                    </button>
 
                     <div class="onair__eq" aria-hidden="true" data-radio-eq>
                         @foreach (range(1, 32) as $bar)
@@ -79,6 +91,13 @@
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M10.5 15.5v-5l-1.5 1" stroke-width="1.6"/></svg>
                         </button>
                     </div>
+
+                    <dl class="onair__keys" aria-label="{{ __('site.radio.shortcuts') }}">
+                        <div><dt><kbd>Space</kbd></dt><dd>{{ __('site.radio.shortcut_play') }}</dd></div>
+                        <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>{{ __('site.radio.shortcut_seek') }}</dd></div>
+                        <div><dt><kbd>N</kbd></dt><dd>{{ __('site.radio.shortcut_next') }}</dd></div>
+                        <div><dt><kbd>L</kbd></dt><dd>{{ __('site.radio.shortcut_like') }}</dd></div>
+                    </dl>
                 </div>
             </div>
 

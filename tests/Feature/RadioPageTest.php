@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Song;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -26,6 +28,7 @@ class RadioPageTest extends TestCase
             'data-radio-toggle', 'data-radio-prev', 'data-radio-next', 'data-radio-back', 'data-radio-forward',
             'data-icon-play', 'data-icon-pause', 'data-radio-upnext', 'data-radio-upnext-title', 'data-radio-upnext-artists',
             'data-radio-upnext-image', 'data-radio-recent', 'data-radio-recent-empty', 'data-msg-upnext-hint', 'data-msg-upnext-loading',
+            'data-radio-like', 'data-radio-like-icon', 'data-radio-like-label', 'data-like-url', 'data-unlike-url',
         ] as $hook) {
             $response->assertSee($hook, false);
         }
@@ -86,5 +89,33 @@ class RadioPageTest extends TestCase
         foreach (['onair-spin', 'onair-eq', 'onair-ripple', 'onair-tune'] as $animation) {
             $this->assertStringContainsString("@keyframes {$animation}", $css);
         }
+    }
+
+    public function test_song_count_is_shown_with_persian_digits_and_counts_only_playable_songs(): void
+    {
+        $song = Song::factory()->create();
+        $song->files()->create(['quality' => 320, 'path' => 'songs/'.$song->id.'/320.mp3', 'size_bytes' => 2048]);
+        Song::factory()->create(); // بدون فایل: قابل پخش نیست
+
+        $this->get(route('radio'))->assertOk()
+            ->assertSee(__('site.radio.song_count', ['count' => '۱']))
+            ->assertSee('onair__count', false);
+    }
+
+    public function test_like_button_and_shortcut_hints_are_present(): void
+    {
+        $this->get(route('radio'))->assertOk()
+            ->assertSee('data-like-url="'.route('songs.like', '__ID__').'"', false)
+            ->assertSee('data-unlike-url="'.route('songs.unlike', '__ID__').'"', false)
+            ->assertSee('onair__keys', false)
+            ->assertSee('<kbd>Space</kbd>', false)
+            ->assertSee(__('site.radio.shortcut_like'));
+    }
+
+    public function test_guests_get_a_login_url_and_members_do_not(): void
+    {
+        $this->get(route('radio'))->assertOk()->assertSee('data-login-url="'.route('login').'"', false);
+
+        $this->actingAs(User::factory()->create())->get(route('radio'))->assertOk()->assertDontSee('data-login-url', false);
     }
 }
