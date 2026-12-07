@@ -14,8 +14,6 @@
             data-label-pause="{{ __('site.radio.pause') }}"
             data-msg-upnext-hint="{{ __('site.radio.up_next_hint') }}"
             data-msg-upnext-loading="{{ __('site.radio.up_next_loading') }}"
-            data-like-url="{{ route('songs.like', '__ID__') }}"
-            data-unlike-url="{{ route('songs.unlike', '__ID__') }}"
             data-label-like="{{ __('site.radio.like') }}"
             data-label-unlike="{{ __('site.radio.unlike') }}"
             data-msg-like-error="{{ __('site.like.error') }}"

@@ -28,7 +28,7 @@ class RadioPageTest extends TestCase
             'data-radio-toggle', 'data-radio-prev', 'data-radio-next', 'data-radio-back', 'data-radio-forward',
             'data-icon-play', 'data-icon-pause', 'data-radio-upnext', 'data-radio-upnext-title', 'data-radio-upnext-artists',
             'data-radio-upnext-image', 'data-radio-recent', 'data-radio-recent-empty', 'data-msg-upnext-hint', 'data-msg-upnext-loading',
-            'data-radio-like', 'data-radio-like-icon', 'data-radio-like-label', 'data-like-url', 'data-unlike-url',
+            'data-radio-like', 'data-radio-like-icon', 'data-radio-like-label',
         ] as $hook) {
             $response->assertSee($hook, false);
         }
@@ -105,8 +105,6 @@ class RadioPageTest extends TestCase
     public function test_like_button_and_shortcut_hints_are_present(): void
     {
         $this->get(route('radio'))->assertOk()
-            ->assertSee('data-like-url="'.route('songs.like', '__ID__').'"', false)
-            ->assertSee('data-unlike-url="'.route('songs.unlike', '__ID__').'"', false)
             ->assertSee('onair__keys', false)
             ->assertSee('<kbd>Space</kbd>', false)
             ->assertSee(__('site.radio.shortcut_like'));

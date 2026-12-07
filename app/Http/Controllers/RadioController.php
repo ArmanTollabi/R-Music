@@ -33,6 +33,8 @@ class RadioController extends Controller
         // thumb: کارت‌های کوچک؛ liked: وضعیت پسند کاربر واردشده (مهمان همیشه false).
         return response()->json(PlayerTrack::fromSong($song) + [
             'thumb' => PlayerTrack::thumbUrl($song),
+            'like_url' => route('songs.like', $song),
+            'unlike_url' => route('songs.unlike', $song),
             'liked' => $request->user()?->likedSongs()->whereKey($song->getKey())->exists() ?? false,
         ]);
     }

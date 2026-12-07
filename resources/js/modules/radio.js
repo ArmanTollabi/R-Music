@@ -244,12 +244,14 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
 
         const track = state.track;
         const liked = isLiked(track);
-        const template = liked ? root.dataset.unlikeUrl : root.dataset.likeUrl;
+        // آدرس را سرور می‌دهد (کلید مسیر آهنگ slug است نه id).
+        const likeUrl = liked ? track.unlike_url : track.like_url;
+        if (!likeUrl) return;
         liking = true;
         renderLike(state, true);
 
         try {
-            const response = await likeFetcher(template.replace('__ID__', encodeURIComponent(track.id)), {
+            const response = await likeFetcher(likeUrl, {
                 method: liked ? 'DELETE' : 'POST',
                 headers: { 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' },
                 credentials: 'same-origin',

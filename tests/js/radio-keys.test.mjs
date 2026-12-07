@@ -10,7 +10,7 @@ const { initRadio, shouldIgnoreKey } = await import('../../resources/js/modules/
 const page = (guest) => `<section class="onair" data-radio data-url="/radio/next" data-source-label="r" data-source-url="/radio"
  data-msg-idle="شروع" data-msg-loading="l" data-msg-error="e" data-msg-fetch-error="f" data-label-play="p" data-label-pause="s"
  data-msg-upnext-hint="هینت" data-msg-upnext-loading="در حال انتخاب…"
- data-like-url="/songs/__ID__/like" data-unlike-url="/songs/__ID__/unlike" data-label-like="پسندیدن" data-label-unlike="حذف" data-msg-like-error="خطا در پسند"
+ data-label-like="پسندیدن" data-label-unlike="حذف" data-msg-like-error="خطا در پسند"
  ${guest ? 'data-login-url="/login"' : ''}>
  <div data-radio-cover><img hidden data-radio-image></div><a data-radio-title hidden></a><p data-radio-artists></p><p data-radio-status></p>
  <span data-radio-current></span><input type="range" data-radio-seek><span data-radio-duration></span>
@@ -35,7 +35,7 @@ const test = async (name, fn) => { try { await fn(); pass++; console.log('PASS',
 function setup({ guest = false, likeResponse } = {}) {
     document.body.innerHTML = page(guest);
     let n = 0;
-    const fetcher = async () => { const id = ++n + 10; return { ok: true, status: 200, json: async () => ({ id, title: `آهنگ ${id}`, artists: ['الف'], url: `/songs/${id}`, cover: `/c/${id}.jpg`, thumb: `/t/${id}.webp`, liked: id === 11, src: `/f/${id}` }) }; };
+    const fetcher = async () => { const id = ++n + 10; return { ok: true, status: 200, json: async () => ({ id, title: `آهنگ ${id}`, artists: ['الف'], url: `/songs/${id}`, cover: `/c/${id}.jpg`, thumb: `/t/${id}.webp`, liked: id === 11, like_url: `/songs/slug-${id}/like`, unlike_url: `/songs/slug-${id}/unlike`, src: `/f/${id}` }) }; };
     const audio = new FakeAudio();
     const engine = createEngine({ audio, fetcher });
     const calls = [];
@@ -111,7 +111,7 @@ await test('destroy removes the keyboard listener', async () => {
     assert.equal(t.$('[data-radio-title]').hidden, true);
 });
 
-await test('like button: hidden until playing; shows server liked state; click DELETEs, again POSTs with the song id', async () => {
+await test('like button: hidden until playing; shows server liked state; click DELETEs, again POSTs with the URLs the server gave', async () => {
     const t = setup();
     assert.equal(t.$('[data-radio-like]').hidden, true);
     key('Space'); await settle();
@@ -120,11 +120,11 @@ await test('like button: hidden until playing; shows server liked state; click D
     assert.equal(btn.getAttribute('aria-pressed'), 'true'); // آهنگ ۱۱ از سرور liked آمده
     assert.equal(t.$('[data-radio-like-label]').textContent, 'حذف');
     btn.click(); await settle();
-    assert.deepEqual(t.calls[0], { url: '/songs/11/unlike', method: 'DELETE', csrf: 'tok' });
+    assert.deepEqual(t.calls[0], { url: '/songs/slug-11/unlike', method: 'DELETE', csrf: 'tok' });
     assert.equal(btn.getAttribute('aria-pressed'), 'false');
     assert.equal(btn.classList.contains('is-liked'), false);
     btn.click(); await settle();
-    assert.deepEqual(t.calls[1], { url: '/songs/11/like', method: 'POST', csrf: 'tok' });
+    assert.deepEqual(t.calls[1], { url: '/songs/slug-11/like', method: 'POST', csrf: 'tok' });
     assert.equal(btn.getAttribute('aria-pressed'), 'true');
     assert.equal(btn.disabled, false);
     t.radio.destroy();

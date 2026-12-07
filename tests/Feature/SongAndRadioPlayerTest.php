@@ -86,6 +86,8 @@ class SongAndRadioPlayerTest extends TestCase
                 'src' => route('songs.stream', [$song, 320]),
                 'thumb' => \App\Support\PlayerTrack::thumbUrl($song),
                 'liked' => false,
+                'like_url' => route('songs.like', $song),
+                'unlike_url' => route('songs.unlike', $song),
             ]);
     }
 }

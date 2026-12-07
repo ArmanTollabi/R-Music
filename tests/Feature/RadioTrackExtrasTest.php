@@ -75,6 +75,21 @@ class RadioTrackExtrasTest extends TestCase
         $this->getJson(route('radio.next'))->assertOk()->assertJsonPath('liked', false);
     }
 
+    public function test_radio_next_gives_the_real_like_urls_that_work_with_the_slug_route_key(): void
+    {
+        $song = $this->playable();
+        $user = User::factory()->create();
+
+        $json = $this->actingAs($user)->getJson(route('radio.next'))->assertOk()
+            ->assertJsonPath('like_url', route('songs.like', $song))
+            ->assertJsonPath('unlike_url', route('songs.unlike', $song))
+            ->json();
+
+        $this->assertStringContainsString(rawurlencode((string) $song->getRouteKey()), $json['like_url']);
+        $this->actingAs($user)->postJson($json['like_url'])->assertOk()->assertJsonPath('liked', true);
+        $this->actingAs($user)->deleteJson($json['unlike_url'])->assertOk()->assertJsonPath('liked', false);
+    }
+
     public function test_like_routes_used_by_the_radio_button_answer_json(): void
     {
         $song = $this->playable();
