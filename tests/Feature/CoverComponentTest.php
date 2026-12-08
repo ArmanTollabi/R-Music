@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Album;
 use App\Models\Artist;
+use App\Models\Category;
 use App\Models\Playlist;
 use App\Models\Song;
 use App\View\Components\Site\Cover;
@@ -53,6 +54,7 @@ class CoverComponentTest extends TestCase
             'album' => Album::factory()->create(['cover_path' => null]),
             'playlist' => Playlist::factory()->create(['cover_path' => null]),
             'artist' => Artist::factory()->create(['photo_path' => null]),
+            'category' => Category::factory()->create(['cover_path' => null]),
         ];
 
         foreach ($models as $kind => $model) {

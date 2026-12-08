@@ -10,6 +10,9 @@
                 @case('playlist')
                     <path d="M3 6h13"/><path d="M3 12h13"/><path d="M3 18h7"/><path d="M19 15V4l3 1"/><circle cx="17" cy="16" r="3"/>
                     @break
+                @case('category')
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                    @break
                 @case('artist')
                     <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
                     @break

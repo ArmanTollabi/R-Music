@@ -6,11 +6,15 @@
 //   - لینک‌های خارجی، دانلود/استریم، target، کلید Ctrl/⌘/Shift، کلیک غیر چپ، data-no-pjax
 //   - مسیرهای ادمین، ورود/ثبت‌نام/خروج و فرم‌ها (فقط لینک‌ها)
 //   - پاسخ غیر ۲xx، غیر HTML، یا صفحه‌ای که نشانگر <meta name="site-pjax" content="1"> ندارد
-//   - اگر فایل‌های CSS/JS صفحه‌ی مقصد با صفحه‌ی فعلی فرق دارد (نسخه‌ی تازه‌ی سایت)
+//   - اگر صفحه‌ی مقصد فایل CSS/JS دارد که صفحه‌ی فعلی ندارد (نسخه‌ی تازه‌ی سایت). فایل اضافه‌ای که فقط در صفحه‌ی فعلی هست
+//     (مثلاً چیزی که افزونه‌ی مرورگر یا بارگذاری تنبل اضافه کرده) مانع نیست.
+//   - هر ناوبری کامل یک هشدار با دلیلش در کنسول می‌نویسد: [pjax] full reload: <reason>
+//   - خطای شبکه یا پاسخ ۵xx یک بار دوباره تلاش می‌شود (مثلاً اولین درخواستِ کندِ سرور تازه‌روشن‌شده) تا موسیقی بی‌دلیل قطع نشود.
 //
-// اگر پاسخ دیر برسد (بیشتر از skeletonDelay)، محتوا با اسکلت (قالب‌های #skeleton-grid و #skeleton-panel در layout) جایگزین می‌شود.
+// اگر پاسخ دیر برسد (بیشتر از skeletonDelay)، محتوا با اسکلتِ مخصوصِ همان نوع صفحه (skeleton-map.js؛ قالب‌های #skeleton-* در layout) جایگزین می‌شود.
 // فعال‌سازی در app.js است (فقط روی صفحه‌هایی که نشانگر site-pjax=1 دارند)؛ خاموش کردن کامل: همان یک بلوک را از app.js بردارید.
 import { mount, unmount } from './page.js';
+import { DEFAULT_SKELETON, skeletonTemplateId } from './skeleton-map.js';
 
 export const EXCLUDED_PREFIXES = ['/admin', '/login', '/register', '/logout', '/forgot-password', '/reset-password', '/email', '/storage', '/up'];
 const EXCLUDED_PATTERN = /\/(download|stream)(\/|$)/;
@@ -29,7 +33,16 @@ export function isEligibleUrl(url, origin) {
     return true;
 }
 
-const assetSignature = (doc) => [...doc.querySelectorAll(ASSET_SELECTOR)].map((el) => el.getAttribute('href') ?? el.getAttribute('src')).sort().join('|');
+const assetList = (doc) => [...doc.querySelectorAll(ASSET_SELECTOR)].map((el) => el.getAttribute('href') ?? el.getAttribute('src'));
+
+/** همه‌ی فایل‌های صفحه‌ی مقصد باید در صفحه‌ی فعلی هم باشند؛ اضافه‌های صفحه‌ی فعلی مهم نیستند. فایل‌های کم را برمی‌گرداند. */
+export function missingAssets(next, live) {
+    const have = new Set(assetList(live));
+    return assetList(next).filter((asset) => !have.has(asset));
+}
+
+/** تلاش دوباره فقط یک بار و با فاصله‌ی کوتاه. */
+export const RETRY_DELAY = 400;
 
 let active = null;
 
@@ -43,7 +56,7 @@ export function visit(href, options = {}) {
 /** مدت انتظار پیش از نمایش اسکلت (میلی‌ثانیه)؛ بارگذاری‌های سریع اصلاً اسکلت نمی‌بینند. */
 export const SKELETON_DELAY = 180;
 
-export function initPjax({ win = window, doc = document, fetcher = (...args) => fetch(...args), skeletonDelay = SKELETON_DELAY } = {}) {
+export function initPjax({ win = window, doc = document, fetcher = (...args) => fetch(...args), skeletonDelay = SKELETON_DELAY, retryDelay = RETRY_DELAY } = {}) {
     if (!win.history?.pushState || typeof win.DOMParser === 'undefined' || typeof win.AbortController === 'undefined') return null;
 
     const root = doc.documentElement;
@@ -62,9 +75,33 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
     if ('scrollRestoration' in win.history) win.history.scrollRestoration = 'manual';
     win.history.replaceState({ ...(win.history.state ?? {}), pjax: true }, '');
 
-    const hardNavigate = (url) => {
+    const hardNavigate = (url, reason = 'unknown') => {
+        win.console?.warn?.(`[pjax] full reload: ${reason}`, url.href ?? url);
         win.location.assign(url.href ?? url);
     };
+
+    const wait = (ms) => new Promise((resolve) => win.setTimeout(resolve, ms));
+
+    /** صفحه را می‌گیرد؛ خطای شبکه یا ۵xx را یک بار دوباره امتحان می‌کند. لغو (AbortError) هرگز تلاش دوباره ندارد. */
+    async function fetchPage(url, signal) {
+        const request = () => fetcher(url.href, {
+            headers: { Accept: 'text/html', 'X-Requested-With': 'pjax' },
+            credentials: 'same-origin',
+            signal,
+        });
+
+        try {
+            const response = await request();
+            if (response.status < 500) return response;
+        } catch (error) {
+            if (error?.name === 'AbortError') throw error;
+        }
+
+        await wait(retryDelay);
+        if (signal.aborted) throw new win.DOMException('Aborted', 'AbortError');
+
+        return request();
+    }
 
     function syncHead(next) {
         doc.title = next.title;
@@ -117,7 +154,8 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
         if (!main || skeletonShown) return;
 
         const panel = url.pathname.startsWith('/dashboard') ? main.querySelector('.dashboard__main') : null;
-        const template = doc.getElementById(panel ? 'skeleton-panel' : 'skeleton-grid');
+        // هر نوع صفحه قالب خودش را دارد (skeleton-map.js)؛ اگر قالبش در صفحه نبود، پیش‌فرض.
+        const template = doc.getElementById(panel ? 'skeleton-panel' : skeletonTemplateId(url.pathname)) ?? doc.getElementById(DEFAULT_SKELETON);
         if (!template) return;
 
         const host = panel ?? main;
@@ -156,25 +194,24 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
         skeletonTimer = win.setTimeout(() => showSkeleton(url), skeletonDelay);
 
         try {
-            const response = await fetcher(url.href, {
-                headers: { Accept: 'text/html', 'X-Requested-With': 'pjax' },
-                credentials: 'same-origin',
-                signal,
-            });
+            const response = await fetchPage(url, signal);
 
             const finalUrl = new URL(response.url || url.href, win.location.href);
             const type = response.headers?.get?.('content-type') ?? '';
 
             if (!response.ok || !type.includes('text/html') || !isEligibleUrl(finalUrl, win.location.origin)) {
-                hardNavigate(url);
+                hardNavigate(url, `response ${response.status} ${type || 'no content-type'} -> ${finalUrl.pathname}`);
                 return;
             }
 
             const next = new win.DOMParser().parseFromString(await response.text(), 'text/html');
             const nextMain = mainOf(next);
 
-            if (!enabled(next) || !nextMain || assetSignature(next) !== assetSignature(doc)) {
-                hardNavigate(url);
+            const missing = nextMain ? missingAssets(next, doc) : [];
+
+            if (!enabled(next) || !nextMain || missing.length > 0) {
+                const why = !nextMain ? 'no #main in response' : !enabled(next) ? 'target page has no site-pjax marker' : `target needs assets this page lacks: ${missing.join(', ')}`;
+                hardNavigate(url, why);
                 return;
             }
 
@@ -207,7 +244,7 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
             doc.dispatchEvent(new win.CustomEvent('site:navigated', { detail: { url: finalUrl.href } }));
         } catch (error) {
             if (error?.name === 'AbortError') return;
-            hardNavigate(url);
+            hardNavigate(url, `error: ${error?.message ?? error}`);
         } finally {
             if (controller?.signal === signal) {
                 controller = null;
@@ -248,7 +285,7 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
         if (key(url) === currentKey) return;
 
         if (!enabled() || !isEligibleUrl(url, win.location.origin)) {
-            hardNavigate(url);
+            hardNavigate(url, 'popstate to a page without pjax');
             return;
         }
 

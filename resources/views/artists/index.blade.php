@@ -10,9 +10,8 @@
                     <li>
                         <a href="{{ route('artists.show', $artist) }}" class="artist-tile">
                             <span class="artist-tile__photo">
-                                @if ($artist->photoUrl())
-                                    <img src="{{ $artist->photoUrl() }}" alt="" width="96" height="96" loading="lazy">
-                                @endif
+                                {{-- عکس واقعی یا عکس پیش‌فرض (همان جای‌گزین صفحه‌ی خواننده) --}}
+                                <x-site.cover :model="$artist" :size="96" sizes="96px" />
                             </span>
                             <span class="artist-tile__name">{{ $artist->name }}</span>
                         </a>

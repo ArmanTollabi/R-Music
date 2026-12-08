@@ -35,4 +35,31 @@
     .cover-tone-5 { --tone-from: #52525b; --tone-to: #1c1c20; }
     .cover-tone-6 { --tone-from: #831843; --tone-to: #1d0a14; }
     .cover-tone-7 { --tone-from: #44403c; --tone-to: #171514; }
+
+    /* دسته‌بندی: پس‌زمینه‌ی کارت دسته (کاور واقعی یا گرادیان پیش‌فرض)؛ آیکون پیش‌فرض نمایش داده نمی‌شود چون کارت آیکون خودش را دارد. */
+    .cat-card__backdrop {
+        position: absolute;
+        inset: 0;
+        display: block;
+        opacity: 0.55;
+    }
+
+    .cat-card__backdrop img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .cat-card__backdrop .cover-art {
+        aspect-ratio: auto;
+    }
+
+    .cat-card__backdrop .cover-art__icon {
+        display: none;
+    }
+
+    /* عکس پیش‌فرض خواننده در کاشی‌های گرد فهرست خواننده‌ها. */
+    .artist-tile__photo .cover-art {
+        aspect-ratio: auto;
+    }
 }

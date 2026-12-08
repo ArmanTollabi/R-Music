@@ -4,6 +4,7 @@ namespace App\View\Components\Site;
 
 use App\Models\Album;
 use App\Models\Artist;
+use App\Models\Category;
 use App\Models\Playlist;
 use App\Models\Song;
 use App\Services\ImageVariants;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\View\Component;
 
 /**
- * کاور آهنگ، آلبوم، پلی‌لیست یا عکس خواننده. اگر تصویری نباشد، یک جای‌گزین رنگی با آیکون مناسب نشان می‌دهد؛
+ * کاور آهنگ، آلبوم، پلی‌لیست، دسته‌بندی یا عکس خواننده. اگر تصویری نباشد، یک جای‌گزین رنگی با آیکون مناسب نشان می‌دهد؛
  * رنگ آن از روی شناسه‌ی رکورد ثابت است (هر بار و در هر صفحه همان رنگ) و هیچ تصویر یا کوئری اضافه‌ای نمی‌خواهد.
  * اگر نسخه‌های کوچک تصویر ساخته شده باشند (ImageVariants)، با srcset نسخه‌ی مناسب اندازه‌ی نمایش بارگذاری می‌شود.
  */
@@ -28,11 +29,11 @@ class Cover extends Component
 
     public int $tone;
 
-    /** song | album | playlist | artist (برای آیکون) */
+    /** song | album | playlist | artist | category (برای آیکون) */
     public string $kind;
 
     public function __construct(
-        public Song|Album|Playlist|Artist $model,
+        public Song|Album|Playlist|Artist|Category $model,
         public string $alt = '',
         public int $size = 320,
         public bool $lazy = true,
@@ -47,6 +48,7 @@ class Cover extends Component
             $model instanceof Album => 'album',
             $model instanceof Playlist => 'playlist',
             $model instanceof Artist => 'artist',
+            $model instanceof Category => 'category',
         };
     }
 

@@ -26,7 +26,9 @@ class SkeletonTest extends TestCase
 
         $this->assertStringContainsString('role="status"', $html);
         $this->assertStringContainsString('<span class="sr-only">'.__('ui.loading').'</span>', $html);
-        $this->assertStringContainsString('class="skeleton__grid" aria-hidden="true"', $html);
+        // شکل‌ها (شبکه‌ی کارت‌ها و کارت‌ها) از دید صفحه‌خوان پنهان‌اند.
+        $this->assertStringContainsString('<ul class="grid-list grid-list--songs" role="list" aria-hidden="true">', $html);
+        $this->assertStringContainsString('<article class="song-card" aria-hidden="true">', $html);
     }
 
     public function test_pages_without_site_chrome_have_no_skeleton(): void
