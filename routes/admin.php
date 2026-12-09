@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ImageUploadController;
 use App\Http\Controllers\Admin\SongController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StatsController;
+use App\Http\Controllers\Admin\StatsDataController;
 use App\Http\Controllers\Admin\UserController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,10 @@ Route::middleware(['auth', 'can:accessAdmin,'.User::class])
         Route::get('stats', StatsController::class)
             ->middleware('can:viewStats,'.User::class)
             ->name('stats');
+
+        Route::get('stats/data', StatsDataController::class)
+            ->middleware(['can:viewStats,'.User::class, 'throttle:120,1'])
+            ->name('stats.data');
 
         // آپلود ایجکسی تصویر برش‌خورده (موقت). مصرف نهایی هنگام ذخیره‌ی فرم‌ها.
         Route::post('uploads/images', [ImageUploadController::class, 'store'])

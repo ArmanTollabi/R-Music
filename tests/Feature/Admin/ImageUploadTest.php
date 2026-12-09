@@ -64,9 +64,17 @@ class ImageUploadTest extends TestCase
 
     public function test_non_image_is_rejected(): void
     {
-        $file = UploadedFile::fake()->createWithContent('x.txt', 'not an image');
+        // فایل واقعی روی دیسک با محتوای متنی و پسوند png: نوع آن مثل آپلود واقعی از روی محتوا تشخیص داده می‌شود.
+        $path = tempnam(sys_get_temp_dir(), 'img');
+        file_put_contents($path, 'not an image');
 
-        $this->upload($this->userWith(Role::Author), $file)->assertUnprocessable()->assertJsonValidationErrors('image');
+        try {
+            $file = new UploadedFile($path, 'x.png', 'image/png', null, true);
+
+            $this->upload($this->userWith(Role::Author), $file)->assertUnprocessable()->assertJsonValidationErrors('image');
+        } finally {
+            @unlink($path);
+        }
     }
 
     public function test_token_is_promoted_to_the_final_directory_when_the_category_is_saved(): void
@@ -152,17 +160,17 @@ class ImageUploadTest extends TestCase
         $disk->assertExists('tmp/'.$author->id.'/fresh.jpg');
     }
 
-    public function test_stats_page_provides_chart_data_and_animated_counters(): void
+    public function test_stats_page_provides_chart_data(): void
     {
         $creator = $this->userWith(Role::Creator);
 
         $response = $this->actingAs($creator)->get('/admin/stats')->assertOk();
 
-        $response->assertViewHas('activityChart', fn ($chart) => count($chart['labels']) === 30
-            && count($chart['datasets']) === 3
-            && count($chart['datasets'][0]['data']) === 30);
-        $response->assertViewHas('commentsChart', fn ($chart) => count($chart['data']) === 2);
-        $response->assertSee('data-count-to', false);
-        $response->assertSee('data-activity', false);
+        $response->assertViewHas('stats', fn (array $stats) => count($stats['activity']['labels']) === 30
+            && count($stats['activity']['datasets']) === 4
+            && count($stats['activity']['datasets'][0]['data']) === 30
+            && count($stats['comments']['items']) === 2);
+        $response->assertSee('data-stats', false);
+        $response->assertSee('data-initial', false);
     }
 }

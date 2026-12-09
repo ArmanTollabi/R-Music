@@ -71,10 +71,14 @@ class AdminAccessTest extends TestCase
         Comment::create(['song_id' => $song->id, 'user_id' => $creator->id, 'body' => 'c', 'status' => 'approved']);
 
         $this->actingAs($creator)
-            ->get('/admin/stats')
-            ->assertViewHas('pendingComments', 2)
-            ->assertViewHas('newSongs', 1)
-            ->assertViewHas('totalSongs', 2);
+            ->get('/admin/stats?range=7')
+            ->assertViewHas('stats', function (array $stats) {
+                $kpis = collect($stats['kpis'])->keyBy('key');
+
+                return $kpis['pending']['value'] === 2
+                    && $kpis['songs']['value'] === 1
+                    && $kpis['songs']['total'] === 2;
+            });
     }
 
     public function test_staff_sees_the_panel_link_in_the_site_header(): void
