@@ -30,11 +30,7 @@ import './modules/song-play';
 import './modules/player/player-bar';
 import './modules/admin-nav';
 import './modules/responsive-table';
-
-// نمودارها فقط در صفحه‌ی آمار لازم‌اند؛ کتابخانه‌ی Chart.js فقط همان‌جا بارگذاری می‌شود.
-if (document.querySelector('canvas[data-activity], canvas[data-comments]')) {
-    import('./modules/stats-charts');
-}
+import './modules/stats';
 
 // ماژول‌های ثبت‌شده با onPage روی صفحه‌ی فعلی اجرا می‌شوند؛ بعد از هر ناوبری PJAX دوباره روی محتوای تازه.
 mount(document);
