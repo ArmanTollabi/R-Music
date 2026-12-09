@@ -1,0 +1,96 @@
+/* مودال «ورود لازم است» و فرم ورود پاپ‌آپ (components/login-modal.blade.php). */
+.login-modal {
+    max-width: 24rem;
+    animation: login-modal-in 180ms ease-out;
+}
+
+.login-modal::backdrop {
+    animation: login-modal-fade 180ms ease-out;
+}
+
+.login-modal__body {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    align-items: stretch;
+    padding: 2rem 1.5rem 1.5rem;
+}
+
+.login-modal__body > .modal__title {
+    text-align: center;
+}
+
+.login-modal__icon {
+    display: grid;
+    align-self: center;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 0.25rem;
+    border-radius: 999px;
+    background: var(--primary);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 22%, transparent);
+    color: var(--on-primary);
+}
+
+.login-modal__step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.login-modal__step[hidden] {
+    display: none;
+}
+
+.login-modal__step > .modal__message {
+    text-align: center;
+}
+
+.login-modal__footer {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    text-align: center;
+}
+
+.login-modal__link {
+    min-height: 2.5rem;
+    padding: 0 0.25rem;
+    background: none;
+    border: 0;
+    color: var(--text);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.login-modal__footer a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.login-modal .field-error[hidden] {
+    display: none;
+}
+
+@keyframes login-modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+    }
+}
+
+@keyframes login-modal-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-modal,
+    .login-modal::backdrop {
+        animation: none;
+    }
+}

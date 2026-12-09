@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,12 +17,17 @@ class LoginController extends Controller
         return view('auth.login');
     }
 
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request): RedirectResponse|JsonResponse
     {
         $request->authenticate();
         $request->session()->regenerate();
 
-        return redirect()->intended(route('home'))->with('success','ورود شما با موفقیت انجام شد');
+        // ورود پاپ‌آپ (ایجکسی): بدون ریدایرکت؛ توکن CSRF تازه برای ادامه‌ی کار در همان صفحه.
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'csrf' => csrf_token()]);
+        }
+
+        return redirect()->intended(route('home'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -31,6 +37,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success','با موفقیت خارج شدید');
+        return redirect()->route('home');
     }
 }

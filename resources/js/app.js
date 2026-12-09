@@ -5,6 +5,7 @@ import { initPjax } from './modules/pjax';
 import './modules/password-toggle';
 import './modules/confirm-modal';
 import './modules/notice-modal';
+import './modules/auth-modal';
 import './modules/toast';
 import './modules/multi-picker';
 import './modules/count-up';

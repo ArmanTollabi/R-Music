@@ -53,6 +53,18 @@ export function visit(href, options = {}) {
     window.location.assign(url.href);
 }
 
+/**
+ * صفحه‌ی فعلی را بی‌صدا دوباره می‌گیرد و محتوای آن، هدر و فوتر را عوض می‌کند (مثلاً بعد از ورود از پاپ‌آپ)؛
+ * بدون اسکلت، بدون ورودی تازه در تاریخچه و بدون پریدن اسکرول؛ نوار پخش و موسیقی دست‌نخورده می‌مانند.
+ * بدون PJAX، صفحه یک‌بار کامل بارگذاری می‌شود.
+ */
+export function refreshPage() {
+    const url = new URL(window.location.href);
+    if (active && isEligibleUrl(url, window.location.origin)) return active.navigate(url, { push: false, refresh: true, scrollY: window.scrollY });
+    window.location.reload();
+    return undefined;
+}
+
 /** مدت انتظار پیش از نمایش اسکلت (میلی‌ثانیه)؛ بارگذاری‌های سریع اصلاً اسکلت نمی‌بینند. */
 export const SKELETON_DELAY = 180;
 
@@ -140,6 +152,15 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
 
     // منوی هدر کامل از صفحه‌ی تازه جایگزین می‌شود: حالت فعال (خانه، دسته و زیردسته، خواننده) و حتی مورد فعالی که در
     // فهرست کشویی فعلی نبود درست می‌آید. رفتار منوها در nav.js با delegation است، پس با جایگزینی از کار نمی‌افتد.
+    // بعد از ورود/تغییر حساب: دکمه‌های ورود هدر و ستون حساب فوتر هم باید تازه شوند (فقط در حالت refresh).
+    function syncChrome(next) {
+        ['.site-header__actions', '.site-footer'].forEach((selector) => {
+            const live = doc.querySelector(selector);
+            const fresh = next.querySelector(selector);
+            if (live && fresh) live.innerHTML = fresh.innerHTML;
+        });
+    }
+
     function syncNav(next) {
         const nav = doc.querySelector('.site-header .site-nav');
         const nextNav = next.querySelector('.site-header .site-nav');
@@ -182,7 +203,7 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
         else win.scrollTo(0, 0);
     }
 
-    async function navigate(url, { push = true, scrollY = 0 } = {}) {
+    async function navigate(url, { push = true, scrollY = 0, refresh = false } = {}) {
         controller?.abort();
         controller = new win.AbortController();
         const { signal } = controller;
@@ -191,7 +212,7 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
 
         if (!skeletonShown) leftScrollY = win.scrollY;
         clearSkeletonTimer();
-        skeletonTimer = win.setTimeout(() => showSkeleton(url), skeletonDelay);
+        if (!refresh) skeletonTimer = win.setTimeout(() => showSkeleton(url), skeletonDelay);
 
         try {
             const response = await fetchPage(url, signal);
@@ -234,14 +255,18 @@ export function initPjax({ win = window, doc = document, fetcher = (...args) => 
             leftScrollY = null;
             syncToasts(next);
             syncNav(next);
+            if (refresh) syncChrome(next);
             mount(main);
 
-            scrollAfter(finalUrl, { push, scrollY });
+            if (refresh) {
+                win.scrollTo(0, scrollY ?? 0);
+            } else {
+                scrollAfter(finalUrl, { push, scrollY });
+                main.setAttribute('tabindex', '-1');
+                main.focus({ preventScroll: true });
+            }
 
-            main.setAttribute('tabindex', '-1');
-            main.focus({ preventScroll: true });
-
-            doc.dispatchEvent(new win.CustomEvent('site:navigated', { detail: { url: finalUrl.href } }));
+            doc.dispatchEvent(new win.CustomEvent('site:navigated', { detail: { url: finalUrl.href, refresh } }));
         } catch (error) {
             if (error?.name === 'AbortError') return;
             hardNavigate(url, `error: ${error?.message ?? error}`);

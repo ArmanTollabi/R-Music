@@ -50,6 +50,8 @@ export function shouldIgnoreKey(event) {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return true;
     const target = event.target;
     if (!target || typeof target.closest !== 'function') return false;
+    // وقتی مودالی باز است (مثلاً ورود پاپ‌آپ)، میانبرهای رادیو کار نمی‌کنند.
+    if (target.closest('dialog[open]')) return true;
     if (target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"]')) return true;
     // روی دکمه یا لینک، Space/Enter کار خودشان را می‌کنند؛ دوباره پردازش نمی‌شوند.
     if (event.code === 'Space' && target.closest('button, a, summary, [role="button"]')) return true;
@@ -234,16 +236,25 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
     }
 
     /** پسندیدن/برداشتن پسند آهنگ جاری با همان مسیرهای ایجکسی سایت. مهمان به صفحه‌ی ورود می‌رود. */
-    async function toggleLike() {
+    /** مهمان: مودال «ورود لازم است» باز می‌شود (auth-modal.js) و موسیقی ادامه دارد. اگر مودالی در صفحه نبود، رفتن به صفحه‌ی ورود. */
+    function requestLogin() {
+        const handled = !document.dispatchEvent(new CustomEvent('site:login-required', { cancelable: true, detail: { intent: 'like' } }));
+        // مودال نبود: صفحه‌ی ورود؛ و اگر نشست یک عضو تمام شده (صفحه هنوز «عضو» است) صفحه از نو گرفته می‌شود تا نسخه‌ی مهمان و مودال بیاید.
+        if (!handled) navigate(root.dataset.loginUrl || window.location.href);
+    }
+
+    /** only === 'like': پسند فقط اضافه می‌شود (برای ادامه‌ی کار بعد از ورود)؛ اگر از قبل پسندیده بود کاری نمی‌کند. */
+    async function toggleLike({ only = null } = {}) {
         const state = engine.snapshot();
         if (!isMine(state) || liking || !likeButton) return;
         if (root.dataset.loginUrl) {
-            navigate(root.dataset.loginUrl);
+            requestLogin();
             return;
         }
 
         const track = state.track;
         const liked = isLiked(track);
+        if (only === 'like' && liked) return;
         // آدرس را سرور می‌دهد (کلید مسیر آهنگ slug است نه id).
         const likeUrl = liked ? track.unlike_url : track.like_url;
         if (!likeUrl) return;
@@ -258,8 +269,8 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
             });
 
             if (response.status === 401 || response.status === 419) {
-                if (root.dataset.loginUrl) navigate(root.dataset.loginUrl);
-                else navigate(window.location.href);
+                // نشست تمام شده: همان مودال ورود (بعد از ورود، پسند دوباره انجام می‌شود).
+                requestLogin();
                 return;
             }
             if (!response.ok) throw new Error('failed');
@@ -387,7 +398,14 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
     backButton?.addEventListener('click', onBack);
     forwardButton?.addEventListener('click', onForward);
 
-    likeButton?.addEventListener('click', toggleLike);
+    const onLikeClick = () => toggleLike();
+    likeButton?.addEventListener('click', onLikeClick);
+
+    /** بعد از ورود از پاپ‌آپ، صفحه تازه شده و این نمونه‌ی تازه‌ی رادیو پسندِ منتظر را انجام می‌دهد. */
+    const onLoggedIn = (event) => {
+        if (event.detail?.intent === 'like' && mine()) toggleLike({ only: 'like' });
+    };
+    document.addEventListener('site:logged-in', onLoggedIn);
 
     /** میانبرها با event.code کار می‌کنند تا با صفحه‌کلید فارسی هم همان کلیدها باشند. */
     const onKey = (event) => {
@@ -445,7 +463,8 @@ export function initRadio(root, { engine = getEngine(), visualizerFactory = crea
             upnext?.removeEventListener('click', advance);
             backButton?.removeEventListener('click', onBack);
             forwardButton?.removeEventListener('click', onForward);
-            likeButton?.removeEventListener('click', toggleLike);
+            likeButton?.removeEventListener('click', onLikeClick);
+            document.removeEventListener('site:logged-in', onLoggedIn);
             document.removeEventListener('keydown', onKey);
         },
     };

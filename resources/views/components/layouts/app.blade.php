@@ -62,5 +62,12 @@
 
     <x-confirm-modal />
     <x-notice-modal />
+
+    {{-- ورود پاپ‌آپ برای مهمان‌ها (مثلاً هنگام پسندیدن)؛ بیرون از <main> تا موسیقی و صفحه قطع نشوند. --}}
+    @if ($chrome)
+        @guest
+            <x-login-modal />
+        @endguest
+    @endif
 </body>
 </html>

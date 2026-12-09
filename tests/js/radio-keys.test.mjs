@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><title>x</title><body></body>', { url: 'http://localhost/' });
-Object.assign(globalThis, { window: dom.window, document: dom.window.document, Event: dom.window.Event, EventTarget: dom.window.EventTarget, KeyboardEvent: dom.window.KeyboardEvent });
+Object.assign(globalThis, { CustomEvent: dom.window.CustomEvent, window: dom.window, document: dom.window.document, Event: dom.window.Event, EventTarget: dom.window.EventTarget, KeyboardEvent: dom.window.KeyboardEvent });
 const { createEngine } = await import('../../resources/js/modules/player/engine.js');
 const { initRadio, shouldIgnoreKey } = await import('../../resources/js/modules/radio.js');
 
@@ -144,7 +144,7 @@ await test('L toggles like; the choice is remembered when going back to the song
     t.radio.destroy();
 });
 
-await test('guest: like goes to the login page without any request', async () => {
+await test('guest without a login modal on the page: falls back to the login page, no request', async () => {
     const t = setup({ guest: true });
     key('Space'); await settle();
     t.$('[data-radio-like]').click(); await settle();
@@ -153,11 +153,53 @@ await test('guest: like goes to the login page without any request', async () =>
     t.radio.destroy();
 });
 
+await test('guest with the login modal: event fires, no navigation, music keeps playing; after login the like is sent once', async () => {
+    const t = setup({ guest: true });
+    key('Space'); await settle();
+    key('KeyN'); await settle(); // آهنگ دوم؛ در داده‌ی تستی فقط آهنگ اول «پسندیده» است، در عمل برای مهمان liked همیشه false است
+    const seen = [];
+    const onReq = (e) => { seen.push(e.detail); e.preventDefault(); };
+    document.addEventListener('site:login-required', onReq);
+    try {
+    t.$('[data-radio-like]').click(); await settle();
+    assert.deepEqual(seen, [{ intent: 'like' }]);
+    assert.deepEqual(t.navigated, []);
+    assert.equal(t.calls.length, 0);
+    assert.equal(t.audio.paused, false);
+    // بعد از ورود، صفحه تازه می‌شود و نمونه‌ی تازه‌ی رادیو (بدون data-login-url) روی همان موتور سوار می‌شود.
+    t.radio.destroy();
+    document.body.innerHTML = page(false);
+    const root2 = document.querySelector('[data-radio]');
+    const calls = [];
+    const radio2 = initRadio(root2, { engine: t.engine, likeFetcher: async (url, init) => { calls.push({ url, method: init.method }); return { ok: true, status: 200, json: async () => ({ liked: true }) }; } });
+    document.dispatchEvent(new CustomEvent('site:logged-in', { detail: { intent: 'like' } })); await settle();
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].method, 'POST');
+    assert.match(calls[0].url, /\/like$/);
+    assert.equal(root2.querySelector('[data-radio-like]').getAttribute('aria-pressed'), 'true');
+    // دومین رویداد (یا پسند از قبل انجام‌شده) دوباره درخواست نمی‌دهد؛ و intent دیگر کاری نمی‌کند.
+    document.dispatchEvent(new CustomEvent('site:logged-in', { detail: { intent: 'like' } })); await settle();
+    document.dispatchEvent(new CustomEvent('site:logged-in', { detail: { intent: null } })); await settle();
+    assert.equal(calls.length, 1);
+    assert.equal(t.audio.paused, false);
+    radio2.destroy();
+    } finally {
+        document.removeEventListener('site:login-required', onReq);
+    }
+});
+
+await test('shortcuts are ignored while a modal dialog is open', () => {
+    document.body.innerHTML = '<dialog open><button id="b">x</button></dialog>';
+    const ev = new KeyboardEvent('keydown', { code: 'KeyN', bubbles: true, cancelable: true });
+    document.getElementById('b').dispatchEvent(ev);
+    assert.equal(shouldIgnoreKey(Object.defineProperty(ev, 'target', { value: document.getElementById('b') })), true);
+});
+
 await test('401 from the server goes to login; a failure shows the error and keeps the old state', async () => {
     let t = setup({ likeResponse: async () => ({ ok: false, status: 401, json: async () => ({}) }) });
     key('Space'); await settle();
     t.$('[data-radio-like]').click(); await settle();
-    assert.equal(t.navigated.length, 1);
+    assert.equal(t.navigated.length, 1); // مودالی در صفحه نیست: صفحه‌ی ورود
     t.radio.destroy();
 
     t = setup({ likeResponse: async () => ({ ok: false, status: 500, json: async () => ({}) }) });
