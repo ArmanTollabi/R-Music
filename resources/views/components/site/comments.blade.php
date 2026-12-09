@@ -45,8 +45,8 @@
         <div class="comments__login">
             <p>{{ __('site.comments.login_text') }}</p>
             <div class="comments__login-actions">
-                <a href="{{ route('login') }}" class="btn btn-primary">{{ __('site.comments.login') }}</a>
-                <a href="{{ route('register') }}" class="btn btn-secondary">{{ __('site.comments.register') }}</a>
+                <a href="{{ route('login') }}" class="btn btn-primary" data-auth-open="login">{{ __('site.comments.login') }}</a>
+                <a href="{{ route('register') }}" class="btn btn-secondary" data-auth-open="register">{{ __('site.comments.register') }}</a>
             </div>
         </div>
     @endauth

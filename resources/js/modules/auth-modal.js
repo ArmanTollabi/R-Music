@@ -64,8 +64,23 @@ export function initLoginModal(dialog, { fetcher = (...a) => fetch(...a), refres
         promptTitle = event.detail?.title ?? copy('title');
         message.textContent = event.detail?.message ?? copy('message');
         reset();
+        // step: 'login' | 'register' برای بازکردن مستقیم فرم (دکمه‌های هدر/فوتر)؛ بدون آن، اول پیام نشان داده می‌شود.
+        if (event.detail?.step === 'login' || event.detail?.step === 'register') showStep(event.detail.step);
         if (!dialog.open) dialog.showModal();
         event.preventDefault();
+    };
+
+    /** لینک‌های ورود و ثبت‌نام سایت (data-auth-open) به‌جای رفتن به صفحه‌ی دیگر، همین مودال را باز می‌کنند؛ href برای بدون‌جاوااسکریپت می‌ماند. */
+    const onOpenClick = (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest?.('[data-auth-open]');
+        if (!link) return;
+
+        const request = new CustomEvent('site:login-required', {
+            cancelable: true,
+            detail: { step: link.dataset.authOpen, intent: link.dataset.authIntent || null },
+        });
+        if (!document.dispatchEvent(request)) event.preventDefault();
     };
 
     async function onSubmit(event) {
@@ -137,6 +152,7 @@ export function initLoginModal(dialog, { fetcher = (...a) => fetch(...a), refres
     }
 
     document.addEventListener('site:login-required', onRequired);
+    document.addEventListener('click', onOpenClick);
     forms.forEach((form) => form.addEventListener('submit', onSubmit));
     dialog.querySelector('[data-login-open]').addEventListener('click', () => showStep('login'));
     dialog.querySelectorAll('[data-auth-goto]').forEach((button) => button.addEventListener('click', () => showStep(button.dataset.authGoto)));
@@ -156,6 +172,7 @@ export function initLoginModal(dialog, { fetcher = (...a) => fetch(...a), refres
     return {
         destroy() {
             document.removeEventListener('site:login-required', onRequired);
+            document.removeEventListener('click', onOpenClick);
         },
     };
 }

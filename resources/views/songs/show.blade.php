@@ -58,7 +58,7 @@
                             </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-secondary btn-compact like-btn">{{ __('site.like.login') }}</a>
+                        <a href="{{ route('login') }}" class="btn btn-secondary btn-compact like-btn" data-auth-open="prompt" data-auth-intent="like">{{ __('site.like.login') }}</a>
                     @endauth
                     <span class="song-hero__likes" data-like-count data-template="{{ __('site.like.count', ['count' => ':count']) }}">{{ __('site.like.count', ['count' => \App\Support\Persian::digits($song->liked_by_count)]) }}</span>
                     <p class="like-status" role="status" aria-live="polite" data-like-status></p>
@@ -71,7 +71,7 @@
                             {{ __('site.playlists.picker_open') }}
                         </button>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-secondary btn-compact">{{ __('site.playlists.picker_login') }}</a>
+                        <a href="{{ route('login') }}" class="btn btn-secondary btn-compact" data-auth-open="login">{{ __('site.playlists.picker_login') }}</a>
                     @endauth
                 </div>
 

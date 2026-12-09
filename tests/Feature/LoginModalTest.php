@@ -39,6 +39,23 @@ class LoginModalTest extends TestCase
         $this->get('/register')->assertOk()->assertDontSee('id="login-modal"', false);
     }
 
+    public function test_site_login_and_register_links_open_the_modal(): void
+    {
+        $html = $this->get(route('home'))->getContent();
+
+        $this->assertStringContainsString('data-auth-open="login"', $html);
+        $this->assertStringContainsString('data-auth-open="register"', $html);
+        // href می‌ماند تا بدون جاوااسکریپت هم کار کند.
+        $this->assertStringContainsString('href="'.route('login').'" class="btn btn-primary btn-compact auth-combined" data-auth-open="login"', $html);
+    }
+
+    public function test_members_do_not_get_the_auth_links(): void
+    {
+        $this->actingAs(User::factory()->create())->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('data-auth-open', false);
+    }
+
     public function test_the_modal_has_no_inline_style_or_script(): void
     {
         $html = $this->get(route('home'))->getContent();

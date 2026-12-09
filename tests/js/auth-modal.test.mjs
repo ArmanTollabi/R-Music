@@ -197,4 +197,31 @@ await test('register 422 shows per-field errors, clears passwords, stays open', 
     t.modal.destroy();
 });
 
+await test('site links with data-auth-open open the modal at the right step; the link is not followed', () => {
+    const t = setup();
+    document.body.insertAdjacentHTML('beforeend', '<a id="l" href="/login" data-auth-open="login">ورود</a><a id="r" href="/register" data-auth-open="register">ثبت‌نام</a><a id="k" href="/login" data-auth-open="prompt" data-auth-intent="like">لایک</a><a id="o" href="/x">x</a>');
+    const click = (id, opts = {}) => { const ev = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...opts }); document.getElementById(id).dispatchEvent(ev); return ev; };
+
+    assert.equal(click('l').defaultPrevented, true);
+    assert.equal(t.dialog.open, true);
+    assert.equal(t.$('[data-login-step="login"]').hidden, false);
+    assert.equal(t.$('[data-login-title]').textContent, 'ورود');
+    t.dialog.close();
+
+    assert.equal(click('r').defaultPrevented, true);
+    assert.equal(t.$('[data-login-step="register"]').hidden, false);
+    t.dialog.close();
+
+    click('k');
+    assert.equal(t.$('[data-login-step="prompt"]').hidden, false);
+    assert.equal(t.$('[data-login-title]').textContent, 'عاشق این آهنگ شدید؟');
+    t.dialog.close();
+
+    assert.equal(click('l', { ctrlKey: true }).defaultPrevented, false); // کلید Ctrl: تب جدید، کار مرورگر
+    assert.equal(t.dialog.open, false);
+    assert.equal(click('o').defaultPrevented, false);
+    t.modal.destroy();
+    assert.equal(click('l').defaultPrevented, false); // بعد از destroy دیگر مصرف نمی‌کند
+});
+
 console.log(`${pass} passed`);

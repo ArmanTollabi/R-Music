@@ -197,9 +197,9 @@
                 </div>
             @else
                 {{-- موبایل: یک دکمه. دسکتاپ: دو دکمه. --}}
-                <a href="{{ route('login') }}" class="btn btn-primary btn-compact auth-combined">{{ __('site.nav.login_register') }}</a>
-                <a href="{{ route('login') }}" class="btn btn-secondary btn-compact auth-split">{{ __('auth.login.title') }}</a>
-                <a href="{{ route('register') }}" class="btn btn-primary btn-compact auth-split">{{ __('auth.register.title') }}</a>
+                <a href="{{ route('login') }}" class="btn btn-primary btn-compact auth-combined" data-auth-open="login">{{ __('site.nav.login_register') }}</a>
+                <a href="{{ route('login') }}" class="btn btn-secondary btn-compact auth-split" data-auth-open="login">{{ __('auth.login.title') }}</a>
+                <a href="{{ route('register') }}" class="btn btn-primary btn-compact auth-split" data-auth-open="register">{{ __('auth.register.title') }}</a>
             @endauth
         </div>
     </div>
