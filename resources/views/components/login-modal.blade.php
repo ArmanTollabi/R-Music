@@ -19,8 +19,12 @@
     data-msg-error="{{ __('auth.modal.error') }}"
 >
     <div class="modal__body login-modal__body">
-        <span class="login-modal__icon" aria-hidden="true">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>
+        {{-- لوگوی سایت (همان نشان هدر)، نه لینک. --}}
+        <span class="brand login-modal__brand" aria-hidden="true">
+            <span class="brand__mark">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </span>
+            <span dir="ltr">R Music</span>
         </span>
 
         <h2 id="login-modal-title" class="modal__title" data-login-title></h2>
