@@ -179,7 +179,7 @@ class StatsService
      *
      * @return array<string, int> کلید: Y-m-d به وقت تهران
      */
-    private function dailyCounts(EloquentBuilder|QueryBuilder $query, string $column, CarbonImmutable $from, CarbonImmutable $to): array
+    public function dailyCounts(EloquentBuilder|QueryBuilder $query, string $column, CarbonImmutable $from, CarbonImmutable $to): array
     {
         $storage = config('app.timezone');
         $base = $query instanceof EloquentBuilder ? $query->toBase() : $query;
@@ -215,7 +215,7 @@ class StatsService
     }
 
     /** @return list<string> */
-    private function dayKeys(CarbonImmutable $start, int $days): array
+    public function dayKeys(CarbonImmutable $start, int $days): array
     {
         $keys = [];
 
@@ -232,7 +232,7 @@ class StatsService
      *
      * @return list<array{0: int, 1: int}>
      */
-    private function groups(int $days, bool $weekly): array
+    public function groups(int $days, bool $weekly): array
     {
         if (! $weekly) {
             return array_map(fn (int $i) => [$i, $i], range(0, $days - 1));
@@ -252,19 +252,19 @@ class StatsService
      * @param  list<array{0: int, 1: int}>  $groups
      * @return list<int>
      */
-    private function bucket(array $daily, array $groups): array
+    public function bucket(array $daily, array $groups): array
     {
         return array_map(fn (array $g) => array_sum(array_slice($daily, $g[0], $g[1] - $g[0] + 1)), $groups);
     }
 
     /** @param  list<array{0: int, 1: int}>  $groups @return list<string> */
-    private function labels(CarbonImmutable $start, array $groups): array
+    public function labels(CarbonImmutable $start, array $groups): array
     {
         return array_map(fn (array $g) => Persian::date($start->addDays($g[0]), 'j F'), $groups);
     }
 
     /** @param  list<array{0: int, 1: int}>  $groups @return list<string> */
-    private function titles(CarbonImmutable $start, array $groups): array
+    public function titles(CarbonImmutable $start, array $groups): array
     {
         return array_map(function (array $g) use ($start) {
             $first = Persian::date($start->addDays($g[0]), 'j F Y');
@@ -368,7 +368,7 @@ class StatsService
         return $insights;
     }
 
-    private function number(int $value): string
+    public function number(int $value): string
     {
         return Persian::digits(str_replace(',', self::THOUSANDS, number_format($value)));
     }
