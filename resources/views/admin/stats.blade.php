@@ -82,5 +82,86 @@
                 </ul>
             </section>
         </div>
+
+        <h2 class="stats__section" id="stats-content-title">{{ __('stats_insights.ui.section') }}</h2>
+
+        <div class="stats-content" aria-labelledby="stats-content-title" data-stats-content>
+            @foreach (['top_songs', 'top_artists', 'top_commenters', 'funnel'] as $key)
+                <section class="stats-panel card" aria-labelledby="stats-{{ $key }}-title">
+                    <div class="stats-panel__head">
+                        <h3 id="stats-{{ $key }}-title" class="stats-panel__title">{{ __('stats_insights.ui.'.$key) }}</h3>
+                        <span class="stats-panel__scope">{{ __('stats_insights.ui.scope_range') }}</span>
+                    </div>
+                    <p class="stats-panel__hint">{{ __('stats_insights.ui.'.$key.'_hint') }}</p>
+                    <div class="sc-bars-host" data-content-bars="{{ $key }}" data-empty="{{ __('stats_insights.ui.empty_range') }}"></div>
+                </section>
+            @endforeach
+
+            <section class="stats-panel card stats-panel--wide" aria-labelledby="stats-growth-title">
+                <div class="stats-panel__head">
+                    <h3 id="stats-growth-title" class="stats-panel__title">{{ __('stats_insights.ui.growth') }}</h3>
+                    <span class="stats-panel__scope">{{ __('stats_insights.ui.scope_range') }}</span>
+                </div>
+                <p class="stats-panel__hint">{{ __('stats_insights.ui.growth_hint') }}</p>
+                <p class="stats-panel__summary" data-content-growth-summary data-template="{{ __('stats_insights.ui.growth_summary') }}"></p>
+                <div class="sc-host" data-content-growth data-label="{{ __('stats_insights.ui.growth') }}" data-series-label="{{ __('stats_insights.ui.growth_series') }}"></div>
+            </section>
+
+            <section class="stats-panel card" aria-labelledby="stats-categories-title">
+                <div class="stats-panel__head">
+                    <h3 id="stats-categories-title" class="stats-panel__title">{{ __('stats_insights.ui.categories') }}</h3>
+                    <span class="stats-panel__scope">{{ __('stats_insights.ui.scope_all') }}</span>
+                </div>
+                <p class="stats-panel__hint">{{ __('stats_insights.ui.categories_hint') }}</p>
+                <div class="sc-bars-host" data-content-bars="categories" data-empty="{{ __('stats_insights.ui.empty') }}"></div>
+                <p class="stats-panel__summary" data-content-uncategorized data-template="{{ __('stats_insights.ui.uncategorized') }}"></p>
+            </section>
+
+            <section class="stats-panel card" aria-labelledby="stats-quality-title">
+                <div class="stats-panel__head">
+                    <h3 id="stats-quality-title" class="stats-panel__title">{{ __('stats_insights.ui.quality') }}</h3>
+                    <span class="stats-panel__scope">{{ __('stats_insights.ui.scope_all') }}</span>
+                </div>
+                <p class="stats-panel__hint">{{ __('stats_insights.ui.quality_hint') }}</p>
+                <div
+                    class="sc-bars-host"
+                    data-content-bars="quality"
+                    data-empty="{{ __('stats_insights.ui.empty') }}"
+                    data-files-label="{{ __('stats_insights.ui.quality_files') }}"
+                    data-average-label="{{ __('stats_insights.ui.quality_average') }}"
+                ></div>
+                <p class="stats-panel__summary" data-content-quality-total data-template="{{ __('stats_insights.ui.quality_total') }}"></p>
+            </section>
+
+            <section class="stats-panel card stats-panel--wide" aria-labelledby="stats-heatmap-title">
+                <div class="stats-panel__head">
+                    <h3 id="stats-heatmap-title" class="stats-panel__title">{{ __('stats_insights.ui.heatmap') }}</h3>
+                    <span class="stats-panel__scope">{{ __('stats_insights.ui.scope_all') }}</span>
+                </div>
+                <p class="stats-panel__hint">{{ __('stats_insights.ui.heatmap_hint') }}</p>
+                <p class="stats-panel__summary" data-content-peak data-template="{{ __('stats_insights.ui.heatmap_peak') }}"></p>
+                <div
+                    class="sc-heat-host" tabindex="0" role="group" aria-label="{{ __('stats_insights.ui.heatmap') }}"
+                    data-content-heatmap
+                    data-label="{{ __('stats_insights.ui.heatmap') }}"
+                    data-cell-label="{{ __('stats_insights.ui.heatmap_cell') }}"
+                    data-empty="{{ __('stats_insights.ui.empty') }}"
+                ></div>
+            </section>
+
+            <section class="stats-panel card stats-panel--wide" aria-labelledby="stats-health-title">
+                <div class="stats-panel__head">
+                    <h3 id="stats-health-title" class="stats-panel__title">{{ __('stats_insights.ui.health') }}</h3>
+                    <span class="stats-panel__scope">{{ __('stats_insights.ui.scope_all') }}</span>
+                </div>
+                <p class="stats-panel__hint">{{ __('stats_insights.ui.health_hint') }}</p>
+                <ul
+                    class="sc-health"
+                    data-content-health
+                    data-ok-label="{{ __('stats_insights.ui.health_ok') }}"
+                    data-more-label="{{ __('stats_insights.ui.health_more') }}"
+                ></ul>
+            </section>
+        </div>
     </div>
 </x-layouts.admin>
