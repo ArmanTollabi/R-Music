@@ -43,7 +43,7 @@ class StatsTrafficTest extends TestCase
         return Song::factory()->create(['title' => $title, 'published_at' => Carbon::parse('2026-12-01 08:00:00', 'UTC')]);
     }
 
-    private function count(Song $song, string $day, int $plays, int $radio, int $downloads): void
+    private function recordDaily(Song $song, string $day, int $plays, int $radio, int $downloads): void
     {
         $now = now();
 
@@ -85,9 +85,9 @@ class StatsTrafficTest extends TestCase
         $artist = Artist::factory()->create(['name' => 'خواننده الف']);
         $first->artists()->attach($artist->id, ['position' => 1]);
 
-        $this->count($first, '2026-12-08', 3, 1, 2);
-        $this->count($second, '2026-12-09', 1, 0, 0);
-        $this->count($old, '2026-12-02', 9, 0, 0);
+        $this->recordDaily($first, '2026-12-08', 3, 1, 2);
+        $this->recordDaily($second, '2026-12-09', 1, 0, 0);
+        $this->recordDaily($old, '2026-12-02', 9, 0, 0);
         $this->hour('2026-12-09', 13, 5);
         $this->hour('2026-12-08', 0, 2);
         $this->hour('2026-12-02', 22, 8);
@@ -122,7 +122,7 @@ class StatsTrafficTest extends TestCase
     public function test_downloads_alone_do_not_enter_the_played_list(): void
     {
         $song = $this->song('فقط دانلود');
-        $this->count($song, '2026-12-09', 0, 0, 3);
+        $this->recordDaily($song, '2026-12-09', 0, 0, 3);
 
         $traffic = $this->traffic(7);
 
@@ -135,9 +135,15 @@ class StatsTrafficTest extends TestCase
     public function test_the_page_and_the_endpoint_share_one_traffic_payload(): void
     {
         $page = $this->actingAs($this->creator)->get('/admin/stats?range=7')->assertOk();
-        $page->assertSee(__('stats_traffic.section'), false);
-        $page->assertSee('data-stats-traffic', false);
+        $fromEndpoint = $this->traffic(7);
 
-        $this->assertSame($this->traffic(7), $page->viewData('stats')['traffic']);
+        $this->assertSame($fromEndpoint, $page->viewData('stats')['traffic']);
+
+        $html = $page->getContent();
+        $this->assertSame(1, preg_match("/data-initial='([^']*)'/", $html, $match));
+        $initial = json_decode(html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5), true);
+
+        $this->assertIsArray($initial);
+        $this->assertSame($fromEndpoint, $initial['traffic']);
     }
 }

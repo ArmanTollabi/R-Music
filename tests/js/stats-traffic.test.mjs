@@ -1,12 +1,156 @@
 // بخش شنیدن و دانلود صفحه‌ی آمار. اجرا: node tests/js/stats-traffic.test.mjs
+// بدون jsdom؛ فقط همان DOMی که این ماژول واقعاً استفاده می‌کند.
 import assert from 'node:assert/strict';
-import { JSDOM } from 'jsdom';
 
-const dom = new JSDOM('<!doctype html><html dir="rtl"><body></body></html>', { url: 'http://localhost/admin/stats' });
-Object.assign(globalThis, {
-    window: dom.window, document: dom.window.document, getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
-    Event: dom.window.Event,
-});
+class MiniNode {
+    constructor(tag, ns = null) {
+        this.localName = String(tag).toLowerCase();
+        this.namespaceURI = ns;
+        this.childNodes = [];
+        this.parentNode = null;
+        this.attrs = new Map();
+        this._className = '';
+        this._text = '';
+        this.style = {};
+    }
+
+    get className() {
+        return this._className;
+    }
+
+    set className(value) {
+        this._className = String(value);
+        this.attrs.set('class', this._className);
+    }
+
+    get textContent() {
+        if (this.childNodes.length === 0) return this._text;
+
+        return this.childNodes.map((child) => child.textContent).join('');
+    }
+
+    set textContent(value) {
+        this._text = value == null ? '' : String(value);
+        this.childNodes = [];
+    }
+
+    get dataset() {
+        const data = {};
+
+        for (const [key, value] of this.attrs) {
+            if (!key.startsWith('data-')) continue;
+            const name = key.slice(5).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+            data[name] = value;
+        }
+
+        return data;
+    }
+
+    get href() {
+        return this.getAttribute('href') ?? '';
+    }
+
+    set href(value) {
+        this.setAttribute('href', value);
+    }
+
+    setAttribute(key, value) {
+        this.attrs.set(key, String(value));
+        if (key === 'class') this._className = String(value);
+    }
+
+    getAttribute(key) {
+        return this.attrs.has(key) ? this.attrs.get(key) : null;
+    }
+
+    append(...nodes) {
+        nodes.flat().forEach((node) => {
+            if (!node) return;
+            node.parentNode = this;
+            this.childNodes.push(node);
+        });
+    }
+
+    replaceChildren(...nodes) {
+        this.childNodes = [];
+        this._text = '';
+        this.append(...nodes);
+    }
+
+    addEventListener() {}
+
+    querySelector(selector) {
+        return this.querySelectorAll(selector)[0] ?? null;
+    }
+
+    querySelectorAll(selector) {
+        const found = [];
+        const walk = (node) => {
+            node.childNodes.forEach((child) => {
+                found.push(child);
+                walk(child);
+            });
+        };
+        walk(this);
+
+        return found.filter((node) => matches(node, selector));
+    }
+}
+
+function matchesSimple(node, simple) {
+    if (simple.startsWith('[')) return node.attrs.has(simple.slice(1, -1));
+
+    let rest = simple;
+    let tag = null;
+
+    if (!rest.startsWith('.')) {
+        const dot = rest.indexOf('.');
+        tag = (dot === -1 ? rest : rest.slice(0, dot)).toLowerCase();
+        rest = dot === -1 ? '' : rest.slice(dot);
+    }
+
+    if (tag && node.localName !== tag) return false;
+
+    const classes = rest.split('.').filter(Boolean);
+    const own = new Set(node._className.split(/\s+/).filter(Boolean));
+
+    return classes.every((name) => own.has(name));
+}
+
+function matches(node, selector) {
+    const parts = selector.trim().split(/\s+/);
+    if (!matchesSimple(node, parts.at(-1))) return false;
+
+    let index = parts.length - 2;
+    let parent = node.parentNode;
+
+    while (index >= 0 && parent) {
+        if (matchesSimple(parent, parts[index])) index -= 1;
+        parent = parent.parentNode;
+    }
+
+    return index < 0;
+}
+
+function h(tag, attrs = {}, children = []) {
+    const node = new MiniNode(tag);
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+    node.append(...children);
+
+    return node;
+}
+
+const document = {
+    createElement: (tag) => new MiniNode(tag),
+    createElementNS: (_ns, tag) => new MiniNode(tag, _ns),
+    body: new MiniNode('body'),
+    querySelector(selector) {
+        return this.body.querySelector(selector);
+    },
+};
+
+globalThis.document = document;
+
 const { createTrafficView } = await import('../../resources/js/modules/stats-traffic.js');
 
 const nf = new Intl.NumberFormat('fa-IR');
@@ -38,17 +182,17 @@ const traffic = (over = {}) => ({
 });
 
 function page() {
-    document.body.innerHTML = `
-    <div data-stats-traffic>
-      <div data-traffic-meters data-listens-label="پخش معتبر" data-radio-label="از رادیو" data-downloads-label="دانلود"></div>
-      <div data-traffic-top data-empty="پخشی نیست"></div>
-      <div data-traffic-share data-total-label="پخش" data-empty="پخشی نیست"></div>
-      <ul data-traffic-share-legend></ul>
-      <p data-traffic-peak data-template="بیشترین: :day ساعت :hour (:count)"></p>
-      <div data-traffic-heatmap data-label="ساعت‌ها" data-cell-label=":day، ساعت :hour — :count پخش" data-empty="پخشی نیست"></div>
-    </div>`;
+    const root = h('div', { 'data-stats-traffic': '' }, [
+        h('div', { 'data-traffic-meters': '', 'data-listens-label': 'پخش معتبر', 'data-radio-label': 'از رادیو', 'data-downloads-label': 'دانلود' }),
+        h('div', { 'data-traffic-top': '', 'data-empty': 'پخشی نیست' }),
+        h('div', { 'data-traffic-share': '', 'data-total-label': 'پخش', 'data-empty': 'پخشی نیست' }),
+        h('ul', { 'data-traffic-share-legend': '' }),
+        h('p', { 'data-traffic-peak': '', 'data-template': 'بیشترین: :day ساعت :hour (:count)' }),
+        h('div', { 'data-traffic-heatmap': '', 'data-label': 'ساعت‌ها', 'data-cell-label': ':day، ساعت :hour — :count پخش', 'data-empty': 'پخشی نیست' }),
+    ]);
+    document.body.replaceChildren(root);
 
-    return document.querySelector('[data-stats-traffic]');
+    return root;
 }
 
 let pass = 0;
