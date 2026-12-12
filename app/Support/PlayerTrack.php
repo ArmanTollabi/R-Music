@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class PlayerTrack
 {
-    /** @return array{id: int, title: string, artists: array<int, string>, url: string, cover: ?string, src: string} */
+    /** @return array{id: int, title: string, artists: array<int, string>, url: string, cover: ?string, src: string, listen: string} */
     public static function fromSong(Song $song, ?SongFile $file = null): array
     {
         return [
@@ -23,6 +23,7 @@ class PlayerTrack
             'url' => route('songs.show', $song),
             'cover' => $song->coverUrl(),
             'src' => $song->streamUrl($file ?? $song->bestFile()),
+            'listen' => route('songs.listens', $song),
         ];
     }
 

@@ -4,19 +4,23 @@
 // منبع (source): { key, label, url, type: 'list' | 'radio', next? }
 //   - key  : شناسه‌ی منبع، مثل «playlist:12»؛ صفحه‌ها با آن می‌فهمند آهنگ جاری مال خودشان است.
 //   - radio: next() یک آهنگ تصادفی تازه (Promise) برمی‌گرداند؛ صف ندارد و «قبلی» از تاریخچه می‌آید.
-// آهنگ (track): { id, title, artists[], url, cover, src }
+// آهنگ (track): { id, title, artists[], url, cover, src, listen? }
+//   listen نشانی ثبت پخش معتبر است. اگر نباشد از url آهنگ ساخته می‌شود (/songs/{slug}/listens).
 //
 // رویدادها: change (آهنگ/پخش/حالت‌ها/منبع)، time (currentTime, duration)، error (آهنگ خراب)، end (پایان صف).
 
 export const MAX_SKIPS = 3;
 export const RESTART_AFTER = 3;
+/** ثانیه‌های شنیدن واقعی، قبل از اینکه یک پخش شمرده شود. جابه‌جایی نوار (seek) داخل این حساب نمی‌آید. */
+export const LISTEN_AFTER = 5;
+const LISTEN_MAX_DELTA = 1.25;
 export const STORAGE_KEY = 'rm-player';
 export const VOLUME_KEY = 'rm-player-volume';
 export const DEFAULT_VOLUME = 1;
 const RESTORE_VOLUME = 0.5; // بعد از «بی‌صدا» با صدای صفر، بی‌صدا که برداشته شود به این مقدار برمی‌گردد
 const SAVE_EVERY = 5;
 
-export function createEngine({ audio, storage = null, prefs = null, random = Math.random, mediaSession = null, fetcher = (...args) => fetch(...args) } = {}) {
+export function createEngine({ audio, storage = null, prefs = null, random = Math.random, mediaSession = null, fetcher = (...args) => fetch(...args), reporter = null } = {}) {
     const listeners = { change: new Set(), time: new Set(), error: new Set(), end: new Set() };
 
     let queue = [];
@@ -34,6 +38,9 @@ export function createEngine({ audio, storage = null, prefs = null, random = Mat
     let muted = false;
     let upcoming = null; // رادیو: آهنگ بعدی که از قبل از سرور گرفته شده (پیش‌نمایش «بعدی»)
     let prefetchToken = 0;
+    let heard = 0;
+    let heardMark = 0;
+    let listenCounted = false;
 
     const emit = (name, detail) => listeners[name].forEach((fn) => fn(detail));
     const isRadio = () => source?.type === 'radio';
@@ -160,10 +167,62 @@ export function createEngine({ audio, storage = null, prefs = null, random = Mat
             });
     }
 
+    /** نشانی ثبت پخش. فیلد listen اولویت دارد؛ وگرنه از صفحه‌ی آهنگ ساخته می‌شود تا صف ذخیره‌شده‌ی قدیمی هم کار کند. */
+    function listenUrl(track) {
+        if (!track) return null;
+        if (typeof track.listen === 'string' && track.listen !== '') return track.listen;
+        if (typeof track.url !== 'string' || track.url === '') return null;
+
+        try {
+            const url = new URL(track.url, 'http://local');
+            const path = url.pathname.replace(/\/$/, '');
+            if (!path.startsWith('/songs/')) return null;
+
+            return `${path}/listens`;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function armListen() {
+        heard = 0;
+        heardMark = audio.currentTime || 0;
+        listenCounted = false;
+    }
+
+    /** فقط زمانِ در حال پخش و بدون پرش شمرده می‌شود. هر شروع آهنگ حداکثر یک‌بار گزارش می‌شود؛ شکست شبکه دوباره شمرده نمی‌شود. */
+    function noteListen() {
+        const mark = audio.currentTime || 0;
+
+        if (listenCounted || !current || audio.paused || audio.ended) {
+            heardMark = mark;
+            return;
+        }
+
+        const delta = mark - heardMark;
+        heardMark = mark;
+
+        if (delta > 0 && delta <= LISTEN_MAX_DELTA) heard += delta;
+        if (heard < LISTEN_AFTER || typeof reporter !== 'function') return;
+
+        const url = listenUrl(current);
+        if (!url) return;
+
+        listenCounted = true;
+        const source = isRadio() ? 'radio' : 'play';
+
+        try {
+            Promise.resolve(reporter(url, source)).catch(() => {});
+        } catch (error) {
+            // گزارش نشدن پخش نباید پخش را قطع کند.
+        }
+    }
+
     async function start(track) {
         current = track;
         loading = true;
         audio.src = track.src;
+        armListen();
         updateMediaSession();
         changed();
         if (isRadio()) prefetchUpcoming();
@@ -196,6 +255,7 @@ export function createEngine({ audio, storage = null, prefs = null, random = Mat
         } else {
             current = queue[index];
             audio.src = current.src;
+            armListen();
             updateMediaSession();
             changed();
         }
@@ -400,6 +460,7 @@ export function createEngine({ audio, storage = null, prefs = null, random = Mat
             source = { ...saved.source, next: radioNext(saved.source.nextUrl) };
             current = saved.queue[0];
             audio.src = current.src;
+            armListen();
             updateMediaSession();
             changed();
             return true;
@@ -432,6 +493,7 @@ export function createEngine({ audio, storage = null, prefs = null, random = Mat
     });
     audio.addEventListener('durationchange', () => emit('time', { currentTime: audio.currentTime || 0, duration: audio.duration }));
     audio.addEventListener('timeupdate', () => {
+        noteListen();
         emit('time', { currentTime: audio.currentTime || 0, duration: audio.duration });
         persist();
     });
@@ -486,6 +548,24 @@ export function createEngine({ audio, storage = null, prefs = null, random = Mat
 
 let instance = null;
 
+/** گزارش پخش به سرور. کوکی نشست برای CSRF لازم است؛ بدنه‌ی درخواست فقط «عادی یا رادیو» است. */
+function reportListen(url, source) {
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+
+    return fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        keepalive: true,
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': token,
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: JSON.stringify({ source }),
+    });
+}
+
 /** موتور سراسری؛ فقط یک‌بار و فقط در مرورگر ساخته می‌شود. */
 export function getEngine() {
     if (instance) return instance;
@@ -513,6 +593,7 @@ export function getEngine() {
         storage,
         prefs,
         mediaSession: 'mediaSession' in navigator ? navigator.mediaSession : null,
+        reporter: reportListen,
     });
 
     return instance;

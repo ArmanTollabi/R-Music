@@ -67,6 +67,11 @@ class Song extends Model
         return $this->belongsToMany(User::class, 'song_likes')->withTimestamps();
     }
 
+    public function dailyStats(): HasMany
+    {
+        return $this->hasMany(SongDailyStat::class);
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->whereNotNull('published_at')->where('published_at', '<=', now());

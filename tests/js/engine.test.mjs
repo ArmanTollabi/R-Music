@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createEngine, STORAGE_KEY, MAX_SKIPS, VOLUME_KEY } from '../../resources/js/modules/player/engine.js';
+import { createEngine, STORAGE_KEY, MAX_SKIPS, VOLUME_KEY, LISTEN_AFTER } from '../../resources/js/modules/player/engine.js';
 
 class FakeAudio extends EventTarget {
     constructor() { super(); this.paused = true; this.ended = false; this.currentTime = 0; this.duration = NaN; this._src = null; this.failPlay = false; this.volume = 1; this.muted = false; }
@@ -231,4 +231,43 @@ await test('volume survives stop and new tracks (it is the user preference)', as
     const { e, audio } = make(); e.setVolume(0.2); e.load([t(1), t(2)]); await tick(); e.next(); await tick(); e.stop();
     assert.equal(audio.volume, 0.2); assert.equal(e.snapshot().volume, 0.2);
 });
+
+const playSeconds = (audio, seconds) => {
+    for (let i = 1; i <= seconds; i++) {
+        audio.currentTime += 1;
+        audio.dispatchEvent(new Event('timeupdate'));
+    }
+};
+
+await test('listen: five real seconds report once; a seek does not count', async () => {
+    const calls = [];
+    const audio = new FakeAudio();
+    const e = createEngine({ audio, reporter: (url, source) => { calls.push([url, source]); } });
+    e.load([{ ...t(1), listen: '/songs/one/listens', url: '/songs/one' }]);
+    await tick();
+    audio.currentTime = 40;
+    audio.dispatchEvent(new Event('timeupdate'));
+    assert.equal(calls.length, 0);
+    playSeconds(audio, LISTEN_AFTER - 1);
+    assert.equal(calls.length, 0);
+    playSeconds(audio, 1);
+    assert.deepEqual(calls, [['/songs/one/listens', 'play']]);
+    playSeconds(audio, 3);
+    assert.equal(calls.length, 1);
+});
+
+await test('listen: radio is tagged, pause does not count, and url can build the endpoint', async () => {
+    const calls = [];
+    const audio = new FakeAudio();
+    const e = createEngine({ audio, reporter: (url, source) => { calls.push([url, source]); } });
+    await e.startRadio(async () => ({ ...t(2), url: 'https://example.test/songs/two' }));
+    await tick();
+    audio.pause();
+    playSeconds(audio, LISTEN_AFTER);
+    assert.equal(calls.length, 0);
+    audio.play();
+    playSeconds(audio, LISTEN_AFTER);
+    assert.deepEqual(calls, [['/songs/two/listens', 'radio']]);
+});
+
 console.log('passed', pass);

@@ -6,6 +6,7 @@ import { renderDonut } from './charts/donut.js';
 import { createLineChart } from './charts/line-chart.js';
 import { renderSparkline } from './charts/sparkline.js';
 import { createContentView } from './stats-content.js';
+import { createTrafficView } from './stats-traffic.js';
 
 const nf = new Intl.NumberFormat('fa-IR');
 const formatNumber = (value) => nf.format(value);
@@ -25,6 +26,8 @@ export function initStats(root, { fetcher = (...a) => fetch(...a) } = {}) {
     const chart = chartHost ? createLineChart(chartHost, { format: formatNumber }) : null;
     const contentRoot = root.querySelector('[data-stats-content]');
     const content = contentRoot ? createContentView(contentRoot, { format: formatNumber }) : null;
+    const trafficRoot = root.querySelector('[data-stats-traffic]');
+    const traffic = trafficRoot ? createTrafficView(trafficRoot, { format: formatNumber }) : null;
     const hidden = new Set();
     let current = null;
     let controller = null;
@@ -172,6 +175,7 @@ export function initStats(root, { fetcher = (...a) => fetch(...a) } = {}) {
         renderTable(data.activity);
         renderComments(data.comments);
         if (data.content) content?.render(data.content, { withIntro });
+        if (data.traffic) traffic?.render(data.traffic);
     }
 
     function showError(on) {
@@ -231,6 +235,7 @@ export function initStats(root, { fetcher = (...a) => fetch(...a) } = {}) {
             root.querySelector('[data-stats-range]')?.removeEventListener('click', onRange);
             chart?.destroy();
             content?.destroy();
+            traffic?.destroy();
         },
     };
 }

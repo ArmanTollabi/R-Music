@@ -23,6 +23,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SearchResultsController;
 use App\Http\Controllers\SongCommentController;
 use App\Http\Controllers\SongController;
+use App\Http\Controllers\SongListenController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +42,11 @@ Route::get('/songs/{song}/stream/{quality}', [SongController::class, 'stream'])
     ->whereIn('quality', ['128', '320'])
     ->middleware('throttle:240,1')
     ->name('songs.stream');
+
+// پخش معتبر: پلیر بعد از چند ثانیه شنیدن واقعی این را می‌زند. مهمان هم مجاز است. هویت کسی ذخیره نمی‌شود.
+Route::post('/songs/{song}/listens', [SongListenController::class, 'store'])
+    ->middleware('throttle:60,1,listens')
+    ->name('songs.listens');
 
 Route::get('/albums', [AlbumController::class, 'index'])->name('albums.index');
 Route::get('/albums/{album}', [AlbumController::class, 'show'])->name('albums.show');

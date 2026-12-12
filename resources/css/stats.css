@@ -6,7 +6,8 @@
 }
 
 .stats[aria-busy='true'] .stat-grid,
-.stats[aria-busy='true'] .stats-panels {
+.stats[aria-busy='true'] .stats-panels,
+.stats[aria-busy='true'] .stats-traffic {
     opacity: 0.6;
     transition: opacity 150ms ease;
 }
@@ -522,6 +523,24 @@
     background: var(--muted);
 }
 
+.sc-swatch--play {
+    border-radius: 50%;
+    background: var(--primary);
+}
+
+.sc-swatch--radio {
+    background: var(--text);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.sc-slice--play {
+    stroke: var(--primary);
+}
+
+.sc-slice--radio {
+    stroke: var(--text);
+}
+
 /* جدول داده */
 .stats-table {
     margin-top: 1rem;
@@ -948,4 +967,59 @@ a.sc-bar__title:focus-visible {
     padding-top: 0.25rem;
     color: var(--muted);
     font-size: 0.8125rem;
+}
+
+/* شنیدن و دانلود */
+.stats__note {
+    margin: -0.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+}
+
+.stats-traffic {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.stats-meters {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.stats-meter {
+    min-width: 0;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.stats-meter__value {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.stats-meter__label {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+@media (min-width: 40rem) {
+    .stats-meters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 48rem) {
+    .stats-traffic {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }

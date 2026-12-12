@@ -20,6 +20,7 @@ class Robots
         '/radio/next',
         '/songs/*/download/',
         '/songs/*/stream/',
+        '/songs/*/listens',
         '/albums/*/download/',
         '/albums/*/tracks/',
         '/*?*sort=',

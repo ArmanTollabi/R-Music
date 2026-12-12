@@ -51,6 +51,7 @@ class RobotsTest extends TestCase
             route('radio.next', [], false),
             route('songs.download', ['song' => 'x', 'quality' => 128], false),
             route('songs.stream', ['song' => 'x', 'quality' => 320], false),
+            route('songs.listens', ['song' => 'x'], false),
             route('albums.download', ['album' => 'x', 'quality' => 128], false),
             route('albums.tracks.download', ['album' => 'x', 'track' => 1, 'quality' => 128], false),
             route('songs.index', ['sort' => 'popular'], false),

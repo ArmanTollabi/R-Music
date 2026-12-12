@@ -83,6 +83,64 @@
             </section>
         </div>
 
+        <h2 class="stats__section" id="stats-traffic-title">{{ __('stats_traffic.section') }}</h2>
+        <p class="stats__note">{{ __('stats_traffic.note') }}</p>
+
+        <div class="stats-traffic" aria-labelledby="stats-traffic-title" data-stats-traffic>
+            <div
+                class="stats-meters"
+                data-traffic-meters
+                data-listens-label="{{ __('stats_traffic.listens') }}"
+                data-radio-label="{{ __('stats_traffic.radio_short') }}"
+                data-downloads-label="{{ __('stats_traffic.downloads') }}"
+            ></div>
+
+            <section class="stats-panel card" aria-labelledby="stats-top-plays-title">
+                <div class="stats-panel__head">
+                    <h3 id="stats-top-plays-title" class="stats-panel__title">{{ __('stats_traffic.top') }}</h3>
+                    <span class="stats-panel__scope">{{ __('stats_traffic.scope_range') }}</span>
+                </div>
+                <p class="stats-panel__hint">{{ __('stats_traffic.top_hint') }}</p>
+                <div class="sc-bars-host" data-traffic-top data-empty="{{ __('stats_traffic.empty_plays') }}"></div>
+            </section>
+
+            <section class="stats-panel card" aria-labelledby="stats-share-title">
+                <div class="stats-panel__head">
+                    <h3 id="stats-share-title" class="stats-panel__title">{{ __('stats_traffic.share') }}</h3>
+                    <span class="stats-panel__scope">{{ __('stats_traffic.scope_range') }}</span>
+                </div>
+                <p class="stats-panel__hint">{{ __('stats_traffic.share_hint') }}</p>
+                <div
+                    class="sc-donut"
+                    data-traffic-share
+                    data-total-label="{{ __('stats_traffic.share_total') }}"
+                    data-empty="{{ __('stats_traffic.empty_plays') }}"
+                    role="img"
+                    aria-label="{{ __('stats_traffic.share') }}"
+                ></div>
+                <ul class="sc-donut-legend" data-traffic-share-legend></ul>
+            </section>
+
+            <section class="stats-panel card stats-panel--wide" aria-labelledby="stats-listen-heat-title">
+                <div class="stats-panel__head">
+                    <h3 id="stats-listen-heat-title" class="stats-panel__title">{{ __('stats_traffic.heatmap') }}</h3>
+                    <span class="stats-panel__scope">{{ __('stats_traffic.scope_range') }}</span>
+                </div>
+                <p class="stats-panel__hint">{{ __('stats_traffic.heatmap_hint') }}</p>
+                <p class="stats-panel__summary" data-traffic-peak data-template="{{ __('stats_traffic.heatmap_peak') }}"></p>
+                <div
+                    class="sc-heat-host"
+                    tabindex="0"
+                    role="group"
+                    aria-label="{{ __('stats_traffic.heatmap') }}"
+                    data-traffic-heatmap
+                    data-label="{{ __('stats_traffic.heatmap') }}"
+                    data-cell-label="{{ __('stats_traffic.heatmap_cell') }}"
+                    data-empty="{{ __('stats_traffic.empty_plays') }}"
+                ></div>
+            </section>
+        </div>
+
         <h2 class="stats__section" id="stats-content-title">{{ __('stats_insights.ui.section') }}</h2>
 
         <div class="stats-content" aria-labelledby="stats-content-title" data-stats-content>
