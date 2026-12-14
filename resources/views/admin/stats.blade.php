@@ -28,6 +28,52 @@
             {{ __('admin.stats.error') }}
         </p>
 
+        <section
+            class="stats-live card"
+            aria-labelledby="stats-live-title"
+            data-stats-live
+            data-live-url="{{ route('admin.stats.live') }}"
+            aria-live="polite"
+        >
+            <div class="stats-live__head">
+                <h2 id="stats-live-title" class="stats-panel__title">{{ __('stats_live.title') }}</h2>
+                <p class="stats-live__when">
+                    <span class="stats-live__pulse" aria-hidden="true"></span>
+                    <span data-live-clock>{{ $stats['live']['clock'] }}</span>
+                    <span data-live-day>{{ $stats['live']['day_label'] }}</span>
+                </p>
+            </div>
+
+            <p class="stats-live__error" data-live-error hidden>{{ __('stats_live.error') }}</p>
+
+            <dl class="stats-live__meters">
+                <div>
+                    <dt>{{ __('stats_live.listens') }}</dt>
+                    <dd data-live-listens>{{ $stats['live']['listens_display'] }}</dd>
+                </div>
+                <div>
+                    <dt>{{ __('stats_live.hour') }}</dt>
+                    <dd data-live-hour>{{ $stats['live']['hour_display'] }}</dd>
+                </div>
+                <div>
+                    <dt>{{ __('stats_live.downloads') }}</dt>
+                    <dd data-live-downloads>{{ $stats['live']['downloads_display'] }}</dd>
+                </div>
+            </dl>
+
+            <p class="stats-live__empty" data-live-empty @unless ($stats['live']['empty']) hidden @endunless>{{ __('stats_live.empty') }}</p>
+
+            <div class="stats-live__top" data-live-top data-top-label="{{ __('stats_live.top') }}">
+                @if ($stats['live']['top'])
+                    <span class="stats-live__top-label">{{ __('stats_live.top') }}</span>
+                    <a class="stats-live__top-link" href="{{ $stats['live']['top']['href'] }}">{{ $stats['live']['top']['title'] }}</a>
+                    <strong>{{ $stats['live']['top']['display'] }}</strong>
+                @endif
+            </div>
+
+            <svg class="spark stats-live__spark" data-live-spark viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+        </section>
+
         <section class="stats-insights" aria-label="{{ __('admin.stats.insights') }}">
             <ul class="stats-insights__list" data-stats-insights>
                 @foreach ($stats['insights'] as $insight)

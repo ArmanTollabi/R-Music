@@ -7,7 +7,8 @@
 
 .stats[aria-busy='true'] .stat-grid,
 .stats[aria-busy='true'] .stats-panels,
-.stats[aria-busy='true'] .stats-traffic {
+.stats[aria-busy='true'] .stats-traffic,
+.stats-live[aria-busy='true'] {
     opacity: 0.6;
     transition: opacity 150ms ease;
 }
@@ -967,6 +968,115 @@ a.sc-bar__title:focus-visible {
     padding-top: 0.25rem;
     color: var(--muted);
     font-size: 0.8125rem;
+}
+
+/* همین حالا */
+.stats-live__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
+.stats-live__when {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.stats-live__pulse {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .stats-live__pulse {
+        animation: stats-live-pulse 1.8s ease-in-out infinite;
+    }
+}
+
+@keyframes stats-live-pulse {
+    50% { opacity: 0.35; }
+}
+
+.stats-live__meters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin: 1rem 0 0;
+}
+
+.stats-live__meters div {
+    min-width: 0;
+}
+
+.stats-live__meters dt {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8125rem;
+}
+
+.stats-live__meters dd {
+    margin: 0.125rem 0 0;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.stats-live__empty,
+.stats-live__error {
+    margin: 0.75rem 0 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.stats-live__error {
+    color: var(--accent-text);
+}
+
+.stats-live__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.75rem;
+    min-height: 1.5rem;
+}
+
+.stats-live__top-label {
+    color: var(--muted);
+    font-size: 0.8125rem;
+}
+
+.stats-live__top-link {
+    color: var(--text);
+    font-weight: 700;
+}
+
+.stats-live__spark {
+    display: block;
+    width: 100%;
+    height: 2rem;
+    margin-top: 0.75rem;
+}
+
+@media (min-width: 40rem) {
+    .stats-live__meters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stats-live[aria-busy='true'] {
+        transition: none;
+    }
 }
 
 /* شنیدن و دانلود */

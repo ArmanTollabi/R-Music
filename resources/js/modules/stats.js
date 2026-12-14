@@ -7,6 +7,7 @@ import { createLineChart } from './charts/line-chart.js';
 import { renderSparkline } from './charts/sparkline.js';
 import { createContentView } from './stats-content.js';
 import { createTrafficView } from './stats-traffic.js';
+import { createLivePoll, createLiveView } from './stats-live.js';
 
 const nf = new Intl.NumberFormat('fa-IR');
 const formatNumber = (value) => nf.format(value);
@@ -28,6 +29,8 @@ export function initStats(root, { fetcher = (...a) => fetch(...a) } = {}) {
     const content = contentRoot ? createContentView(contentRoot, { format: formatNumber }) : null;
     const trafficRoot = root.querySelector('[data-stats-traffic]');
     const traffic = trafficRoot ? createTrafficView(trafficRoot, { format: formatNumber }) : null;
+    const liveRoot = root.querySelector('[data-stats-live]');
+    const live = liveRoot ? createLiveView(liveRoot) : null;
     const hidden = new Set();
     let current = null;
     let controller = null;
@@ -176,6 +179,7 @@ export function initStats(root, { fetcher = (...a) => fetch(...a) } = {}) {
         renderComments(data.comments);
         if (data.content) content?.render(data.content, { withIntro });
         if (data.traffic) traffic?.render(data.traffic);
+        if (data.live) live?.render(data.live, { renderSpark: renderSparkline });
     }
 
     function showError(on) {
@@ -227,6 +231,16 @@ export function initStats(root, { fetcher = (...a) => fetch(...a) } = {}) {
 
     render(JSON.parse(root.dataset.initial), { withIntro: true });
 
+    const livePoll = liveRoot?.dataset.liveUrl
+        ? createLivePoll({
+            url: liveRoot.dataset.liveUrl,
+            fetcher,
+            onData: (data) => live?.render(data, { renderSpark: renderSparkline }),
+            onError: () => live?.showError(),
+            onBusy: (busy) => liveRoot.toggleAttribute('aria-busy', busy),
+        })
+        : null;
+
     return {
         render,
         load,
@@ -236,6 +250,7 @@ export function initStats(root, { fetcher = (...a) => fetch(...a) } = {}) {
             chart?.destroy();
             content?.destroy();
             traffic?.destroy();
+            livePoll?.stop();
         },
     };
 }
