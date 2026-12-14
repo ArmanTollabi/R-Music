@@ -37,8 +37,8 @@
                         <li><a href="{{ route('admin.home') }}">{{ __('admin.panel') }}</a></li>
                     @endcan
                 @else
-                    <li><a href="{{ route('login') }}">{{ __('auth.login.title') }}</a></li>
-                    <li><a href="{{ route('register') }}">{{ __('auth.register.title') }}</a></li>
+                    <li><a href="{{ route('login') }}" data-auth-open="login">{{ __('auth.login.title') }}</a></li>
+                    <li><a href="{{ route('register') }}" data-auth-open="register">{{ __('auth.register.title') }}</a></li>
                 @endauth
             </ul>
         </nav>

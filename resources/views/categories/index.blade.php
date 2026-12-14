@@ -13,9 +13,10 @@
                     <li>
                         <article class="cat-card">
                             <a href="{{ route('categories.show', $category) }}" class="cat-card__head">
-                                @if ($category->coverUrl())
-                                    <img src="{{ $category->coverUrl() }}" alt="" class="cat-card__cover" loading="lazy" width="400" height="200">
-                                @endif
+                                {{-- کاور دسته یا گرادیان پیش‌فرض --}}
+                                <span class="cat-card__backdrop" aria-hidden="true">
+                                    <x-site.cover :model="$category" :size="400" sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" />
+                                </span>
                                 <span class="cat-card__icon" aria-hidden="true">
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                                 </span>

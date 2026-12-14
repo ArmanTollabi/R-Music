@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Artist;
+use App\Support\Seo\Schema;
 use Illuminate\Contracts\View\View;
 
 class ArtistController extends Controller
@@ -21,6 +22,7 @@ class ArtistController extends Controller
     {
         return view('artists.show', [
             'artist' => $artist,
+            'schema' => Schema::forArtist($artist),
             'works' => $artist->songs()->published()->latestPublished()->with('artists')->limit(self::WORKS)->get(),
             // دکمه‌ی «مشاهده‌ی تمام آهنگ‌ها» فقط وقتی آثار از کاروسل بیشتر است.
             'hasMoreWorks' => $artist->songs()->published()->count() > self::WORKS,

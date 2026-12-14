@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createEngine, STORAGE_KEY, MAX_SKIPS, VOLUME_KEY } from '../../resources/js/modules/player/engine.js';
+import { createEngine, STORAGE_KEY, MAX_SKIPS, VOLUME_KEY, LISTEN_AFTER } from '../../resources/js/modules/player/engine.js';
 
 class FakeAudio extends EventTarget {
     constructor() { super(); this.paused = true; this.ended = false; this.currentTime = 0; this.duration = NaN; this._src = null; this.failPlay = false; this.volume = 1; this.muted = false; }
@@ -81,13 +81,15 @@ await test('radio: start, next fetches new, previous uses history, ended continu
     const { e, audio } = make(); let n = 0; const next = async () => t(++n);
     assert.equal(await e.startRadio(next, { label: 'R' }), true);
     assert.equal(e.snapshot().source.type, 'radio'); assert.equal(e.snapshot().hasNext, true);
+    await tick(); // پیش‌نمایش (۲) برسد
     await e.next(); assert.equal(e.snapshot().track.id, 2);
     e.previous(); await tick(); assert.equal(e.snapshot().track.id, 1);
-    audio.end(); await tick(); assert.equal(e.snapshot().track.id, 3);
+    // بعد از «قبلی»، پیش‌نمایشِ تازه‌ای گرفته می‌شود (۴؛ ۳ دور ریخته شد)، و پایان آهنگ همان را پخش می‌کند.
+    audio.end(); await tick(); assert.equal(e.snapshot().track.id, 4);
 });
 await test('radio fetch failure emits error and keeps current', async () => {
-    const { e } = make(); let n = 0; let fail = false; const next = async () => { if (fail) throw new Error('x'); return t(++n); };
-    await e.startRadio(next); fail = true; let errs = 0; e.on('error', () => errs++); await e.next();
+    const { e } = make(); let calls = 0; const next = async () => { if (++calls > 1) throw new Error('x'); return t(1); }; // درخواست اول (شروع) موفق؛ پیش‌نمایش و next ناموفق
+    await e.startRadio(next); await tick(); let errs = 0; e.on('error', () => errs++); await e.next();
     assert.equal(errs, 1); assert.equal(e.snapshot().track.id, 1);
 });
 await test('radio with empty first track returns false', async () => { const { e } = make(); assert.equal(await e.startRadio(async () => null), false); });
@@ -138,12 +140,52 @@ await test('radio by url: fetches with exclude, history/prev, canGoBack', async 
     const fetcher = radioFetcher(); const { e } = make({ fetcher });
     assert.equal(await e.startRadio('/radio/next', { label: 'R', url: '/radio' }), true);
     assert.equal(fetcher.calls[0], '/radio/next?exclude=0'); assert.equal(e.snapshot().canGoBack, false);
-    await e.next(); assert.equal(fetcher.calls[1], '/radio/next?exclude=11'); assert.equal(e.snapshot().track.id, 12); assert.equal(e.snapshot().canGoBack, true);
+    await tick(); // پیش‌نمایش آهنگ بعدی (۱۲) از قبل گرفته می‌شود
+    assert.equal(fetcher.calls[1], '/radio/next?exclude=11'); assert.equal(e.snapshot().upcoming.id, 12);
+    await e.next(); assert.equal(e.snapshot().track.id, 12); assert.equal(e.snapshot().canGoBack, true);
     e.previous(); await tick(); assert.equal(e.snapshot().track.id, 11);
 });
+await test('radio: next plays exactly the previewed track, then previews a new one (excluding the new current)', async () => {
+    const fetcher = radioFetcher(); const { e } = make({ fetcher });
+    await e.startRadio('/radio/next'); await tick();
+    const previewed = e.snapshot().upcoming; const callsBefore = fetcher.calls.length;
+    await e.next();
+    assert.equal(e.snapshot().track.id, previewed.id);
+    await tick();
+    assert.equal(fetcher.calls.length, callsBefore + 1); // فقط پیش‌نمایش بعدی؛ خود next درخواستی نزد
+    assert.equal(fetcher.calls.at(-1), `/radio/next?exclude=${previewed.id}`); assert.equal(e.snapshot().upcoming.id, 13);
+});
+await test('radio: recent keeps the last 5 played tracks, newest first; it is empty outside radio', async () => {
+    const fetcher = radioFetcher(); const { e } = make({ fetcher });
+    assert.deepEqual(e.snapshot().recent, []);
+    await e.startRadio('/radio/next'); await tick(); assert.deepEqual(e.snapshot().recent, []);
+    for (let i = 0; i < 7; i += 1) { await e.next(); await tick(); }
+    const ids = e.snapshot().recent.map((x) => x.id);
+    assert.equal(ids.length, 5); assert.deepEqual(ids, [17, 16, 15, 14, 13]); assert.equal(e.snapshot().track.id, 18);
+    e.load([t(1), t(2)]); await tick();
+    assert.deepEqual(e.snapshot().recent, []); assert.equal(e.snapshot().upcoming, null);
+});
+await test('radio: a stale preview that arrives after the track changed is discarded', async () => {
+    let release; const gate = new Promise((r) => { release = r; }); let n = 0;
+    const fetcher = async () => { const mine = ++n; if (mine === 2) await gate; return { ok: true, json: async () => t(mine + 10) }; };
+    const { e } = make({ fetcher });
+    await e.startRadio('/radio/next'); // ۱۱؛ پیش‌نمایش (درخواست ۲) معطل است
+    await e.next(); // پیش‌نمایش نرسیده، پس next خودش درخواست ۳ را می‌زند
+    assert.equal(e.snapshot().track.id, 13); release(); await tick(); await tick();
+    assert.notEqual(e.snapshot().upcoming?.id, 12);
+});
+const flakyFetcher = (failAt) => { let n = 0; const calls = []; const f = async (url) => { const mine = ++n; calls.push(url); if (failAt.includes(mine)) return { ok: false, json: async () => ({ message: 'خالی' }) }; return { ok: true, json: async () => t(mine + 10) }; }; f.calls = calls; return f; };
+await test('radio: a failing preview is harmless and next still works afterwards', async () => {
+    const { e } = make({ fetcher: flakyFetcher([2]) });
+    await e.startRadio('/radio/next'); await tick();
+    assert.equal(e.snapshot().upcoming, null);
+    await e.next(); assert.equal(e.snapshot().track.id, 13);
+});
 await test('radio by url: server error carries userMessage on start, emits error on next', async () => {
-    const fetcher = radioFetcher(); const { e } = make({ fetcher }); await e.startRadio('/radio/next'); fetcher.fail = true;
-    let errs = 0; e.on('error', () => errs++); await e.next(); assert.equal(errs, 1); assert.equal(e.snapshot().track.id, 11);
+    const { e } = make({ fetcher: flakyFetcher([3, 4]) }); await e.startRadio('/radio/next'); await tick();
+    await e.next(); await tick(); // پیش‌نمایش (۱۲) مصرف شد؛ پیش‌نمایش بعدی و درخواست next هر دو ناموفق‌اند
+    assert.equal(e.snapshot().track.id, 12);
+    let errs = 0; e.on('error', () => errs++); await e.next(); assert.equal(errs, 1); assert.equal(e.snapshot().track.id, 12);
     const f2 = radioFetcher(); f2.fail = true; const b = make({ fetcher: f2 });
     await assert.rejects(() => b.e.startRadio('/radio/next'), (err) => err.userMessage === 'خالی');
 });
@@ -189,4 +231,43 @@ await test('volume survives stop and new tracks (it is the user preference)', as
     const { e, audio } = make(); e.setVolume(0.2); e.load([t(1), t(2)]); await tick(); e.next(); await tick(); e.stop();
     assert.equal(audio.volume, 0.2); assert.equal(e.snapshot().volume, 0.2);
 });
+
+const playSeconds = (audio, seconds) => {
+    for (let i = 1; i <= seconds; i++) {
+        audio.currentTime += 1;
+        audio.dispatchEvent(new Event('timeupdate'));
+    }
+};
+
+await test('listen: five real seconds report once; a seek does not count', async () => {
+    const calls = [];
+    const audio = new FakeAudio();
+    const e = createEngine({ audio, reporter: (url, source) => { calls.push([url, source]); } });
+    e.load([{ ...t(1), listen: '/songs/one/listens', url: '/songs/one' }]);
+    await tick();
+    audio.currentTime = 40;
+    audio.dispatchEvent(new Event('timeupdate'));
+    assert.equal(calls.length, 0);
+    playSeconds(audio, LISTEN_AFTER - 1);
+    assert.equal(calls.length, 0);
+    playSeconds(audio, 1);
+    assert.deepEqual(calls, [['/songs/one/listens', 'play']]);
+    playSeconds(audio, 3);
+    assert.equal(calls.length, 1);
+});
+
+await test('listen: radio is tagged, pause does not count, and url can build the endpoint', async () => {
+    const calls = [];
+    const audio = new FakeAudio();
+    const e = createEngine({ audio, reporter: (url, source) => { calls.push([url, source]); } });
+    await e.startRadio(async () => ({ ...t(2), url: 'https://example.test/songs/two' }));
+    await tick();
+    audio.pause();
+    playSeconds(audio, LISTEN_AFTER);
+    assert.equal(calls.length, 0);
+    audio.play();
+    playSeconds(audio, LISTEN_AFTER);
+    assert.deepEqual(calls, [['/songs/two/listens', 'radio']]);
+});
+
 console.log('passed', pass);

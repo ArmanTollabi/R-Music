@@ -6,6 +6,7 @@ use App\Enums\AudioQuality;
 use App\Models\Album;
 use App\Models\AlbumTrack;
 use App\Services\CommentThread;
+use App\Support\Seo\Schema;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -26,8 +27,11 @@ class AlbumController extends Controller
         // پیش‌نویس و زمان‌بندی‌شده در سایت وجود ندارند (فقط در پنل مدیریت دیده می‌شوند).
         abort_unless($album->isPublished(), 404);
 
+        $album->load(['artists', 'categories', 'archives', 'tracks.files']);
+
         return view('albums.show', [
-            'album' => $album->load(['artists', 'categories', 'archives', 'tracks.files']),
+            'album' => $album,
+            'schema' => Schema::forAlbum($album),
             'comments' => $thread->page($album, auth()->user()),
             'commentsCount' => $thread->approvedCount($album),
         ]);

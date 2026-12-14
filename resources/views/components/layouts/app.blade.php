@@ -17,9 +17,21 @@
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $pageDescription }}">
     <meta property="og:url" content="{{ $canonicalUrl }}">
-    @if ($ogImage)
-        <meta property="og:image" content="{{ $ogImage }}">
-    @endif
+    <meta property="og:image" content="{{ $ogImageUrl }}">
+    <meta property="og:image:alt" content="{{ $pageTitle }}">
+
+    <meta name="twitter:card" content="{{ $twitterCard }}">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $ogImageUrl }}">
+    <meta name="theme-color" content="{{ $themeColor }}">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+
+    @foreach ($jsonLd as $block)
+        <script type="application/ld+json">{!! $block !!}</script>
+    @endforeach
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -45,9 +57,17 @@
     {{-- نوار پخش ثابت پایین؛ بیرون از <main> تا هنگام عوض شدن صفحه باقی بماند. فقط وقتی چیزی پخش شده دیده می‌شود. --}}
     @if ($chrome)
         <x-site.player-bar />
+        <x-site.skeleton />
     @endif
 
     <x-confirm-modal />
     <x-notice-modal />
+
+    {{-- ورود پاپ‌آپ برای مهمان‌ها (مثلاً هنگام پسندیدن)؛ بیرون از <main> تا موسیقی و صفحه قطع نشوند. --}}
+    @if ($chrome)
+        @guest
+            <x-login-modal />
+        @endguest
+    @endif
 </body>
 </html>

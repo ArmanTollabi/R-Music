@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Playlist;
 use App\Services\CommentThread;
 use App\Support\PlaylistQueue;
+use App\Support\Seo\Schema;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -53,6 +54,8 @@ class PlaylistController extends Controller
 
         return view('playlists.show', [
             'playlist' => $playlist,
+            'schema' => Schema::forPlaylist($playlist, $songs),
+            'robots' => $interactive ? 'index,follow' : 'noindex,nofollow',
             'isOwner' => $user !== null && $playlist->isOwnedBy($user),
             'liked' => $user !== null && $playlist->likedBy()->whereKey($user->getKey())->exists(),
             // کامنت فقط زیر پلی‌لیست عمومی است؛ برای خصوصی (فقط صاحب می‌بیند) نمایش داده نمی‌شود.

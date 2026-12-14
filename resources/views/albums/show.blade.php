@@ -3,16 +3,15 @@
     :title="$album->title.($album->artists->isNotEmpty() ? ' - '.$album->artistNames() : '')"
     :description="__('site.album.meta', ['title' => $album->title])"
     :ogImage="$album->coverUrl()"
+    :schema="$schema"
     ogType="music.album"
 >
     <div class="container-page page-stack">
+        <x-site.breadcrumbs :for="$album" />
+
         <section class="song-hero card">
             <div class="song-hero__cover">
-                @if ($album->coverUrl())
-                    <img src="{{ $album->coverUrl() }}" alt="{{ $album->title }}" width="320" height="320">
-                @else
-                    <span class="profile__empty">{{ __('site.song.cover_empty') }}</span>
-                @endif
+                <x-site.cover :model="$album" :alt="$album->title" :lazy="false" sizes="288px" />
             </div>
 
             <div class="song-hero__body">

@@ -2,8 +2,11 @@
     :title="$category->name"
     :description="$category->meta_description ?: $category->name"
     :ogImage="$category->coverUrl()"
+    :schema="$schema"
 >
     <div class="container-page page-stack">
+        <x-site.breadcrumbs :for="$category" />
+
         <header class="cat-hero">
             <div class="cat-hero__row">
                 <span class="cat-card__icon" aria-hidden="true">

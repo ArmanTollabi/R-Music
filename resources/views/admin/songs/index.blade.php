@@ -29,7 +29,7 @@
                 @forelse ($songs as $song)
                     @php($state = $song->publicationState())
                     <tr>
-                        <td>{{ $song->title }}</td>
+                        <td><a href="{{ route('songs.show',$song) }}">{{$song->title}}</a></td>
                         <td>{{ $song->artists->isEmpty() ? __('admin.songs.instrumental') : $song->artists->pluck('name')->join('، ') }}</td>
                         <td>{{ $song->categories->pluck('name')->join('، ') }}</td>
                         <td><span class="badge badge--{{ $state->value }}">{{ $state->label() }}</span></td>

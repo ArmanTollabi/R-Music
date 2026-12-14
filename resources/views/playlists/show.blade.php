@@ -3,9 +3,13 @@
     :title="$playlist->title"
     :description="$playlist->description ?: __('site.playlists.show_meta', ['title' => $playlist->title, 'name' => $playlist->user->name])"
     :ogImage="$playlist->coverUrl()"
+    :robots="$robots"
+    :schema="$schema"
     ogType="music.playlist"
 >
     <div class="container-page page-stack">
+        <x-site.breadcrumbs :for="$playlist" />
+
         <section class="song-hero card">
             <div class="song-hero__cover">
                 @if ($playlist->coverUrl())
@@ -59,7 +63,7 @@
                                 </button>
                             </form>
                         @else
-                            <a href="{{ route('login') }}" class="btn btn-secondary btn-compact like-btn">{{ __('site.like.login') }}</a>
+                            <a href="{{ route('login') }}" class="btn btn-secondary btn-compact like-btn" data-auth-open="prompt" data-auth-intent="like">{{ __('site.like.login') }}</a>
                         @endauth
                         <span class="song-hero__likes" data-like-count data-template="{{ __('site.like.count', ['count' => ':count']) }}">{{ __('site.like.count', ['count' => Persian::digits($playlist->liked_by_count)]) }}</span>
                         <p class="like-status" role="status" aria-live="polite" data-like-status></p>

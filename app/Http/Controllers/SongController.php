@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Enums\AudioQuality;
 use App\Models\Song;
 use App\Services\CommentThread;
+use App\Services\SongTraffic;
+use App\Support\Seo\Schema;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -39,6 +41,7 @@ class SongController extends Controller
 
         return view('songs.show', [
             'song' => $song,
+            'schema' => Schema::forSong($song),
             'comments' => $thread->page($song, auth()->user()),
             // شمارنده فقط کامنت‌های تأییدشده (اصلی + پاسخ)؛ در انتظارها حتی برای صاحبشان شمرده نمی‌شوند.
             'commentsCount' => $thread->approvedCount($song),
@@ -48,7 +51,7 @@ class SongController extends Controller
     }
 
     /** دانلود برای همه آزاد است (مهمان هم)، با محدودیت تعداد روی مسیر. */
-    public function download(Song $song, int $quality): StreamedResponse
+    public function download(Song $song, int $quality, SongTraffic $traffic): StreamedResponse
     {
         abort_unless($song->isPublished(), 404);
 
@@ -62,6 +65,8 @@ class SongController extends Controller
         if (preg_match('/^(128|320)-[a-z0-9]{8}\.mp3$/', $stored) === 1) {
             $stored = Str::of($song->title)->replaceMatches('#[\\\\/:*?"<>|]#u', ' ')->squish()->limit(80, '')->toString().' ['.$quality.'].mp3';
         }
+
+        $traffic->recordDownload($song);
 
         return Storage::disk('public')->download($file->path, $stored);
     }

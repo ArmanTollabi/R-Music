@@ -1,17 +1,16 @@
 <x-layouts.app
     :title="$song->title.($song->artists->isNotEmpty() ? ' - '.$song->artistNames() : '')"
-    :description="\Illuminate\Support\Str::limit(strip_tags((string) $song->lyrics), 150) ?: $song->title"
+    :description="$song->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $song->lyrics), 150) ?: $song->title"
     :ogImage="$song->coverUrl()"
+    :schema="$schema"
     ogType="music.song"
 >
     <div class="container-page page-stack">
+        <x-site.breadcrumbs :for="$song" />
+
         <section class="song-hero card">
             <div class="song-hero__cover">
-                @if ($song->coverUrl())
-                    <img src="{{ $song->coverUrl() }}" alt="{{ $song->title }}" width="320" height="320">
-                @else
-                    <span class="profile__empty">{{ __('site.song.cover_empty') }}</span>
-                @endif
+                <x-site.cover :model="$song" :alt="$song->title" :lazy="false" sizes="288px" />
             </div>
 
             <div class="song-hero__body">
@@ -59,7 +58,7 @@
                             </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-secondary btn-compact like-btn">{{ __('site.like.login') }}</a>
+                        <a href="{{ route('login') }}" class="btn btn-secondary btn-compact like-btn" data-auth-open="prompt" data-auth-intent="like">{{ __('site.like.login') }}</a>
                     @endauth
                     <span class="song-hero__likes" data-like-count data-template="{{ __('site.like.count', ['count' => ':count']) }}">{{ __('site.like.count', ['count' => \App\Support\Persian::digits($song->liked_by_count)]) }}</span>
                     <p class="like-status" role="status" aria-live="polite" data-like-status></p>
@@ -72,7 +71,7 @@
                             {{ __('site.playlists.picker_open') }}
                         </button>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-secondary btn-compact">{{ __('site.playlists.picker_login') }}</a>
+                        <a href="{{ route('login') }}" class="btn btn-secondary btn-compact" data-auth-open="login">{{ __('site.playlists.picker_login') }}</a>
                     @endauth
                 </div>
 

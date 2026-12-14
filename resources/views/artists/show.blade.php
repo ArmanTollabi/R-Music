@@ -2,16 +2,15 @@
     :title="$artist->name"
     :description="$artist->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $artist->bio), 150)"
     :ogImage="$artist->photoUrl()"
+    :schema="$schema"
     ogType="profile"
 >
     <div class="container-page page-stack">
+        <x-site.breadcrumbs :for="$artist" />
+
         <section class="profile card">
             <div class="profile__photo">
-                @if ($artist->photoUrl())
-                    <img src="{{ $artist->photoUrl() }}" alt="{{ $artist->name }}" width="320" height="320">
-                @else
-                    <span class="profile__empty">{{ __('site.artist.photo_empty') }}</span>
-                @endif
+                <x-site.cover :model="$artist" :alt="$artist->name" :lazy="false" sizes="288px" />
             </div>
 
             <div class="profile__body">

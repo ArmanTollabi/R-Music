@@ -19,6 +19,10 @@ class PublicFileStorage
 
     public const TEMP_DIRECTORY = 'tmp';
 
+    public function __construct(private readonly ImageVariants $variants)
+    {
+    }
+
     public function storeTemporary(UploadedFile $file, User $user): string
     {
         return $file->store(self::TEMP_DIRECTORY.'/'.$user->getKey(), self::DISK);
@@ -102,10 +106,12 @@ class PublicFileStorage
         return $target;
     }
 
+    /** فایل را پاک می‌کند؛ اگر تصویر باشد نسخه‌های کوچکش هم پاک می‌شوند. */
     public function delete(?string $path): void
     {
         if ($path !== null && $path !== '') {
             Storage::disk(self::DISK)->delete($path);
+            $this->variants->delete($path);
         }
     }
 
@@ -123,6 +129,8 @@ class PublicFileStorage
             }
 
             $new = $this->promote($token, $directory);
+            // نسخه‌های کوچک همین‌جا ساخته می‌شوند؛ اگر نشد (مثلاً بدون GD)، سایت با فایل اصلی کار می‌کند.
+            $this->variants->generate($new);
             $this->delete($old);
 
             return $new;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Song;
+use App\Support\Persian;
 use App\Support\PlayerTrack;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -12,7 +13,9 @@ class RadioController extends Controller
 {
     public function show(): View
     {
-        return view('radio.show');
+        return view('radio.show', [
+            'songCount' => Persian::digits(Song::query()->playable()->count()),
+        ]);
     }
 
     /** یک آهنگ تصادفی (به‌جز آهنگ جاری). رادیو همیشه کیفیت ۳۲۰ را پخش می‌کند و فقط اگر نبود، ۱۲۸ (یا هر فایل موجود). */
@@ -27,6 +30,12 @@ class RadioController extends Controller
             return response()->json(['message' => __('site.radio.empty')], 404);
         }
 
-        return response()->json(PlayerTrack::fromSong($song));
+        // thumb: کارت‌های کوچک؛ liked: وضعیت پسند کاربر واردشده (مهمان همیشه false).
+        return response()->json(PlayerTrack::fromSong($song) + [
+            'thumb' => PlayerTrack::thumbUrl($song),
+            'like_url' => route('songs.like', $song),
+            'unlike_url' => route('songs.unlike', $song),
+            'liked' => $request->user()?->likedSongs()->whereKey($song->getKey())->exists() ?? false,
+        ]);
     }
 }

@@ -1,0 +1,65 @@
+/*
+    جای‌گزین کاور (وقتی تصویری نیست): گرادیان تیره‌ی هم‌خانواده با تم (قرمز، شرابی، زغالی) و آیکون سفید.
+    ۸ رنگ ثابت، با شناسه‌ی رکورد انتخاب می‌شوند (کلاس cover-tone-N از Site\Cover). تخت و بدون سایه؛ کنتراست آیکون بیش از ۳:۱.
+*/
+@layer components {
+    .cover-art {
+        --tone-from: #7f1d1d;
+        --tone-to: #1c0a0a;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        aspect-ratio: 1;
+        color: rgb(255 255 255 / 0.88);
+        background: linear-gradient(145deg, var(--tone-from), var(--tone-to));
+    }
+
+    .cover-art__icon {
+        width: 38%;
+        height: 38%;
+    }
+
+    .cover-art--artist .cover-art__icon {
+        width: 44%;
+        height: 44%;
+    }
+
+    .cover-tone-0 { --tone-from: #7f1d1d; --tone-to: #1c0a0a; }
+    .cover-tone-1 { --tone-from: #991b1b; --tone-to: #200c0c; }
+    .cover-tone-2 { --tone-from: #5b1a2b; --tone-to: #14080d; }
+    .cover-tone-3 { --tone-from: #6b2d1a; --tone-to: #170d08; }
+    .cover-tone-4 { --tone-from: #3f3f46; --tone-to: #18181b; }
+    .cover-tone-5 { --tone-from: #52525b; --tone-to: #1c1c20; }
+    .cover-tone-6 { --tone-from: #831843; --tone-to: #1d0a14; }
+    .cover-tone-7 { --tone-from: #44403c; --tone-to: #171514; }
+
+    /* دسته‌بندی: پس‌زمینه‌ی کارت دسته (کاور واقعی یا گرادیان پیش‌فرض)؛ آیکون پیش‌فرض نمایش داده نمی‌شود چون کارت آیکون خودش را دارد. */
+    .cat-card__backdrop {
+        position: absolute;
+        inset: 0;
+        display: block;
+        opacity: 0.55;
+    }
+
+    .cat-card__backdrop img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .cat-card__backdrop .cover-art {
+        aspect-ratio: auto;
+    }
+
+    .cat-card__backdrop .cover-art__icon {
+        display: none;
+    }
+
+    /* عکس پیش‌فرض خواننده در کاشی‌های گرد فهرست خواننده‌ها. */
+    .artist-tile__photo .cover-art {
+        aspect-ratio: auto;
+    }
+}
