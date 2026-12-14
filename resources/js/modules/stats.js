@@ -29,6 +29,8 @@ export function initStats(root, { fetcher = (...a) => fetch(...a) } = {}) {
     const content = contentRoot ? createContentView(contentRoot, { format: formatNumber }) : null;
     const trafficRoot = root.querySelector('[data-stats-traffic]');
     const traffic = trafficRoot ? createTrafficView(trafficRoot, { format: formatNumber }) : null;
+    const exportLink = root.querySelector('[data-stats-export]');
+    const printButton = root.querySelector('[data-stats-print]');
     const liveRoot = root.querySelector('[data-stats-live]');
     const live = liveRoot ? createLiveView(liveRoot) : null;
     const hidden = new Set();
@@ -180,6 +182,11 @@ export function initStats(root, { fetcher = (...a) => fetch(...a) } = {}) {
         if (data.content) content?.render(data.content, { withIntro });
         if (data.traffic) traffic?.render(data.traffic);
         if (data.live) live?.render(data.live, { renderSpark: renderSparkline });
+        if (exportLink && data.range?.days) {
+            const next = new URL(exportLink.getAttribute('href'), window.location.href);
+            next.searchParams.set('range', String(data.range.days));
+            exportLink.setAttribute('href', `${next.pathname}${next.search}`);
+        }
     }
 
     function showError(on) {
@@ -227,7 +234,10 @@ export function initStats(root, { fetcher = (...a) => fetch(...a) } = {}) {
         load(Number(button.dataset.days));
     };
 
+    const onPrint = () => window.print?.();
+
     root.querySelector('[data-stats-range]')?.addEventListener('click', onRange);
+    printButton?.addEventListener('click', onPrint);
 
     render(JSON.parse(root.dataset.initial), { withIntro: true });
 
@@ -247,6 +257,7 @@ export function initStats(root, { fetcher = (...a) => fetch(...a) } = {}) {
         destroy() {
             controller?.abort();
             root.querySelector('[data-stats-range]')?.removeEventListener('click', onRange);
+            printButton?.removeEventListener('click', onPrint);
             chart?.destroy();
             content?.destroy();
             traffic?.destroy();

@@ -15,12 +15,19 @@
                 </p>
             </div>
 
-            <div class="stats-range" role="group" aria-label="{{ __('admin.stats.range_group') }}" data-stats-range>
-                @foreach ($stats['range']['options'] as $option)
-                    <button type="button" class="stats-range__btn" data-days="{{ $option['days'] }}" aria-pressed="{{ $option['days'] === $stats['range']['days'] ? 'true' : 'false' }}">
-                        {{ $option['label'] }}
-                    </button>
-                @endforeach
+            <div class="stats__tools">
+                <div class="stats-range" role="group" aria-label="{{ __('admin.stats.range_group') }}" data-stats-range>
+                    @foreach ($stats['range']['options'] as $option)
+                        <button type="button" class="stats-range__btn" data-days="{{ $option['days'] }}" aria-pressed="{{ $option['days'] === $stats['range']['days'] ? 'true' : 'false' }}">
+                            {{ $option['label'] }}
+                        </button>
+                    @endforeach
+                </div>
+
+                <div class="stats__actions">
+                    <a class="stats-action" data-stats-export href="{{ route('admin.stats.export', ['range' => $stats['range']['days']]) }}">{{ __('stats_export.download') }}</a>
+                    <button type="button" class="stats-action" data-stats-print>{{ __('stats_export.print') }}</button>
+                </div>
             </div>
         </div>
 

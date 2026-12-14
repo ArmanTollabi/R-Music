@@ -79,7 +79,8 @@
 .sc-legend__btn:focus-visible,
 .sc-host:focus-visible,
 .stats-table summary:focus-visible,
-.stat-card__link:focus-visible {
+.stat-card__link:focus-visible,
+.stats-action:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
 }
@@ -834,7 +835,9 @@ a.sc-bar__title:focus-visible {
 /* هیت‌مپ انتشار */
 .sc-heat-host {
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     border-radius: var(--radius-sm);
+    -webkit-overflow-scrolling: touch;
 }
 
 .sc-heat-host:focus-visible {
@@ -1131,5 +1134,106 @@ a.sc-bar__title:focus-visible {
 @media (min-width: 48rem) {
     .stats-traffic {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.stats__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.stats__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.stats-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.stats-action:hover {
+    border-color: var(--text);
+}
+
+@media (max-width: 39.99rem) {
+    .stats__head {
+        align-items: stretch;
+    }
+
+    .stats__tools,
+    .stats-range,
+    .stats__actions {
+        width: 100%;
+    }
+
+    .stats-range {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stats-action {
+        flex: 1 1 8rem;
+    }
+
+    .stats-panel,
+    .stat-card {
+        padding: 1rem;
+    }
+}
+
+@media print {
+    body:has(.stats) .admin__sidebar,
+    body:has(.stats) .admin__toggle,
+    body:has(.stats) .admin__account,
+    body:has(.stats) .skip-link,
+    body:has(.stats) dialog,
+    body:has(.stats) .stats__actions,
+    body:has(.stats) .stats-range,
+    body:has(.stats) .stats-live__pulse {
+        display: none !important;
+    }
+
+    body:has(.stats) .admin,
+    body:has(.stats) .admin__main {
+        display: block;
+    }
+
+    .stats .card,
+    .stats .stats-panel,
+    .stats .stat-card,
+    .stats .stats-live {
+        break-inside: avoid;
+        box-shadow: none;
+    }
+
+    .stats-table > summary {
+        display: none;
+    }
+
+    .stats-table .stats-table__scroll {
+        display: block;
+    }
+
+    .sc-heat {
+        min-width: 0;
+    }
+
+    .stats a {
+        color: var(--text);
     }
 }
