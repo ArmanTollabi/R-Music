@@ -19,6 +19,8 @@ RUN npm run build
 # Stage 2: PHP + Apache + Laravel
 # ==========================================
 FROM php:8.5-apache AS production
+RUN echo "upload_max_filesize=20M" > /usr/local/etc/php/conf.d/uploads.ini \
+    && echo "post_max_size=25M" >> /usr/local/etc/php/conf.d/uploads.ini
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
