@@ -40,7 +40,6 @@ RUN apt-get update && apt-get install -y \
         bcmath \
         gd \
         zip \
-        opcache \
         exif \
     && rm -rf /var/lib/apt/lists/*
 
